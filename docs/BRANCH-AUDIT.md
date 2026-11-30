@@ -115,14 +115,26 @@ decisiones sobre guardado, combate o progresión.
 - La integración de arte debe mantenerse separada de cualquier cambio del
   motor de combate o ATB.
 
-## Recomendación y punto de control A
+## Fusión autorizada y verificación posterior
 
-La integración técnica es satisfactoria: ambas ramas pasan las pruebas de
-Node y Playwright en los cuatro viewports, y la única colisión es documental.
-Recomiendo fusionar `fix/locomotion` con `main` resolviendo el README con una
-combinación no destructiva, y después crear `art/integrate-sheets` desde el
-`main` actualizado para ejecutar la ingesta de arte.
+El propietario autorizó la fusión después de revisar este informe. Se
+actualizó la rama local `main` a `origin/main` (`679f20d`) y se fusionó
+`fix/locomotion` con un único commit de merge:
 
-Esta recomendación **no es una autorización de fusión**. La fusión real y
-cualquier publicación quedan detenidas hasta recibir aprobación expresa del
-propietario del repositorio.
+```text
+765a2cc merge: integrate locomotion pipeline into main
+```
+
+El conflicto documental de `art/src/README.md` se resolvió combinando la
+descripción de las fuentes existentes con las reglas del pipeline. No se
+modificaron las fuentes PNG, los guardados ni el motor de combate durante la
+resolución.
+
+La suite Node del `main` fusionado pasó 76/76. La primera corrida E2E completa
+obtuvo 42/44 por dos fallos transitorios del navegador (`ERR_NETWORK_IO_SUSPENDED`
+en 844×390 y un timeout del botón del creador en 667×375); ambos casos se
+repitieron de forma aislada y pasaron 2/2. No hay una regresión reproducible.
+
+El siguiente paso autorizado es crear `art/integrate-sheets` desde este `main`
+fusionado. La integración de arte seguirá bloqueada hasta el punto de control
+visual B; no se sobrescribirá `dist` antes de esa aprobación.
