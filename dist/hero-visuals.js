@@ -45,6 +45,60 @@
     tejedor: 'combat-heroes/tejedor.png', berserker: 'combat-heroes/berserker.png',
     sombra: 'combat-heroes/sombra.png', arcanista: 'combat-heroes/arcanista.png'
   };
+  const fixedWalkFiles = {
+    guardia: 'hero-walk/guardia.png', explorador: 'hero-walk/explorador.png',
+    tejedor: 'hero-walk/tejedor.png', berserker: 'hero-walk/berserker.png',
+    sombra: 'hero-walk/sombra.png', arcanista: 'hero-walk/arcanista.png'
+  };
+  const approvedAtlas = {
+    status: 'APPROVED_ART_INTEGRATED',
+    cell: [256, 256],
+    pivot: [128, 236],
+    heroes: Object.fromEntries(Object.keys(fixedCombatFiles).map(id => [id, {
+      combatFile: fixedCombatFiles[id],
+      walkFile: fixedWalkFiles[id],
+      combatGrid: [6, 4],
+      walkGrid: [5, 4],
+      walkLoop: [1, 2, 3, 4],
+      walkRest: 0,
+      mirroredDirections: ['right'],
+      states: {
+        idle: [0], prepare: [1], windup: [1], strike: [2], recover: [3], guard: [4],
+        hurt: [5, 6, 7], critical: [12, 13, 14, 15], down: [16, 17],
+        technique: [18, 19, 20, 21, 22, 23]
+      },
+      impactFrame: 2,
+      render: 'linear',
+      fxBaked: { combat: true, walk: false }
+    }]))
+  };
+  /* The JSON manifest is the source of truth for tooling and captures. The
+   * synchronous table above keeps the static game usable before fetch() has
+   * completed; entries are replaced when the browser can read the manifest. */
+  const atlasReady = typeof fetch === 'function'
+    ? fetch('hero-atlas.json', { cache: 'no-cache' }).then(response => response.ok ? response.json() : null).then(manifest => {
+      if (!manifest?.heroes) return manifest;
+      for (const [id, entry] of Object.entries(manifest.heroes)) {
+        const target = approvedAtlas.heroes[id];
+        if (!target) continue;
+        target.combatFile = entry.combat?.file || target.combatFile;
+        target.walkFile = entry.walk?.file || target.walkFile;
+        target.combatGrid = entry.combat?.grid || target.combatGrid;
+        target.walkGrid = entry.walk?.grid || target.walkGrid;
+        target.walkLoop = entry.walk?.loop || target.walkLoop;
+        target.walkRest = entry.walk?.rest ?? target.walkRest;
+        target.mirroredDirections = entry.walk?.mirroredDirections || target.mirroredDirections;
+        target.states = entry.states || target.states;
+        target.impactFrame = entry.impactFrame ?? target.impactFrame;
+        target.render = entry.combat?.render || target.render;
+        target.fxBaked = { ...target.fxBaked, combat: entry.combat?.fxBaked ?? target.fxBaked.combat, walk: entry.walk?.fxBaked ?? target.fxBaked.walk };
+        target.combatScale = entry.combat?.scale || target.combatScale;
+        target.walkScale = entry.walk?.scale || target.walkScale;
+      }
+      approvedAtlas.status = manifest.status || approvedAtlas.status;
+      return manifest;
+    }).catch(() => null)
+    : Promise.resolve(null);
   // Anchors are expressed in pixels of one source frame. They keep race and
   // presentation details attached to the actual head/hands instead of
   // floating at percentages of the card. The four supplied sheets use the
@@ -74,11 +128,24 @@
     const key = variantKey({ className, race, gender, subclass });
     const fixedId = Object.prototype.hasOwnProperty.call(fixedCombatFiles, character.playableId)
       ? character.playableId : null;
+    const atlas = fixedId ? approvedAtlas.heroes[fixedId] : null;
     return {
       class: className, race, gender, subclass,
       classSlug: slug(className), raceSlug: slug(race), genderSlug: genderInfo.key,
       visual: subInfo.visual, mark: subInfo.mark, file: classFile, baseTextureKey,
       fixedId, combatFile: fixedId ? fixedCombatFiles[fixedId] : null,
+      walkFile: atlas?.walkFile || null,
+      walkTextureKey: fixedId ? `hero-approved-walk-${fixedId}` : null,
+      combatGrid: atlas?.combatGrid || [6, 4],
+      walkGrid: atlas?.walkGrid || [5, 4],
+      walkLoop: atlas?.walkLoop || [1, 2, 3, 4],
+      walkRest: atlas?.walkRest ?? 0,
+      mirroredDirections: atlas?.mirroredDirections || [],
+      combatStates: atlas?.states || null,
+      combatScale: atlas?.combatScale || 1,
+      combatRender: atlas?.render || 'linear',
+      walkScale: atlas?.walkScale || 1,
+      fxBaked: atlas?.fxBaked || { combat: false, walk: false },
       textureKey: key, variantKey: key, scale: raceInfo.scale,
       filter: [raceInfo.filter, subInfo.filter].filter(value => value && value !== 'none').join(' ') || 'none',
       raceFeature: raceInfo.feature, raceAccent: raceInfo.accent, raceSkin: raceInfo.skin,
@@ -95,6 +162,14 @@
       'hero-mage': classFiles.Mago,
       'hero-mage-ash': 'identity-mage-ash-pixel.webp'
     };
+  }
+
+  function approvedWalkAssets() {
+    return Object.fromEntries(Object.entries(fixedWalkFiles).map(([id, file]) => [`hero-approved-walk-${id}`, file]));
+  }
+
+  function approvedCombatAssets() {
+    return Object.fromEntries(Object.entries(fixedCombatFiles).map(([id, file]) => [`hero-approved-combat-${id}`, file]));
   }
 
   function polygon(ctx, points, fill, stroke = '#241a16', width = 4) {
@@ -489,7 +564,7 @@
     return canvas;
   }
 
-  const api = { classFiles, raceData, genderData, subclassData, profile, assets, variantKey, render, paintVariantCanvas, paintWalkCanvas, heroAnchors, slug };
+  const api = { classFiles, raceData, genderData, subclassData, profile, assets, approvedAtlas, atlasReady, approvedWalkAssets, approvedCombatAssets, variantKey, render, paintVariantCanvas, paintWalkCanvas, heroAnchors, slug };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CenizasHeroVisuals = api;
 })(typeof window !== 'undefined' ? window : globalThis);

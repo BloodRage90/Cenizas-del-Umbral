@@ -1,9 +1,10 @@
-# Diagnóstico de arte y animación
+# Diagnóstico histórico de arte y animación
 
-Estado: `PLACEHOLDER_PENDING_APPROVAL` · 27 de noviembre de 2026
+Estado: `APPROVED_ART_INTEGRATED` · 30 de noviembre de 2026
 
-Este diagnóstico toma las seis tiras de combate de `dist/combat-heroes/` como
-canon de solo lectura. No se reescriben ni se recolorean esos archivos.
+Este diagnóstico conserva la evidencia de la auditoría previa. Las seis tiras
+de combate y los atlas direccionales de `dist/` ya están integrados como canon
+de solo lectura; las limitaciones que siguen son oportunidades de arte futuro.
 
 ## Flujo actual
 
@@ -28,7 +29,7 @@ canon de solo lectura. No se reescriben ni se recolorean esos archivos.
   paso es una repetición segura y no una celda de arte nueva. Esto se mantiene
   como marcador técnico hasta aprobar hojas 4×6 definitivas.
 
-## Contrato pendiente de aprobación
+## Contrato histórico previo a la aprobación
 
 Cada protagonista necesita un atlas propio WebP RGBA de 320×320 por celda:
 
@@ -39,6 +40,25 @@ Cada protagonista necesita un atlas propio WebP RGBA de 320×320 por celda:
 - pivote común en `(160,292)`, contorno oscuro de 2 px y máximo 32 colores;
 - mismo pelo, rostro, ropa, paleta, arma y silueta que su hoja de combate.
 
-Hasta que la hoja de aprobación sea aceptada, el manifiesto y el juego deben
-seguir mostrando explícitamente `PLACEHOLDER_ART_PENDING_APPROVAL` y no se debe
-declarar resuelta la identidad visual.
+El bloque anterior describe el contrato previo a la aprobación y se conserva
+como historial. Tras la aprobación, el manifiesto runtime usa
+`APPROVED_ART_INTEGRATED`; no se reutiliza el marcador antiguo.
+
+## Fase 1 ejecutada fuera de `dist`
+
+Con `node scripts/build-hero-atlases.cjs --provisional` se generaron doce
+hojas de revisión en `art/provisional/`: seis de combate y seis de caminar.
+El script decodifica RGBA sin dependencias, agrupa componentes conectados que
+cruzan una celda aproximada, añade margen de 4 px, usa remuestreo lineal cuando
+la fuente no es una cuadrícula de píxel estricta y alinea el pie al pivote
+`(128,236)`. Las fuentes bajo `art/src/` permanecen intactas.
+
+`docs/ART-REPORT.md` registra para cada hoja los componentes, colores, celdas
+que tocaban borde, vacíos, selección entre `walk`/`walk-v2`, modo de
+remuestreo, pivote antes y después y `fx_baked`. En la salida provisional las
+24 celdas de cada hoja quedan sin tocar borde y el pie queda en 236 px.
+
+La selección automática de Cael y Eiren es medible: compara IoU directo frente
+a IoU espejado, varianza del pivote y cierre del ciclo cuadro 5→2. El resultado
+queda en `art/provisional/hero-atlas.json` y se promueve a `dist/hero-atlas.json`
+al integrar la hoja aprobada.

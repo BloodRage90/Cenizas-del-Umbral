@@ -1,193 +1,784 @@
 {
-  "version": 1,
-  "status": "PLACEHOLDER_ART_PENDING_APPROVAL",
-  "note": "No se sustituyen hojas ni se generan variantes finales sin aprobación de arte.",
+  "version": 3,
+  "status": "APPROVED_ART_INTEGRATED",
+  "approvedAt": "2026-11-30T13:51:59.641Z",
+  "cell": [
+    256,
+    256
+  ],
+  "pivot": [
+    128,
+    236
+  ],
+  "note": "Hojas aprobadas: atlas de combate 6×4 y exploración 5×4. Las variantes avanzadas sin playableId conservan el marcador procedural documentado.",
   "heroes": {
     "guardia": {
-      "file": "combat-heroes/guardia.png",
-      "grid": [
-        4,
-        1
-      ],
-      "poses": [
-        "idle",
-        "windup",
-        "strike",
-        "hurt",
-        "critical"
-      ],
-      "poseFrames": {
-        "critical": 3
+      "id": "guardia",
+      "sourceId": "cael",
+      "combat": {
+        "file": "combat-heroes/guardia.png",
+        "grid": [
+          6,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.8383,
+        "fps": 10,
+        "pivot": [
+          128,
+          236
+        ],
+        "fxAnchor": {
+          "x": 128,
+          "y": 116
+        },
+        "horizontalOffsets": [
+          30.5,
+          9,
+          15,
+          14.5,
+          -17,
+          -36,
+          33.5,
+          5.41,
+          -19,
+          -50.35,
+          -8,
+          -48,
+          40.5,
+          22.5,
+          13.5,
+          -9.13,
+          -13.65,
+          -36,
+          41.5,
+          23,
+          12,
+          -6.5,
+          -22,
+          -36
+        ],
+        "fxBaked": true,
+        "render": "linear"
       },
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "walkGrid": [
-        5,
-        4
-      ],
-      "status": "placeholder-approved-sheet",
-      "source": "art/src/guardia/combat.png",
-      "width": 1024,
-      "height": 256
+      "walk": {
+        "file": "hero-walk/guardia.png",
+        "grid": [
+          5,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.9172,
+        "fps": 9,
+        "pivot": [
+          128,
+          236
+        ],
+        "loop": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "rest": 0,
+        "mirroredDirections": [
+          "right"
+        ],
+        "fxBaked": false,
+        "render": "linear",
+        "source": "art/src/cael/walk.png"
+      },
+      "states": {
+        "idle": [
+          0
+        ],
+        "prepare": [
+          1
+        ],
+        "strike": [
+          2
+        ],
+        "recover": [
+          3
+        ],
+        "guard": [
+          4
+        ],
+        "hurt": [
+          5,
+          6,
+          7
+        ],
+        "critical": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "down": [
+          16,
+          17
+        ],
+        "technique": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      "techniqueName": "Golpe de escudo",
+      "impactFrame": 3,
+      "poseMap": "art/pose-map/guardia.json",
+      "approach": "melee",
+      "status": "integrated-approved",
+      "sourceSha256": {
+        "combat": "572d2aae8b95db87a5d4d28f4e679798853fc5e2e128088c38e2a5adee7d8e34",
+        "walk": "59377a2557d9f428929c91c3c83e79d5597a78f0c9b8ae8275fe9a61cfb4afa7"
+      }
     },
     "explorador": {
-      "file": "combat-heroes/explorador.png",
-      "grid": [
-        4,
-        1
-      ],
-      "poses": [
-        "idle",
-        "windup",
-        "strike",
-        "hurt",
-        "critical"
-      ],
-      "poseFrames": {
-        "critical": 3
+      "id": "explorador",
+      "sourceId": "eiren",
+      "combat": {
+        "file": "combat-heroes/explorador.png",
+        "grid": [
+          6,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.9026,
+        "fps": 10,
+        "pivot": [
+          128,
+          236
+        ],
+        "fxAnchor": {
+          "x": 128,
+          "y": 116
+        },
+        "horizontalOffsets": [
+          61.5,
+          61,
+          31,
+          -12,
+          -23.5,
+          -60,
+          65,
+          12.97,
+          -15.13,
+          -41,
+          -40.5,
+          -47,
+          57.5,
+          33.48,
+          15.05,
+          -20,
+          -30.7,
+          -53.5,
+          49.5,
+          40.5,
+          14.5,
+          -9.5,
+          -34.5,
+          -54.5
+        ],
+        "fxBaked": true,
+        "render": "linear"
       },
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "walkGrid": [
-        5,
-        4
-      ],
-      "status": "placeholder-approved-sheet",
-      "source": "art/src/explorador/combat.png",
-      "width": 1024,
-      "height": 256
+      "walk": {
+        "file": "hero-walk/explorador.png",
+        "grid": [
+          5,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.921,
+        "fps": 9,
+        "pivot": [
+          128,
+          236
+        ],
+        "loop": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "rest": 0,
+        "mirroredDirections": [
+          "right"
+        ],
+        "fxBaked": false,
+        "render": "linear",
+        "source": "art/src/eiren/walk-v2.png"
+      },
+      "states": {
+        "idle": [
+          0
+        ],
+        "prepare": [
+          1
+        ],
+        "strike": [
+          2
+        ],
+        "recover": [
+          3
+        ],
+        "guard": [
+          4
+        ],
+        "hurt": [
+          5,
+          6,
+          7
+        ],
+        "critical": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "down": [
+          16,
+          17
+        ],
+        "technique": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      "techniqueName": "Marca del cazador",
+      "impactFrame": 3,
+      "poseMap": "art/pose-map/explorador.json",
+      "approach": "ranged",
+      "status": "integrated-approved",
+      "sourceSha256": {
+        "combat": "ef5ef8059f509e32f5d296994d9119df4f01cf8f7eb8daf085128ec765bb8b8b",
+        "walk": "84615cd47d51763e3b26f7d6138eee5f02f9b52907a9706788c59bda4d72e1f1"
+      }
     },
     "tejedor": {
-      "file": "combat-heroes/tejedor.png",
-      "grid": [
-        4,
-        1
-      ],
-      "poses": [
-        "idle",
-        "windup",
-        "strike",
-        "hurt",
-        "critical"
-      ],
-      "poseFrames": {
-        "critical": 3
+      "id": "tejedor",
+      "sourceId": "soren",
+      "combat": {
+        "file": "combat-heroes/tejedor.png",
+        "grid": [
+          6,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.8043,
+        "fps": 10,
+        "pivot": [
+          128,
+          236
+        ],
+        "fxAnchor": {
+          "x": 128,
+          "y": 116
+        },
+        "horizontalOffsets": [
+          49.5,
+          34.5,
+          25,
+          5.38,
+          -4.68,
+          -31.5,
+          31.5,
+          12.95,
+          -1.5,
+          -10.5,
+          -18.88,
+          -49.5,
+          39,
+          13.27,
+          14,
+          -2,
+          -24.15,
+          -39.39,
+          49.5,
+          38.44,
+          26,
+          -9,
+          -12.18,
+          -32.5
+        ],
+        "fxBaked": true,
+        "render": "linear"
       },
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "walkGrid": [
-        5,
-        4
-      ],
-      "status": "placeholder-approved-sheet",
-      "source": "art/src/tejedor/combat.png",
-      "width": 1024,
-      "height": 256
+      "walk": {
+        "file": "hero-walk/tejedor.png",
+        "grid": [
+          5,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.9062,
+        "fps": 9,
+        "pivot": [
+          128,
+          236
+        ],
+        "loop": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "rest": 0,
+        "mirroredDirections": [
+          "right"
+        ],
+        "fxBaked": false,
+        "render": "linear",
+        "source": "art/src/soren/walk.png"
+      },
+      "states": {
+        "idle": [
+          0
+        ],
+        "prepare": [
+          1
+        ],
+        "strike": [
+          2
+        ],
+        "recover": [
+          3
+        ],
+        "guard": [
+          4
+        ],
+        "hurt": [
+          5,
+          6,
+          7
+        ],
+        "critical": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "down": [
+          16,
+          17
+        ],
+        "technique": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      "techniqueName": "Proyectil de ceniza",
+      "impactFrame": 3,
+      "poseMap": "art/pose-map/tejedor.json",
+      "approach": "ranged",
+      "status": "integrated-approved",
+      "sourceSha256": {
+        "combat": "3e1b85a6286a28652838589edbfbf45c30bb66e8bcf04e50777cb8bae88d799d",
+        "walk": "6a0afc1cd02e6d786435cc6b30f9ec032c52a602808e3c796cbd6bb0b0e21995"
+      }
     },
     "berserker": {
-      "file": "combat-heroes/berserker.png",
-      "grid": [
-        4,
-        1
-      ],
-      "poses": [
-        "idle",
-        "windup",
-        "strike",
-        "hurt",
-        "critical"
-      ],
-      "poseFrames": {
-        "critical": 3
+      "id": "berserker",
+      "sourceId": "kaira",
+      "combat": {
+        "file": "combat-heroes/berserker.png",
+        "grid": [
+          6,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.8614,
+        "fps": 10,
+        "pivot": [
+          128,
+          236
+        ],
+        "fxAnchor": {
+          "x": 128,
+          "y": 116
+        },
+        "horizontalOffsets": [
+          33.5,
+          19.5,
+          5,
+          -13,
+          -35,
+          -39.5,
+          46.94,
+          -10,
+          16.19,
+          -4.68,
+          -42.52,
+          -52.7,
+          32.73,
+          -8,
+          19.82,
+          -43,
+          -41.72,
+          -54.03,
+          55,
+          26,
+          2,
+          -28.5,
+          -39.5,
+          -42.5
+        ],
+        "fxBaked": true,
+        "render": "linear"
       },
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "walkGrid": [
-        5,
-        4
-      ],
-      "status": "placeholder-approved-sheet",
-      "source": "art/src/berserker/combat.png",
-      "width": 1024,
-      "height": 256
+      "walk": {
+        "file": "hero-walk/berserker.png",
+        "grid": [
+          5,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.9323,
+        "fps": 9,
+        "pivot": [
+          128,
+          236
+        ],
+        "loop": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "rest": 0,
+        "mirroredDirections": [
+          "right"
+        ],
+        "fxBaked": false,
+        "render": "linear",
+        "source": "art/src/kaira/walk.png"
+      },
+      "states": {
+        "idle": [
+          0
+        ],
+        "prepare": [
+          1
+        ],
+        "strike": [
+          2
+        ],
+        "recover": [
+          3
+        ],
+        "guard": [
+          4
+        ],
+        "hurt": [
+          5,
+          6,
+          7
+        ],
+        "critical": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "down": [
+          16,
+          17
+        ],
+        "technique": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      "techniqueName": "Furia de ceniza",
+      "impactFrame": 3,
+      "poseMap": "art/pose-map/berserker.json",
+      "approach": "melee",
+      "status": "integrated-approved",
+      "sourceSha256": {
+        "combat": "9b96c394f5ca51bafb3556fb018029bd3ff386c15d257a76a4a615908da56fd2",
+        "walk": "74635e9d75be337573aeb6d2d5c5f7d03d012e6b8eb370e82e94dc99794256ac"
+      }
     },
     "sombra": {
-      "file": "combat-heroes/sombra.png",
-      "grid": [
-        4,
-        1
-      ],
-      "poses": [
-        "idle",
-        "windup",
-        "strike",
-        "hurt",
-        "critical"
-      ],
-      "poseFrames": {
-        "critical": 3
+      "id": "sombra",
+      "sourceId": "vesper",
+      "combat": {
+        "file": "combat-heroes/sombra.png",
+        "grid": [
+          6,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.7857,
+        "fps": 10,
+        "pivot": [
+          128,
+          236
+        ],
+        "fxAnchor": {
+          "x": 128,
+          "y": 116
+        },
+        "horizontalOffsets": [
+          42,
+          29.5,
+          18.5,
+          3.5,
+          -22,
+          -51,
+          38.06,
+          34.79,
+          18,
+          -24,
+          -47.5,
+          -52.54,
+          46.83,
+          28.16,
+          -3,
+          -12.5,
+          -32,
+          -35.5,
+          46.5,
+          36,
+          17.5,
+          1.5,
+          -25.5,
+          -38.5
+        ],
+        "fxBaked": true,
+        "render": "linear"
       },
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "walkGrid": [
-        5,
-        4
-      ],
-      "status": "placeholder-approved-sheet",
-      "source": "art/src/sombra/combat.png",
-      "width": 1024,
-      "height": 256
+      "walk": {
+        "file": "hero-walk/sombra.png",
+        "grid": [
+          5,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.7629,
+        "fps": 9,
+        "pivot": [
+          128,
+          236
+        ],
+        "loop": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "rest": 0,
+        "mirroredDirections": [
+          "right"
+        ],
+        "fxBaked": false,
+        "render": "linear",
+        "source": "art/src/vesper/walk.png"
+      },
+      "states": {
+        "idle": [
+          0
+        ],
+        "prepare": [
+          1
+        ],
+        "strike": [
+          2
+        ],
+        "recover": [
+          3
+        ],
+        "guard": [
+          4
+        ],
+        "hurt": [
+          5,
+          6,
+          7
+        ],
+        "critical": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "down": [
+          16,
+          17
+        ],
+        "technique": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      "techniqueName": "Finta de sombra",
+      "impactFrame": 3,
+      "poseMap": "art/pose-map/sombra.json",
+      "approach": "melee",
+      "status": "integrated-approved",
+      "sourceSha256": {
+        "combat": "21754505c1122cf28e1694bef992fd21c55cc904b3df62dd9eaf1de129606ece",
+        "walk": "e7a4f294e346e2fdcd44f961676553bf471f02dce7de7bd2af23411cfb11e245"
+      }
     },
     "arcanista": {
-      "file": "combat-heroes/arcanista.png",
-      "grid": [
-        4,
-        1
-      ],
-      "poses": [
-        "idle",
-        "windup",
-        "strike",
-        "hurt",
-        "critical"
-      ],
-      "poseFrames": {
-        "critical": 3
+      "id": "arcanista",
+      "sourceId": "nimra",
+      "combat": {
+        "file": "combat-heroes/arcanista.png",
+        "grid": [
+          6,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.8595,
+        "fps": 10,
+        "pivot": [
+          128,
+          236
+        ],
+        "fxAnchor": {
+          "x": 128,
+          "y": 116
+        },
+        "horizontalOffsets": [
+          12.61,
+          17.5,
+          23.75,
+          26,
+          13,
+          16,
+          -6.5,
+          -30.5,
+          -33.5,
+          -7,
+          -4.69,
+          -9.5,
+          -4.5,
+          -40.5,
+          -38.5,
+          -9.5,
+          3,
+          -6,
+          -2,
+          -3.85,
+          3.5,
+          3.5,
+          -10,
+          -1.5
+        ],
+        "fxBaked": true,
+        "render": "linear"
       },
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "walkGrid": [
-        5,
-        4
-      ],
-      "status": "placeholder-approved-sheet",
-      "source": "art/src/arcanista/combat.png",
-      "width": 1024,
-      "height": 256
+      "walk": {
+        "file": "hero-walk/arcanista.png",
+        "grid": [
+          5,
+          4
+        ],
+        "width": 1536,
+        "height": 1024,
+        "scale": 0.827,
+        "fps": 9,
+        "pivot": [
+          128,
+          236
+        ],
+        "loop": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "rest": 0,
+        "mirroredDirections": [
+          "right"
+        ],
+        "fxBaked": false,
+        "render": "linear",
+        "source": "art/src/nimra/walk.png"
+      },
+      "states": {
+        "idle": [
+          0
+        ],
+        "prepare": [
+          1
+        ],
+        "strike": [
+          2
+        ],
+        "recover": [
+          3
+        ],
+        "guard": [
+          4
+        ],
+        "hurt": [
+          5,
+          6,
+          7
+        ],
+        "critical": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "down": [
+          16,
+          17
+        ],
+        "technique": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      "techniqueName": "Llama arcana",
+      "impactFrame": 3,
+      "poseMap": "art/pose-map/arcanista.json",
+      "approach": "ranged",
+      "status": "integrated-approved",
+      "sourceSha256": {
+        "combat": "0293f7359c38a1356e3dbcc2d93c6cc24a615cc8f43e85768e91e09480eea6e3",
+        "walk": "4dbbfe299c4a9829bdd7f85539112f44d48ef29a223b0b0e7ed9e5f37f30741f"
+      }
     }
   }
 }

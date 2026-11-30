@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-11-30 · Fase 4 — arte aprobado conectado al runtime
+
+- Se promovieron los seis atlas aprobados a `dist/combat-heroes/` (6×4) y
+  `dist/hero-walk/` (5×4); `dist/hero-atlas.json` ahora declara
+  `APPROVED_ART_INTEGRATED`.
+- Combate usa las celdas físicas de idle, preparar, golpe, herido, crítico,
+  caído y técnica; exploración avanza por distancia recorrida con el ciclo 2–5
+  y espejado horizontal declarado por el manifiesto.
+- Creador, exploración y combate comparten los mismos archivos por protagonista;
+  el arte avanzado sin `playableId` conserva su fallback documentado.
+- Se actualizó la hoja de revisión para inspeccionar los archivos que realmente
+  carga el runtime.
+
+## 2026-11-30 · Fase 1–3 provisional — integración de hojas fuente
+
+- Se fusionó `fix/locomotion` con `main` en `765a2cc` y se documentó la
+  verificación posterior en `docs/BRANCH-AUDIT.md`.
+- Se creó la rama `art/integrate-sheets` desde el `main` fusionado.
+- `scripts/build-hero-atlases.cjs --provisional` ahora agrupa componentes
+  conectados, recorta con margen, alinea pies a `(128,236)`, selecciona
+  `walk`/`walk-v2` con métricas y genera resultados fuera de `dist/`.
+- Se añadieron `art/provisional/`, `art/pose-map/`, `art/labels.html`, la hoja
+  de aprobación animada y `docs/ART-REPORT.md`/`docs/ART-GAPS.md`.
+- La hoja provisional permanece explícitamente en
+  `PROVISIONAL_PENDING_VISUAL_APPROVAL`; el runtime y sus guardados no fueron
+  modificados.
+- `tests/hero-art-provisional.cjs` comprueba transparencia, pivote, bordes,
+  estados físicos sin solapamiento y hashes de fuente distintos.
+
 ## 2026-11-27 · Fase 0 — contrato de arte y sprites contenidos
 
 - Se documentó `docs/ART-DIAGNOSIS.md` con el flujo procedural que debe retirarse

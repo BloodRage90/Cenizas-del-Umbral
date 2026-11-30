@@ -1,69 +1,127 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hoja de aprobación · Cenizas del Umbral</title>
-  <style>
-    :root { color-scheme: dark; --ink:#f4e8c9; --muted:#b8c5b8; --gold:#d9b56c; --panel:#10271d; --line:#7c6a3d; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; padding: 32px; color: var(--ink); background: radial-gradient(circle at 50% 0,#1d3d31,#07130f 72%); font-family: Georgia, serif; }
-    main { max-width: 1440px; margin: auto; }
-    h1 { margin: 0 0 8px; font-size: clamp(28px,4vw,46px); }
-    h2 { margin: 0; font-size: 24px; }
-    p { color: var(--muted); font: 15px/1.5 system-ui, sans-serif; }
-    .status { padding: 12px 16px; border: 1px solid #b07a58; border-radius: 10px; color: #ffdca5; background: #3e241f; font: 13px system-ui, sans-serif; }
-    .roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
-    article { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg,#132c21,#0a1a14); box-shadow: 0 16px 35px #0007; }
-    .meta { margin: 4px 0 14px; color: var(--gold); font: 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-    .panel-title { margin: 18px 0 8px; color: var(--gold); font: 11px system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-    .states, .angles { display: grid; gap: 8px; }
-    .states { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .angles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    figure { min-width: 0; margin: 0; }
-    figcaption { margin-top: 5px; color: #d6c990; font: 10px system-ui, sans-serif; text-align: center; }
-    canvas, .placeholder { display: block; width: 100%; aspect-ratio: 1; border: 1px solid #46604d; border-radius: 7px; background: radial-gradient(circle,#294a39,#0a1712 72%); image-rendering: pixelated; }
-    .placeholder { display: grid; place-items: center; padding: 8px; color: #7f9987; text-align: center; font: 10px/1.3 system-ui, sans-serif; }
-    .placeholder::before { content: 'PLACEHOLDER'; color: #d9b56c; }
-    .placeholder span { display: none; }
-    @media (max-width: 900px) { body { padding: 16px; } .roster { grid-template-columns: 1fr; } }
-    @media (max-width: 540px) { .states, .angles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Hoja de aprobación de arte</h1>
-    <p>Canon: las hojas laterales de combate. Esta página prepara el contrato para los nuevos atlas de exploración y las poses de daño; no conecta arte nuevo al juego.</p>
-    <p class="status"><strong>PLACEHOLDER_PENDING_APPROVAL</strong> · No se ha declarado identidad visual definitiva. Las celdas pendientes no son arte final.</p>
-    <section class="roster" id="roster" aria-label="Seis protagonistas establecidos"></section>
-  </main>
-  <script>
-    const heroes = [
-      ['guardia','Cael','Humano · hombre'], ['explorador','Eiren','Elfo · hombre'],
-      ['tejedor','Soren','Orco · hombre'], ['berserker','Kaira','Orca · mujer'],
-      ['sombra','Vesper','Mediana · mujer'], ['arcanista','Nimra','Gnoma · mujer'],
-    ];
-    const poses = ['IDLE','PREPARAR','GOLPE','HERIDO','CRÍTICO','CAÍDO'];
-    const directions = ['FRENTE','IZQUIERDA','DERECHA','ESPALDA'];
-    const root = document.querySelector('#roster');
-    const load = src => new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
-    const cell = (label, content) => { const figure = document.createElement('figure'); figure.append(content); const caption = document.createElement('figcaption'); caption.textContent = label; figure.append(caption); return figure; };
-    const placeholder = () => { const node = document.createElement('div'); node.className = 'placeholder'; return node; };
-    (async () => {
-      for (const [id, name, meta] of heroes) {
-        const article = document.createElement('article'); article.innerHTML = `<h2>${name}</h2><div class="meta">${meta}</div>`; root.append(article);
-        const statesTitle = document.createElement('div'); statesTitle.className = 'panel-title'; statesTitle.textContent = 'Combate · canon actual + estados por dibujar'; article.append(statesTitle);
-        const states = document.createElement('div'); states.className = 'states'; article.append(states);
-        const image = await load(`../dist/combat-heroes/${id}.png`);
-        for (let index = 0; index < poses.length; index++) {
-          if (index > 3) { states.append(cell(poses[index], placeholder())); continue; }
-          const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256; const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false; const frame = image.naturalWidth / 4; ctx.drawImage(image, index * frame, 0, frame, image.naturalHeight, 0, 0, 256, 256); states.append(cell(poses[index], canvas));
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hoja de aprobación · Cenizas del Umbral</title>
+    <style>
+      :root { color-scheme: dark; --ink: #f4e8c9; --muted: #b8c5b8; --gold: #d9b56c; --panel: #10271d; --line: #7c6a3d; --focus: #8fd4a6; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; padding: 28px; color: var(--ink); background: radial-gradient(circle at 50% 0, #1d3d31, #07130f 72%); font: 15px/1.45 system-ui, sans-serif; }
+      main { max-width: 1500px; margin: auto; }
+      h1, h2, h3 { font-family: Georgia, serif; font-weight: 600; }
+      h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 48px); }
+      h2 { margin: 0; font-size: 26px; }
+      h3 { margin: 0 0 10px; font-size: 18px; }
+      p { color: var(--muted); }
+      .status { padding: 12px 16px; border: 1px solid #b07a58; border-radius: 10px; color: #ffdca5; background: #3e241f; }
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); margin: 14px 0 22px; }
+      .legend strong { color: var(--gold); }
+      .roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+      article { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #132c21, #0a1a14); box-shadow: 0 16px 35px #0007; }
+      .meta { margin: 4px 0 14px; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+      .block { margin-top: 18px; }
+      .block-title { margin-bottom: 8px; color: var(--gold); letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
+      .spotlight, .walk-row, .states, .silhouette-row { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+      figure { min-width: 0; margin: 0; }
+      figcaption { margin-top: 4px; color: #d6c990; font-size: 10px; text-align: center; }
+      .stage { display: grid; place-items: center; min-width: 136px; min-height: 136px; padding: 7px; border: 1px solid #46604d; border-radius: 8px; background: radial-gradient(circle at 50% 38%, #294a39, #0a1712 72%); }
+      .stage.arena { background: radial-gradient(circle at 50% 42%, #3b2e38, #090d16 74%); }
+      .stage.world { background: linear-gradient(160deg, #244b3d, #0e251d 50%, #182a21); }
+      .stage.small { min-width: 132px; min-height: 132px; }
+      canvas { display: block; width: 128px; height: 128px; image-rendering: auto; }
+      canvas.large { width: 256px; height: 256px; }
+      canvas.x2 { width: min(512px, 100%); height: auto; }
+      .state-card { flex: 1 1 120px; max-width: 150px; }
+      .state-card .stage { min-width: 120px; min-height: 120px; }
+      .walk-card { flex: 1 1 120px; max-width: 180px; }
+      .walk-card .stage { min-width: 132px; min-height: 132px; }
+      .silhouette-row { align-items: end; }
+      .silhouette-card { flex: 1 1 96px; max-width: 130px; filter: grayscale(1); }
+      .missing { display: grid; place-items: center; width: 128px; height: 128px; color: #839789; border: 1px dashed #71806e; border-radius: 7px; text-align: center; font-size: 11px; }
+      .footnote { margin-top: 28px; color: var(--muted); font-size: 13px; }
+      @media (max-width: 900px) { body { padding: 16px; } .roster { grid-template-columns: 1fr; } }
+      @media (max-width: 540px) { article { padding: 12px; } .spotlight { display: grid; grid-template-columns: 1fr; } canvas.x2 { width: 100%; } }
+      @media (prefers-reduced-motion: reduce) { canvas { image-rendering: auto; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hoja de aprobación de arte</h1>
+      <p>Revisión del arte aprobado que usa el runtime. La misma hoja se muestra a 1×, 2×, en combate y en exploración para comprobar la continuidad visual.</p>
+      <p class="status"><strong>APPROVED_ART_INTEGRATED</strong> · Las seis hojas están conectadas al juego; las poses adicionales pendientes quedan documentadas en <code>docs/ART-GAPS.md</code>.</p>
+      <div class="legend" aria-label="Leyenda de revisión"><span><strong>1×</strong> celda de combate</span><span><strong>2×</strong> prueba de lectura</span><span><strong>Gris</strong> comparación de silueta</span><span><strong>FX baked</strong> efecto ya pintado en la hoja</span></div>
+      <section class="roster" id="roster" aria-label="Seis protagonistas establecidos"></section>
+      <p class="footnote">Los estados HERIDO, CRÍTICO y CAÍDO usan celdas físicas diferentes según art/pose-map. Las técnicas muestran el cuadro físico aprobado y los efectos horneados no se duplican.</p>
+    </main>
+    <script>
+      const heroes = [
+        ['guardia', 'Cael', 'Humano · hombre'],
+        ['explorador', 'Eiren', 'Elfo · hombre'],
+        ['tejedor', 'Soren', 'Orco · hombre'],
+        ['berserker', 'Kaira', 'Orca · mujer'],
+        ['sombra', 'Vesper', 'Mediana · mujer'],
+        ['arcanista', 'Nimra', 'Gnoma · mujer'],
+      ];
+      const stateLabels = [['idle', 'IDLE'], ['prepare', 'PREPARAR'], ['strike', 'GOLPE'], ['hurt', 'HERIDO'], ['critical', 'CRÍTICO'], ['down', 'CAÍDO']];
+      const directions = [['down', 'FRENTE'], ['left', 'IZQUIERDA'], ['right', 'DERECHA'], ['up', 'ESPALDA']];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const loadImage = src => new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
+      const loadMap = id => fetch(`pose-map/${id}.json`).then(response => response.ok ? response.json() : null).catch(() => null);
+      const combatImages = new Map();
+      const preloadCombat = async () => { for (const [id] of heroes) combatImages.set(id, await loadImage(`../dist/combat-heroes/${id}.png`).catch(() => null)); };
+      const canvasFor = (label, size = 128) => { const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256; canvas.setAttribute('aria-label', label); canvas.style.width = `${size}px`; canvas.style.height = `${size}px`; return canvas; };
+      const figureFor = (label, node, className = '') => { const figure = document.createElement('figure'); figure.className = className; figure.append(node); const caption = document.createElement('figcaption'); caption.textContent = label; figure.append(caption); return figure; };
+      const stageFor = (node, className = '') => { const stage = document.createElement('div'); stage.className = `stage ${className}`; stage.append(node); return stage; };
+      const drawFrame = (ctx, image, cell, filter = 'none') => { ctx.clearRect(0, 0, 256, 256); ctx.save(); ctx.filter = filter; const col = cell % 6; const row = Math.floor(cell / 6); ctx.drawImage(image, col * 256, row * 256, 256, 256, 0, 0, 256, 256); ctx.restore(); };
+      const animate = (canvas, image, frames, interval = 140, filter = 'none') => { const ctx = canvas.getContext('2d'); let frame = 0; let last = 0; const tick = time => { if (!last || time - last >= interval) { drawFrame(ctx, image, frames[frame % frames.length], filter); frame += 1; last = time; } if (!reducedMotion) requestAnimationFrame(tick); }; tick(0); };
+      const placeholder = message => { const node = document.createElement('div'); node.className = 'missing'; node.textContent = message; return node; };
+      const appendTitle = (article, text) => { const title = document.createElement('div'); title.className = 'block-title'; title.textContent = text; article.append(title); };
+      const makeArticle = async ([id, name, meta]) => {
+        const article = document.createElement('article');
+        article.innerHTML = `<h2>${name}</h2><div class="meta">${meta} · hoja runtime aprobada</div>`;
+        const [combat, walk, poseMap] = await Promise.all([
+          combatImages.get(id) || loadImage(`../dist/combat-heroes/${id}.png`).catch(() => null),
+          loadImage(`../dist/hero-walk/${id}.png`).catch(() => null),
+          loadMap(id),
+        ]);
+        appendTitle(article, 'Combate · lectura 1× y 2×');
+        const spotlight = document.createElement('div'); spotlight.className = 'spotlight';
+        if (combat) {
+          const one = canvasFor(`${name} combate 1×`, 256); animate(one, combat, [0], 180); spotlight.append(figureFor('IDLE · 1×', stageFor(one, 'arena')));
+          const two = canvasFor(`${name} combate 2×`, 512); animate(two, combat, [0], 180); spotlight.append(figureFor('IDLE · 2×', stageFor(two, 'arena')));
+        } else { spotlight.append(placeholder('Falta provisional')); }
+        article.append(spotlight);
+        const states = document.createElement('div'); states.className = 'states';
+        for (const [key, label] of stateLabels) {
+          const card = document.createElement('div'); card.className = 'state-card';
+          if (combat && poseMap?.states?.[key]) { const canvas = canvasFor(`${name} ${label}`, 128); const frames = poseMap.states[key].map(value => value - 1); animate(canvas, combat, frames, key === 'critical' ? 220 : 150); card.append(stageFor(canvas, 'arena')); }
+          else card.append(stageFor(placeholder('sin celda')));
+          const caption = document.createElement('div'); caption.textContent = label; caption.style.cssText = 'margin-top:4px;color:#d6c990;font-size:10px;text-align:center'; card.append(caption); states.append(card);
         }
-        const anglesTitle = document.createElement('div'); anglesTitle.className = 'panel-title'; anglesTitle.textContent = 'Exploración · 4 direcciones × 6 pasos'; article.append(anglesTitle);
-        const angles = document.createElement('div'); angles.className = 'angles'; article.append(angles);
-        for (const direction of directions) for (let step = 1; step <= 6; step++) angles.append(cell(`${direction} · ${step}`, placeholder()));
-      }
-    })();
-  </script>
-</body>
+        article.append(states);
+        appendTitle(article, 'Exploración · 4 direcciones animadas');
+        const walkRow = document.createElement('div'); walkRow.className = 'walk-row';
+        for (const [key, label] of directions) {
+          const card = document.createElement('div'); card.className = 'walk-card';
+          if (walk) { const canvas = canvasFor(`${name} ${label}`, 160); const row = directions.findIndex(([value]) => value === key); animate(canvas, walk, [row * 6 + 1, row * 6 + 2, row * 6 + 3, row * 6 + 4], 120); card.append(stageFor(canvas, 'world')); }
+          else card.append(stageFor(placeholder('sin hoja')));
+          const caption = document.createElement('div'); caption.textContent = label; caption.style.cssText = 'margin-top:4px;color:#d6c990;font-size:10px;text-align:center'; card.append(caption); walkRow.append(card);
+        }
+        article.append(walkRow);
+        appendTitle(article, 'Silueta de reposo · escala de grises');
+        const silhouettes = document.createElement('div'); silhouettes.className = 'silhouette-row';
+        for (const [otherId, otherName] of heroes) {
+          const card = document.createElement('div'); card.className = 'silhouette-card';
+          const otherCombat = combatImages.get(otherId);
+          if (otherCombat) { const canvas = canvasFor(`${otherName} silueta`, 110); animate(canvas, otherCombat, [0], 180, 'grayscale(1)'); card.append(stageFor(canvas, 'small')); }
+          else { const text = document.createElement('div'); text.className = 'missing'; text.textContent = otherName; card.append(text); }
+          silhouettes.append(card);
+        }
+        article.append(silhouettes);
+        return article;
+      };
+      (async () => { await preloadCombat(); const roster = document.querySelector('#roster'); for (const hero of heroes) roster.append(await makeArticle(hero)); })();
+    </script>
+  </body>
 </html>

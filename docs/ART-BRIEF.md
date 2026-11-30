@@ -2,19 +2,15 @@
 
 ## Estado de esta iteración
 
-**PLACEHOLDER — pendiente de aprobación de arte final.** El juego ya usa seis
-tiras PNG transparentes para los protagonistas fijos y no se inventan nuevos
-assets en este bloque. Este documento fija el contrato para reemplazarlas por
-hojas pixel-art definitivas sin cambiar las claves de guardado ni el motor.
+**ARTE APROBADO E INTEGRADO.** Las seis hojas PNG transparentes de los
+protagonistas fijos están conectadas al runtime. Las poses que todavía no
+existen se mantienen como pendientes explícitos, sin inventar assets ni cambiar
+las claves de guardado o el motor de reglas.
 
 La hoja de combate es la fuente de verdad para Cael, Eiren, Soren, Kaira,
-Vesper y Nimra. La exploración procedural actual no es arte final: comparte
-cabeza y torso, añade capas vectoriales y repite pasos. La Fase 2a genera primero
-hojas conceptuales de frente/perfil/espalda para aprobar identidad; solo después
-se producirán los atlas 4×6 de caminar/reposo y las poses físicas `hurt`,
-`critical` y `down`. Las referencias conceptuales son externas al runtime y no
-se han integrado. Soren requiere limpiar el fondo de la referencia generada y
-Nimra requiere separar sus efectos mágicos antes de producir RGBA definitivo.
+Vesper y Nimra. El runtime usa sus atlas 6×4 de combate y 5×4 de exploración,
+con pivote común y estados HERIDO/CRÍTICO/CAÍDO separados. Las poses adicionales
+que aún no tienen celda física están listadas en `docs/ART-GAPS.md`.
 
 Las hojas actuales son reutilizables y funcionales:
 
@@ -26,12 +22,12 @@ figura; nunca se filtran `windup`, `strike` ni `hurt` durante el desplazamiento.
 
 | Id | Personaje | Archivo actual | Poses | Estado |
 | --- | --- | --- | --- | --- |
-| guardia | Cael · Guardia del puente | `dist/combat-heroes/guardia.png` | idle, wind-up, strike, hurt, critical | marcador integrado |
-| explorador | Eiren · Explorador | `dist/combat-heroes/explorador.png` | idle, wind-up, strike, hurt, critical | marcador integrado |
-| tejedor | Soren · Tejedor de ceniza | `dist/combat-heroes/tejedor.png` | idle, wind-up, strike, hurt, critical | marcador integrado |
-| berserker | Kaira · Berserker de ceniza | `dist/combat-heroes/berserker.png` | idle, wind-up, strike, hurt, critical | marcador integrado |
-| sombra | Vesper · Sombra | `dist/combat-heroes/sombra.png` | idle, wind-up, strike, hurt, critical | marcador integrado |
-| arcanista | Nimra · Arcanista | `dist/combat-heroes/arcanista.png` | idle, wind-up, strike, hurt, critical | marcador integrado |
+| guardia | Cael · Guardia del puente | `dist/combat-heroes/guardia.png` | idle, wind-up, strike, hurt, critical, down, technique | aprobado e integrado |
+| explorador | Eiren · Explorador | `dist/combat-heroes/explorador.png` | idle, wind-up, strike, hurt, critical, down, technique | aprobado e integrado |
+| tejedor | Soren · Tejedor de ceniza | `dist/combat-heroes/tejedor.png` | idle, wind-up, strike, hurt, critical, down, technique | aprobado e integrado |
+| berserker | Kaira · Berserker de ceniza | `dist/combat-heroes/berserker.png` | idle, wind-up, strike, hurt, critical, down, technique | aprobado e integrado |
+| sombra | Vesper · Sombra | `dist/combat-heroes/sombra.png` | idle, wind-up, strike, hurt, critical, down, technique | aprobado e integrado |
+| arcanista | Nimra · Arcanista | `dist/combat-heroes/arcanista.png` | idle, wind-up, strike, hurt, critical, down, technique | aprobado e integrado |
 
 ## Pose de vida crítica
 
@@ -42,23 +38,21 @@ por lo que aparece inmediatamente al cruzar el umbral y permanece hasta que la
 vida vuelve a superar el 25 % (o la unidad cae). La pose no depende de recibir
 otro golpe.
 
-Las tiras de combate heredadas todavía tienen cuatro celdas físicas. El contrato
-expone una quinta pose lógica (`critical`) y, hasta aprobar su celda de arte final,
-reutiliza la celda `hurt` como **marcador técnico**. En exploración cada personaje
-se genera como un atlas 5×4: cinco pasos seguros por cada ángulo (`down`, `left`,
-`right`, `up`) a partir de la hoja direccional base, con su equipo y silueta.
+Las hojas aprobadas contienen 24 celdas físicas de combate (6×4). El manifiesto
+conecta las celdas de vida crítica, caída y técnica por protagonista; los efectos
+horneados no se duplican. En exploración cada personaje usa un atlas 5×4: cinco
+pasos seguros por cada ángulo (`down`, `left`, `right`, `up`) con su equipo y
+silueta.
 
 ## Contrato técnico de una hoja
 
 - PNG RGBA con fondo transparente.
-- Cuatro celdas físicas en una fila (`grid: [4, 1]`) y una quinta pose lógica
-  (`critical` → celda 3 mientras el arte final no esté aprobado), todas con el
-  mismo lienzo y
-  punto de apoyo en los pies.
-- 256×256 px por celda como mínimo; 1024×256 px para la tira preferida.
-- Orden de poses: `idle`, `windup`, `strike`, `hurt`, `critical`. El KO se
-  compone con el estado `down` (rotación y escala del contenedor), no se debe
-  dibujar como una sexta pose falsa.
+- 24 celdas de combate en una cuadrícula 6×4 y 20 celdas de exploración en una
+  cuadrícula 5×4, con el mismo lienzo y punto de apoyo en los pies.
+- 256×256 px por celda; 1536×1024 px por atlas integrado.
+- El manifiesto ordena `idle`, `prepare`, `strike`, `recover`, `hurt`, `critical`,
+  `down`, `guard` y `technique`. El runtime conserva la rotación/escala de KO como
+  complemento, no como sustituto del arte de la celda.
 - La silueta, arma y equipo deben estar integrados en el personaje. No se
   permiten cuadros, triángulos, cruces, runas o tintes como sustitutos de arte.
 - La tira lateral se usa en creador y combate; el atlas direccional de
@@ -125,4 +119,27 @@ en avanzado deben seguir siendo legibles sin reemplazar la silueta de la clase.
 3. Aprobar o pedir cambios de silueta/equipo.
 4. Ejecutar `node scripts/build-hero-atlases.cjs` para validar y publicar el
    manifiesto.
+
+## Estado posterior a la auditoría de ramas
+
+Las fuentes canónicas viven ahora en `art/src/<id>/` dentro de `main` y la
+rama `art/integrate-sheets` contiene el pipeline de ingesta. La primera pasada
+provisional está en `art/provisional/` y se revisa en `art/approval.html` y
+`art/labels.html`. Estas hojas ya tienen 6×4 celdas, pivote normalizado,
+transparencia RGBA y estados físicos mapeados; se promueven a runtime con
+`--integrate` después de la aprobación visual.
+
+## Integración aprobada · 2026-11-30
+
+La hoja de aprobación fue aceptada por el director de juego. `art/integrate-sheets`
+promueve las seis hojas limpias a `dist/combat-heroes/` (combate 6×4) y
+`dist/hero-walk/` (exploración 5×4). `dist/hero-atlas.json` queda en estado
+`APPROVED_ART_INTEGRATED`; los estados HERIDO, CRÍTICO y CAÍDO usan celdas físicas
+separadas. Las poses todavía ausentes (carrera, esquiva, objeto, celebración y
+guardia de Soren/Kaira) siguen documentadas en `docs/ART-GAPS.md`.
+
+La integración no cambia las claves de guardado ni el motor de combate. Las
+hojas aprobadas se conectan mediante `hero-visuals.js`, `locomotion.js` y
+`battle-visuals.js`; las poses todavía ausentes siguen siendo explícitas en
+`docs/ART-GAPS.md`.
 

@@ -1,0 +1,20 @@
+{
+  "id": "arcanista",
+  "sourceId": "nimra",
+  "grid": [6, 4],
+  "states": {
+    "idle": [1],
+    "prepare": [2],
+    "strike": [3],
+    "recover": [4],
+    "guard": [5],
+    "hurt": [6, 7, 8],
+    "critical": [13, 14, 15, 16],
+    "down": [17, 18],
+    "technique": [19, 20, 21, 22, 23, 24]
+  },
+  "techniqueName": "Llama arcana",
+  "impactFrame": 3,
+  "fxBaked": true,
+  "notes": "El foco violeta está integrado en la hoja; los efectos se declaran baked."
+}

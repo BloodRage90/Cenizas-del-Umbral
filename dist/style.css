@@ -323,14 +323,14 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
  * strip that is used in exploration and battle. Keep each frame square so
  * the approved artwork is not stretched into a portrait tile. */
 .simple-card-art{height:auto;aspect-ratio:1;}
-.simple-card-art::after{background-size:400% auto;background-position:0 100%;animation:simpleCombatCardCycle 2.4s steps(4,end) infinite;}
-@keyframes simpleCombatCardCycle{0%,20%{background-position:0 100%}25%,45%{background-position:33.333% 100%}50%,70%{background-position:66.667% 100%}75%,100%{background-position:100% 100%}}
-.preview-character-stage.pixel-combat.approved-combat-preview .preview-player-sprite.pixel-sprite.approved-combat-sprite{background-size:400% 100%;background-position:0 0;background-repeat:no-repeat;animation:approvedCombatPreviewCycle 2.4s steps(4,end) infinite;}
+.simple-card-art::after{background-size:600% 400%;background-position:0 0;animation:simpleCombatCardCycle 2.4s steps(4,end) infinite;}
+@keyframes simpleCombatCardCycle{0%,20%{background-position:0 0}25%,45%{background-position:20% 0}50%,70%{background-position:40% 0}75%,100%{background-position:60% 0}}
+.preview-character-stage.pixel-combat.approved-combat-preview .preview-player-sprite.pixel-sprite.approved-combat-sprite{background-size:600% 400%;background-position:0 0;background-repeat:no-repeat;animation:approvedCombatPreviewCycle 2.4s steps(4,end) infinite;}
 .preview-character-stage.approved-combat-preview .preview-player-portrait,
 .preview-character-stage.approved-combat-preview .preview-race-feature,
 .preview-character-stage.approved-combat-preview .preview-gender-feature,
 .preview-character-stage.approved-combat-preview .preview-player-weapon,
 .preview-character-stage.approved-combat-preview .preview-attack-flash,
 .preview-character-stage.approved-combat-preview .preview-impact-sparks{display:none!important;}
-@keyframes approvedCombatPreviewCycle{0%,20%{background-position:0 0}25%,45%{background-position:33.333% 0}50%,70%{background-position:66.667% 0}75%,100%{background-position:100% 0}}
+@keyframes approvedCombatPreviewCycle{0%,20%{background-position:0 0}25%,45%{background-position:20% 0}50%,70%{background-position:40% 0}75%,100%{background-position:60% 0}}
 @media(prefers-reduced-motion:reduce){.simple-card-art::after,.preview-character-stage.pixel-combat.approved-combat-preview .preview-player-sprite.pixel-sprite.approved-combat-sprite{animation:none;background-position:0 0}}

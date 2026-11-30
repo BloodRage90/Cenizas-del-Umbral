@@ -63,7 +63,7 @@ test('el creador muestra el mismo sprite de combate en cada tarjeta y vista prev
   const preview = page.locator('.simple-preview .preview-character-stage');
   await expect(preview).toHaveClass(/approved-combat-preview/);
   await expect(preview.locator('.approved-combat-sprite')).toHaveCount(1);
-  await expect(preview.locator('.approved-combat-sprite')).toHaveCSS('background-size', '400% 100%');
+  await expect(preview.locator('.approved-combat-sprite')).toHaveCSS('background-size', '600% 400%');
   await expect(preview.locator('.preview-race-feature')).toHaveCSS('display', 'none');
   await page.screenshot({ path: testInfo.outputPath('creator-combat-sprites.png'), fullPage: true });
 });
@@ -105,4 +105,28 @@ test('los seis protagonistas tienen cinco pasos en las cuatro direcciones de exp
     expect(atlas.visible).toBe(true);
   }
   expect(proof.directions.every((frames, row) => frames.length > 1 && frames.every(frame => frame >= row * 5 && frame < row * 5 + 5))).toBe(true);
+});
+
+test('la escena carga los atlas aprobados de exploración por protagonista', async ({ page }) => {
+  await page.goto('/chapter.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.CenizasHeroVisuals && window.CenizasLocomotion);
+  const proof = await page.evaluate(async () => {
+    const roster = ['guardia', 'explorador', 'tejedor', 'berserker', 'sombra', 'arcanista'];
+    const results = [];
+    for (const id of roster) {
+      const image = new Image();
+      image.src = `hero-walk/${id}.png`;
+      await new Promise(resolve => { image.onload = resolve; image.onerror = resolve; });
+      const profile = window.CenizasHeroVisuals.profile({ playableId: id });
+      results.push({ id, src: profile.walkFile, width: image.naturalWidth, height: image.naturalHeight, grid: profile.walkGrid });
+    }
+    return results;
+  });
+  expect(proof).toHaveLength(6);
+  for (const item of proof) {
+    expect(item.src).toBe(`hero-walk/${item.id}.png`);
+    expect(item.width).toBe(1536);
+    expect(item.height).toBe(1024);
+    expect(item.grid).toEqual([5, 4]);
+  }
 });

@@ -22,7 +22,7 @@ window.CenizasBattleVisuals=(()=>{
     Sombra:'combat-heroes/sombra.png',
     Arcanista:'combat-heroes/arcanista.png'
    },
-   grid:[4,1],scale:1,noTraits:true
+   grid:[6,4],scale:1,noTraits:true
   },
   enemy:{files:{
    'ash-warden':'enemies/ash-warden.png','rootbound-sentinel':'enemies/rootbound-sentinel.png','bell-moth':'enemies/bell-moth.png','river-wisp':'enemies/river-wisp.png','ember-wolf':'enemies/ember-wolf.png',
@@ -36,9 +36,9 @@ window.CenizasBattleVisuals=(()=>{
  const enemyDefaults={ash:'ash-warden',custodian:'rootbound-sentinel',sentinel:'rune-beetle',echo:'bell-moth',whisper:'river-wisp'};
  const slug=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const heroSpec=(actor)=>{
-   const profile=HV?.profile?.({class:actor?.dataset.class||document.body.dataset.heroClass,race:actor?.dataset.race||document.body.dataset.heroRace,gender:actor?.dataset.gender||document.body.dataset.heroGender,subclass:actor?.dataset.subclass||document.body.dataset.heroSubclass})||{class:'Guerrero',race:'Humano',gender:'No binario',subclass:'Guardia',file:sprites.hero.classFiles.Guerrero,scale:1,filter:'none',raceFeature:'round',genderFeature:'sash',mark:'shield',accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4'};
-   const file=sprites.hero.subclassFiles?.[profile.subclass]||profile.file||sprites.hero.classFiles[profile.class];
-   return {...sprites.hero,...profile,file,grid:[4,1],noTraits:true,key:'hero|'+file+'|'+profile.race+'|'+profile.gender+'|'+profile.subclass};
+   const profile=HV?.profile?.({playableId:actor?.dataset.playableId,class:actor?.dataset.class||document.body.dataset.heroClass,race:actor?.dataset.race||document.body.dataset.heroRace,gender:actor?.dataset.gender||document.body.dataset.heroGender,subclass:actor?.dataset.subclass||document.body.dataset.heroSubclass})||{class:'Guerrero',race:'Humano',gender:'No binario',subclass:'Guardia',file:sprites.hero.classFiles.Guerrero,scale:1,filter:'none',raceFeature:'round',genderFeature:'sash',mark:'shield',accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4'};
+   const file=profile.combatFile||sprites.hero.subclassFiles?.[profile.subclass]||profile.file||sprites.hero.classFiles[profile.class];
+   return {...sprites.hero,...profile,file,grid:profile.combatGrid||[6,4],scale:profile.combatScale||1,render:profile.combatRender||'linear',noTraits:true,key:'hero|'+file+'|'+profile.playableId+'|'+profile.race+'|'+profile.gender+'|'+profile.subclass};
  };
  const specFor=a=>{
    if(a.dataset.kind==='ally')return sprites.ally;
@@ -58,11 +58,13 @@ window.CenizasBattleVisuals=(()=>{
  function paint(a){
    const kind=a.dataset.kind,spec=specFor(a);if(!spec)return;
    const img=imageFor(kind,spec);if(!img.complete||!img.naturalWidth){img.addEventListener('load',()=>paint(a),{once:true});return;}
-   const poseFrames={idle:0,windup:1,strike:2,hurt:3,critical:3,low:3};let index=poseFrames[a.dataset.pose];if(index===undefined)index=0;
+   const approvedStates=spec.combatStates||{idle:[0],windup:[1],strike:[2],hurt:[5,6,7],critical:[12,13,14,15],down:[16,17],technique:[18,19,20,21,22,23],guard:[4],recover:[3]};
+   const poseFrames={idle:approvedStates.idle?.[0]??0,windup:approvedStates.prepare?.[0]??approvedStates.windup?.[0]??1,strike:approvedStates.strike?.[0]??2,hurt:approvedStates.hurt?.[0]??5,critical:approvedStates.critical?.[0]??12,low:approvedStates.critical?.[0]??12,down:approvedStates.down?.[0]??16,guard:approvedStates.guard?.[0]??4,recover:approvedStates.recover?.[0]??3,technique:approvedStates.technique?.[0]??18};
+   let index=poseFrames[a.dataset.pose];const looping=approvedStates[a.dataset.pose];if(Array.isArray(looping)&&looping.length>1&&!reduced())index=looping[Math.floor(performance.now()/120)%looping.length];if(index===undefined)index=0;
    const canvas=a.querySelector('canvas'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,1024,768);
     if(spec.grid){
       const cols=spec.grid[0],rows=spec.grid[1],frame=index% (cols*rows);
-      ctx.imageSmoothingEnabled=false;
+      ctx.imageSmoothingEnabled=spec.render==='linear';
       const scale=Math.max(.78,Math.min(1.12,spec.scale||1)),dw=720*scale,dh=700*scale;
       const rendered=!spec.noTraits&&HV?.render?.(spec,{source:img,frame,size:700,columns:cols,rows});
       if(rendered)ctx.drawImage(rendered,(1024-dw)/2,728-dh,dw,dh);
@@ -78,7 +80,7 @@ window.CenizasBattleVisuals=(()=>{
    const a=document.createElement('div');a.className='combat-art';
    const ownLook=!!unit?.look||id==='elara';
    a.dataset.kind=ownLook?'ally':unit?.team==='party'||id==='hero'?'hero':kind==='coro'?(id==='enemy'?'anchor':['left','right'].includes(id)?'pylon':'construct'):id==='enemy'?'enemy':kind==='ash'?'echo':['custodian','sentinel'].includes(kind)?'construct':'echo';
-   if(unit?.team==='party'&&!ownLook){a.dataset.class=unit.class||'Guerrero';a.dataset.race=unit.race||'Humano';a.dataset.gender=unit.gender||'No binario';a.dataset.subclass=unit.subclass||'Guardia';}
+   if(unit?.team==='party'&&!ownLook){a.dataset.playableId=unit.playableId||'';a.dataset.class=unit.class||'Guerrero';a.dataset.race=unit.race||'Humano';a.dataset.gender=unit.gender||'No binario';a.dataset.subclass=unit.subclass||'Guardia';}
    a.dataset.baseKind=kind;a.dataset.variant=variant||'';
    a.dataset.pose='idle';a.setAttribute('aria-hidden','true');const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=768;a.append(canvas);paint(a);return a;
  }
@@ -124,7 +126,7 @@ window.CenizasBattleVisuals=(()=>{
      const label=document.createElement('span');label.className='actor-name';n.append(label);const hp=document.createElement('div');hp.className='actor-health';hp.innerHTML='<span></span>';n.append(hp);layer.append(n);}
    const old=previous.get(u.id),list=u.team==='party'?party:foes,i=list.indexOf(u),left=u.team==='party'?16+i*partyStep:84-i*foeStep,top=u.team==='party'?68+i*3:66+i*4,critical=u.hp>0&&u.max>0&&u.hp/u.max<=.25;
    n.classList.toggle('low-health',critical);
-   const combatArt=n.querySelector('.combat-art');if(combatArt){combatArt.dataset.baseKind=s.kind;combatArt.dataset.variant=s.encounter?.variant||s.variant||'';if(critical&&!['windup','strike'].includes(combatArt.dataset.pose))combatArt.dataset.pose='critical';else if(!critical&&['low','critical'].includes(combatArt.dataset.pose))combatArt.dataset.pose='idle';paint(combatArt);}
+   const combatArt=n.querySelector('.combat-art');if(combatArt){combatArt.dataset.baseKind=s.kind;combatArt.dataset.variant=s.encounter?.variant||s.variant||'';if(u.hp<=0)combatArt.dataset.pose='down';else if(critical&&!['windup','strike'].includes(combatArt.dataset.pose))combatArt.dataset.pose='critical';else if(!critical&&['low','critical','down'].includes(combatArt.dataset.pose))combatArt.dataset.pose='idle';paint(combatArt);}
    n.style.left=left+'%';n.style.top=top+'%';n.style.setProperty('--depth',(1-i*.035).toFixed(2));n.style.zIndex=10-i;n.classList.toggle('active',u.id===s.order[s.index]);n.classList.toggle('enemy-unit',u.team!=='party');n.classList.toggle('party-unit',u.team==='party');n.classList.toggle('selected-target',u.id===s.targetId);n.classList.toggle('fixed-object',['left','right','enemy'].includes(u.id)&&s.kind==='coro');n.classList.toggle('down',u.hp<=0);let telegraph=n.querySelector('.enemy-telegraph');if(!telegraph){telegraph=document.createElement('span');telegraph.className='enemy-telegraph';telegraph.setAttribute('role','status');telegraph.setAttribute('aria-live','polite');n.append(telegraph);}const telegraphOn=u.team!=='party'&&u.hp>0&&(u.warning||(u.id==='enemy'&&s.warning));telegraph.hidden=!telegraphOn;telegraph.textContent=telegraphOn?(u.warning?.type==='pulse'||s.warning?.type==='pulse'?'DESCARGA ANUNCIADA':'ATAQUE ANUNCIADO'):'';
    n.querySelector('.actor-name').textContent=u.name;n.querySelector('.actor-health span').style.width=Math.max(0,u.hp)/u.max*100+'%';renderLocks(n,u,s);n.setAttribute('role','button');n.setAttribute('aria-label',`${u.name}: ${u.hp} de ${u.max} PG${u.id===s.targetId?' · objetivo seleccionado':''}`);n.title=`${u.name} · ${u.hp}/${u.max} PG`;
    if(old&&(old.x!==u.x||old.y!==u.y)){n.classList.add('moving');clearTimeout(n.motionTimer);n.motionTimer=setTimeout(()=>n.classList.remove('moving'),440);}
