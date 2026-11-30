@@ -40,6 +40,11 @@
     Tejedor: { class: 'Mago', visual: 'ash-weaver', accent: '#d6a17c', mark: 'ember', equipment: 'manto-ceniza', filter: 'saturate(.7) sepia(.3) brightness(.9) contrast(1.12)' }
   };
   const defaults = { Guerrero: 'Guardia', Pícaro: 'Sombra', Mago: 'Arcanista' };
+  const fixedCombatFiles = {
+    guardia: 'combat-heroes/guardia.png', explorador: 'combat-heroes/explorador.png',
+    tejedor: 'combat-heroes/tejedor.png', berserker: 'combat-heroes/berserker.png',
+    sombra: 'combat-heroes/sombra.png', arcanista: 'combat-heroes/arcanista.png'
+  };
   // Anchors are expressed in pixels of one source frame. They keep race and
   // presentation details attached to the actual head/hands instead of
   // floating at percentages of the card. The four supplied sheets use the
@@ -67,10 +72,13 @@
     const baseTextureKey = className === 'Mago' && subclass === 'Tejedor' ? 'hero-mage-ash' : classKeys[className];
     const raceInfo = raceData[race], genderInfo = genderData[gender], subInfo = subclassData[subclass];
     const key = variantKey({ className, race, gender, subclass });
+    const fixedId = Object.prototype.hasOwnProperty.call(fixedCombatFiles, character.playableId)
+      ? character.playableId : null;
     return {
       class: className, race, gender, subclass,
       classSlug: slug(className), raceSlug: slug(race), genderSlug: genderInfo.key,
       visual: subInfo.visual, mark: subInfo.mark, file: classFile, baseTextureKey,
+      fixedId, combatFile: fixedId ? fixedCombatFiles[fixedId] : null,
       textureKey: key, variantKey: key, scale: raceInfo.scale,
       filter: [raceInfo.filter, subInfo.filter].filter(value => value && value !== 'none').join(' ') || 'none',
       raceFeature: raceInfo.feature, raceAccent: raceInfo.accent, raceSkin: raceInfo.skin,
@@ -325,8 +333,8 @@
    * The exploration atlas is deliberately generated from the existing
    * 4-direction Vigilia sheet.  It gives every protagonist the same readable
    * front/side/back cadence while keeping class equipment, race silhouettes
-   * and presentation details attached to the pixel art.  Six columns are a
-   * mirrored walk cycle (0,1,2,3,2,1); rows are down, left, right and up.
+   * and presentation details attached to the pixel art. Five columns are a
+   * safe walk cycle (0,1,2,3,2); rows are down, left, right and up.
    */
   function drawWalkIdentity(ctx, x, y, width, height, spec, row) {
     if (!ctx || !spec) return;
@@ -451,7 +459,7 @@
     const sourceHeight = source.naturalHeight || source.height;
     const sourceColumns = options.sourceColumns || 4;
     const sourceRows = options.sourceRows || 4;
-    const columns = options.columns || 6;
+    const columns = options.columns || 5;
     const rows = options.rows || 4;
     const frameWidth = sourceWidth / sourceColumns;
     const frameHeight = sourceHeight / sourceRows;

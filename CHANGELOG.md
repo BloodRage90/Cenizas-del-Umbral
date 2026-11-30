@@ -1,5 +1,69 @@
 # Changelog
 
+## 2026-11-27 · Fase 0 — contrato de arte y sprites contenidos
+
+- Se documentó `docs/ART-DIAGNOSIS.md` con el flujo procedural que debe retirarse
+  antes de integrar atlas definitivos; las tiras de combate siguen siendo canon de
+  solo lectura.
+- Se añadió `scripts/extract-palette.cjs` y seis paletas diagnósticas derivadas del
+  cuadro `IDLE` de combate. El manifiesto continúa en estado
+  `PLACEHOLDER_ART_PENDING_APPROVAL` hasta que se apruebe la nueva hoja.
+- Se añadió `art/approval.html` con la matriz por protagonista: 4 direcciones × 6
+  pasos y estados de combate, marcando explícitamente las celdas que aún no tienen
+  arte físico definitivo.
+
+- El contrato visual ahora declara cinco poses lógicas (`idle`, `windup`,
+  `strike`, `hurt`, `critical`) para los seis protagonistas. `critical` usa
+  temporalmente la celda `hurt` hasta aprobar el arte final.
+- La exploración ya no repite una tira de combate en todas las filas: genera un
+  atlas 5×4 con cinco pasos seguros para `down`, `left`, `right` y `up`, usando
+  la silueta direccional y el equipo propio de cada arquetipo. El combate sigue
+  usando las tiras laterales de cada personaje.
+
+- Se añadió una pose persistente de **vida crítica** para protagonistas y
+  enemigos: al llegar a 25 % de PG o menos, la unidad adopta una respiración
+  encorvada, contorno de peligro y estado `low-health` hasta recuperarse o caer.
+  Las tiras actuales reutilizan temporalmente la celda `hurt`; la quinta celda
+  `critical` de arte final sigue marcada como pendiente en `docs/ART-BRIEF.md`.
+- Regresión nueva: `tests/combat-low-health.cjs` valida el umbral, la clase
+  visual, el fallback de celda y el respeto por movimiento reducido.
+
+- Se corrigió el layout de la arena: las tiras de combate ya no se dibujan al
+  200%/150% ni se salen del marco; el canvas queda contenido y conserva la
+  proporción con `object-fit: contain`.
+- Se añadió `docs/ART-BRIEF.md` con el contrato de las seis hojas, poses,
+  siluetas y estado **PLACEHOLDER**. No se inventó arte final ni se tocaron los
+  NPC.
+- Se añadió `scripts/build-hero-atlases.cjs` y `dist/hero-atlas.json` para
+  validar las hojas actuales y preparar el reemplazo aprobado sin romper las
+  claves de guardado.
+- Regresiones nuevas: `tests/combat-art-layout.cjs`, `tests/hero-art.cjs` y
+  `tests/locomotion-fixed-sheets.cjs`.
+- Los seis protagonistas fijos reutilizan su tira aprobada también en
+  exploración mediante un atlas temporal que repite solo la pose neutral en
+  cuatro direcciones; la cadencia añade espejo y balanceo sin mostrar ataques,
+  de modo que el diseño de combate ya no se sustituye por el cuerpo genérico de
+  `hero-vigilia.webp`. El modo avanzado conserva su fallback procedural hasta
+  que se aprueben las hojas 6×4 definitivas.
+- El motor incorpora un estado ATB opcional y migrable (`atbMode`/`atb`): el
+  modo Turnos sigue siendo el predeterminado, Activo llena una barra por
+  velocidad y respeta estados `haste`, `slow` y `stun`, sin registrar objetos
+  mecánicos como combatientes.
+- Regresión nueva: `tests/campaign-atb.cjs` cubre llenado, compromiso de acción,
+  estados y restauración de guardados.
+
+## 2026-11-27 · E2E — carga DOM lista antes de auditar errores
+
+- La prueba de páginas de entrada usa `domcontentloaded` para `chapter.html` y
+  deja que Phaser continúe su carga asíncrona; así el smoke test no confunde la
+  precarga de escenas con un bloqueo de navegación.
+- `pnpm test:e2e` ahora elige un puerto libre, inicia `scripts/serve.cjs` y
+  libera el proceso al terminar, evitando el error EADDRINUSE de sesiones
+  anteriores.
+- Verificación de esta fase: `node --test tests/*.cjs` → 73/73; `pnpm
+  test:e2e` → 40/40 en los cuatro viewports configurados.
+
+
 ## 2026-11-27 · Sprites visibles en el creador
 
 - Las seis tarjetas del modo simple ahora muestran las mismas tiras de combate
