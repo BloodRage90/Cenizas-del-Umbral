@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Audición A/B · Cenizas del Umbral</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f4e8c9;
+        --muted: #b8c5b8;
+        --gold: #d9b56c;
+        --panel: #10271d;
+        --line: #6f7455;
+        --focus: #9ee2b2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        background: radial-gradient(circle at 50% 0, #1d3d31, #07130f 72%);
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1180px, 100%);
+        margin: auto;
+        padding: clamp(16px, 3vw, 36px);
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: Georgia, serif;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 50px);
+      }
+      h2 {
+        font-size: clamp(20px, 2.4vw, 30px);
+      }
+      p {
+        color: var(--muted);
+      }
+      a {
+        color: #f0d589;
+      }
+      .eyebrow,
+      .kicker {
+        color: var(--gold);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .intro {
+        max-width: 900px;
+        margin: 10px 0 20px;
+      }
+      .notice {
+        padding: 13px 15px;
+        border: 1px solid #b07a58;
+        border-radius: 10px;
+        background: #3e241f;
+        color: #ffdca5;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        min-height: 44px;
+        padding: 9px 13px;
+        border: 1px solid #71806e;
+        border-radius: 9px;
+        background: #203731;
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          box-shadow 150ms ease-out,
+          transform 150ms ease-out,
+          background-color 150ms ease-out;
+      }
+      button:hover:not(:disabled) {
+        background: #345247;
+        box-shadow: 0 2px 10px #0006;
+      }
+      button:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+      :where(button, input, audio, summary, a):focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      .volume {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+      }
+      .equal-loudness { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+      .equal-loudness input { accent-color: var(--gold); }
+      .volume input {
+        accent-color: var(--gold);
+      }
+      .tracks {
+        display: grid;
+        gap: 18px;
+      }
+      article {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: linear-gradient(145deg, #132c21, #0a1a14);
+        box-shadow: 0 16px 35px #0007;
+      }
+      article > header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      article > header p {
+        margin: 0;
+        font-size: 12px;
+      }
+      .ab {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .choice {
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid #46604d;
+        border-radius: 10px;
+        background: #0c1c16;
+      }
+      .choice h3 {
+        margin-bottom: 7px;
+        font-size: 18px;
+      }
+      .choice p {
+        margin: 4px 0;
+        font-size: 12px;
+      }
+      audio {
+        width: 100%;
+        min-height: 42px;
+      }
+      .blocked {
+        display: grid;
+        place-items: center;
+        min-height: 72px;
+        padding: 12px;
+        border: 1px dashed #ad7d68;
+        border-radius: 8px;
+        color: #ffd3b4;
+        background: #311f1b;
+        text-align: center;
+        font-size: 12px;
+      }
+      .blocked + button {
+        width: 100%;
+        margin-top: 8px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin: 12px 0 0;
+      }
+      dt {
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      dd {
+        margin: 2px 0 0;
+        color: var(--gold);
+        font-size: 12px;
+      }
+      details {
+        margin-top: 18px;
+        padding: 14px;
+        border-top: 1px solid #46604d;
+      }
+      summary {
+        cursor: pointer;
+        color: #ecd796;
+        font-weight: 700;
+      }
+      details li {
+        margin: 7px 0;
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 20px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 900px) {
+        .ab {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 12px;
+        }
+        .ab {
+          grid-template-columns: 1fr;
+        }
+        dl {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">Audición de aprobación · no reemplaza la producción</div>
+        <h1>Dirección musical A/B/C</h1>
+        <p class="intro">
+          Compara nueve archivos reales: la edición actual, una demo orquestal nueva y una mezcla
+          calibrada por zona. Las demos se renderizaron desde MIDI original con FluidSynth y un
+          SoundFont compatible; todavía no sustituyen las pistas del juego.
+        </p>
+        <p class="notice">
+          <strong>Estado:</strong> audición A/B/C disponible. La producción actual permanece intacta
+          hasta recibir aprobación artística.
+        </p>
+      </header>
+
+      <div class="toolbar">
+        <button id="pause-all" type="button">Pausar todo</button>
+        <label class="volume" for="master-volume"
+          >Volumen de comparación
+          <input id="master-volume" type="range" min="0" max="1" step="0.05" value="0.8" />
+          <output id="volume-value" for="master-volume">80%</output></label
+        >
+        <label class="equal-loudness" for="equal-loudness">
+          <input id="equal-loudness" type="checkbox" /> Igualar sonoridad perceptiva
+        </label>
+        <span id="loudness-status" role="status" aria-live="polite">Comparación sin corrección</span>
+      </div>
+
+      <section class="tracks" aria-label="Comparaciones de bandas sonoras">
+        <article data-target-lufs="-18.4">
+          <header>
+            <div>
+              <div class="kicker">Demo A · Valdara</div>
+              <h2>Los nombres al sol</h2>
+            </div>
+            <p>75–95 BPM · ciudad viva y aventura</p>
+          </header>
+          <div class="ab">
+            <section class="choice">
+              <h3>A · edición actual</h3>
+              <p>Pluck, cuerdas, arpa, pad, bajo y percusión. 116 BPM · 66 s · −5,55 dB pico.</p>
+              <audio
+                id="current-plaza"
+                data-version="actual"
+                data-lufs="-16.7"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="current-plaza-title"
+                src="../dist/music/plaza.mp3"
+              ></audio
+              ><span id="current-plaza-title" hidden>Música actual de Valdara</span>
+              <p><a href="../dist/music/plaza.mp3" download>Descargar pista actual</a></p>
+            </section>
+            <section class="choice">
+              <h3>B · demo orquestal nueva</h3>
+              <p>
+                Flauta, violines, arpa, cuerdas y percusión ligera. 96 BPM · 170 s · −13,6 LUFS ·
+                −1,5 dBTP.
+              </p>
+              <audio
+                id="new-plaza"
+                data-version="nueva"
+                data-lufs="-13.9"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="new-plaza-title"
+                src="../artifacts/audio-demos/compressed/valdara-new.mp3"
+              ></audio
+              ><span id="new-plaza-title" hidden>Demo orquestal nueva de Valdara</span>
+              <p>
+                <a href="../artifacts/audio-demos/compressed/valdara-new.mp3" download
+                  >Descargar demo nueva</a
+                >
+              </p>
+            </section>
+            <section class="choice">
+              <h3>C · mezcla calibrada</h3>
+              <p>La misma demo con objetivo -18,5 LUFS para explorar sin fatigar el oído.</p>
+              <audio
+                id="calibrated-plaza"
+                data-version="calibrada"
+                data-lufs="-18.4"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="calibrated-plaza-title"
+                src="../artifacts/audio-demos/alternatives/valdara-mix.mp3"
+              ></audio
+              ><span id="calibrated-plaza-title" hidden>Mezcla calibrada de Valdara</span>
+              <p>
+                <a href="../artifacts/audio-demos/alternatives/valdara-mix.mp3" download
+                  >Descargar mezcla calibrada</a
+                >
+              </p>
+            </section>
+          </div>
+          <details>
+            <summary>Transcripción técnica y licencia</summary>
+            <ul>
+              <li>
+                Sin voz ni diálogo; melodía original sintetizada con el compositor del proyecto.
+              </li>
+              <li>
+                La propuesta usará VSCO 2 CE CC0 cuando el pipeline esté instalado; se conservarán
+                hashes y licencia.
+              </li>
+            </ul>
+          </details>
+        </article>
+
+        <article data-target-lufs="-15.4">
+          <header>
+            <div>
+              <div class="kicker">Demo B · Combate</div>
+              <h2>Acero y voluntad</h2>
+            </div>
+            <p>110–145 BPM · heroica y peligrosa</p>
+          </header>
+          <div class="ab">
+            <section class="choice">
+              <h3>A · edición actual</h3>
+              <p>
+                Guitarras, bajo, cuerdas, hook sintético, fills y batería. 156 BPM · 74 s · −6,53 dB
+                pico.
+              </p>
+              <audio
+                id="current-battle"
+                data-version="actual"
+                data-lufs="-18.5"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="current-battle-title"
+                src="../dist/music/battle.mp3"
+              ></audio
+              ><span id="current-battle-title" hidden>Música actual de combate</span>
+              <p><a href="../dist/music/battle.mp3" download>Descargar pista actual</a></p>
+            </section>
+            <section class="choice">
+              <h3>B · demo orquestal nueva</h3>
+              <p>
+                Contrabajo, cuerdas, trompa, violín rítmico, timbal y percusión profunda. 108 BPM ·
+                152 s · −13,7 LUFS · −1,5 dBTP.
+              </p>
+              <audio
+                id="new-battle"
+                data-version="nueva"
+                data-lufs="-14.0"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="new-battle-title"
+                src="../artifacts/audio-demos/compressed/combat-new.mp3"
+              ></audio
+              ><span id="new-battle-title" hidden>Demo orquestal nueva de combate</span>
+              <p>
+                <a href="../artifacts/audio-demos/compressed/combat-new.mp3" download
+                  >Descargar demo nueva</a
+                >
+              </p>
+            </section>
+            <section class="choice">
+              <h3>C · mezcla calibrada</h3>
+              <p>La misma demo con objetivo -15,5 LUFS para conservar pegada y margen.</p>
+              <audio
+                id="calibrated-battle"
+                data-version="calibrada"
+                data-lufs="-15.4"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="calibrated-battle-title"
+                src="../artifacts/audio-demos/alternatives/combat-mix.mp3"
+              ></audio
+              ><span id="calibrated-battle-title" hidden>Mezcla calibrada de combate</span>
+              <p>
+                <a href="../artifacts/audio-demos/alternatives/combat-mix.mp3" download
+                  >Descargar mezcla calibrada</a
+                >
+              </p>
+            </section>
+          </div>
+          <details>
+            <summary>Transcripción técnica y licencia</summary>
+            <ul>
+              <li>
+                Sin voz ni diálogo; la edición actual es síntesis original, no una copia de Mega Man
+                X3.
+              </li>
+              <li>
+                El renderizador propuesto, sfizz-render, está bajo BSD-2-Clause; esa licencia no
+                cubre las muestras.
+              </li>
+            </ul>
+          </details>
+        </article>
+
+        <article data-target-lufs="-20.0">
+          <header>
+            <div>
+              <div class="kicker">Demo C · Monasterio</div>
+              <h2>La memoria de la ceniza</h2>
+            </div>
+            <p>55–75 BPM · melancolía y misterio</p>
+          </header>
+          <div class="ab">
+            <section class="choice">
+              <h3>A · edición actual</h3>
+              <p>Reed, cuerdas, arpa, pad y bajo. 78 BPM · 98 s · −5,51 dB pico.</p>
+              <audio
+                id="current-monasterio"
+                data-version="actual"
+                data-lufs="-17.4"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="current-monasterio-title"
+                src="../dist/music/monasterio.mp3"
+              ></audio
+              ><span id="current-monasterio-title" hidden>Música actual del monasterio</span>
+              <p><a href="../dist/music/monasterio.mp3" download>Descargar pista actual</a></p>
+            </section>
+            <section class="choice">
+              <h3>B · demo orquestal nueva</h3>
+              <p>
+                Violonchelo, cuerdas sostenidas, arpa, piano suave y campanas. 76 BPM · 162 s ·
+                −13,6 LUFS · −1,5 dBTP.
+              </p>
+              <audio
+                id="new-monasterio"
+                data-version="nueva"
+                data-lufs="-13.8"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="new-monasterio-title"
+                src="../artifacts/audio-demos/compressed/monastery-new.mp3"
+              ></audio
+              ><span id="new-monasterio-title" hidden>Demo orquestal nueva del monasterio</span>
+              <p>
+                <a href="../artifacts/audio-demos/compressed/monastery-new.mp3" download
+                  >Descargar demo nueva</a
+                >
+              </p>
+            </section>
+            <section class="choice">
+              <h3>C · mezcla calibrada</h3>
+              <p>La misma demo con objetivo -20 LUFS para lectura narrativa y recogimiento.</p>
+              <audio
+                id="calibrated-monasterio"
+                data-version="calibrada"
+                data-lufs="-20.0"
+                controls
+                preload="none"
+                loading="lazy"
+                aria-labelledby="calibrated-monasterio-title"
+                src="../artifacts/audio-demos/alternatives/monastery-mix.mp3"
+              ></audio
+              ><span id="calibrated-monasterio-title" hidden>Mezcla calibrada del monasterio</span>
+              <p>
+                <a href="../artifacts/audio-demos/alternatives/monastery-mix.mp3" download
+                  >Descargar mezcla calibrada</a
+                >
+              </p>
+            </section>
+          </div>
+          <details>
+            <summary>Transcripción técnica y licencia</summary>
+            <ul>
+              <li>
+                Sin voz ni diálogo; la descripción visible funciona como alternativa para la
+                audición.
+              </li>
+              <li>
+                Virtual Playing Orchestra exige revisar licencias de origen y conservar créditos si
+                se redistribuyen derivados.
+              </li>
+            </ul>
+          </details>
+        </article>
+      </section>
+
+      <details>
+        <summary>Pipeline y decisión pendiente</summary>
+        <ul>
+          <li>
+            El bloqueo reproducible, los comandos y las versiones están en
+            <a href="../docs/AUDIO-PIPELINE-BLOCKER.md">docs/AUDIO-PIPELINE-BLOCKER.md</a>.
+          </li>
+          <li>
+            La dirección y el inventario de licencias están en
+            <a href="../docs/AUDIO-DIRECTION.md">docs/AUDIO-DIRECTION.md</a> y
+            <a href="../docs/SOUNDTRACK-LICENSES.md">docs/SOUNDTRACK-LICENSES.md</a>.
+          </li>
+          <li>No reemplazar ninguna pista hasta escuchar y aprobar las tres demos nuevas.</li>
+          <li>
+            Las fuentes MIDI, stems WAV, masters WAV y métricas están en
+            <a href="../artifacts/audio-demos/README.md">artifacts/audio-demos</a>.
+          </li>
+        </ul>
+      </details>
+      <footer>
+        Herramienta local: <code>node scripts/serve-review.cjs</code> y abre
+        <code>/art/audio-review.html</code>. Los nueve reproductores usan
+        <code>preload="none"</code> y no comienzan solos.
+      </footer>
+    </main>
+    <script>
+      (() => {
+        const audios = [...document.querySelectorAll('audio')];
+        const volume = document.querySelector('#master-volume');
+        const value = document.querySelector('#volume-value');
+        const pause = document.querySelector('#pause-all');
+        const equalLoudness = document.querySelector('#equal-loudness');
+        const loudnessStatus = document.querySelector('#loudness-status');
+        let baseLevel = Number(volume.value);
+        const perceptualVolume = (audio, level) => {
+          if (!equalLoudness.checked) return level;
+          const target = Number(audio.closest('article')?.dataset.targetLufs);
+          const measured = Number(audio.dataset.lufs);
+          if (!Number.isFinite(target) || !Number.isFinite(measured)) return level;
+          return Math.min(1, level * 10 ** ((target - measured) / 20));
+        };
+        const setVolume = (next) => {
+          baseLevel = Number(next);
+          for (const audio of audios) audio.volume = perceptualVolume(audio, baseLevel);
+          value.textContent = `${Math.round(baseLevel * 100)}%`;
+          loudnessStatus.textContent = equalLoudness.checked ? 'Sonoridad igualada por zona' : 'Comparación sin corrección';
+        };
+        volume.addEventListener('input', (event) => setVolume(event.target.value));
+        equalLoudness.addEventListener('change', () => setVolume(baseLevel));
+        pause.addEventListener('click', () => {
+          for (const audio of audios) audio.pause();
+        });
+        for (const audio of audios)
+          audio.addEventListener('play', () => {
+            for (const other of audios) if (other !== audio) other.pause();
+          });
+        setVolume(volume.value);
+      })();
+    </script>
+  </body>
+</html>

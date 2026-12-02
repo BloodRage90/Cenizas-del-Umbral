@@ -21,6 +21,14 @@ const zlib = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist', 'hero-atlas.json');
 const ids = ['guardia', 'explorador', 'tejedor', 'berserker', 'sombra', 'arcanista'];
+const directionProfiles = {
+  guardia: { down: { row: 0, physical: 'front', flipX: false }, left: { row: 1, physical: 'left', flipX: false }, right: { row: 2, physical: 'right', flipX: false }, up: { row: 3, physical: 'back', flipX: false } },
+  explorador: { down: { row: 0, physical: 'front', flipX: false }, left: { row: 1, physical: 'right', flipX: true }, right: { row: 2, physical: 'right', flipX: false }, up: { row: 3, physical: 'back', flipX: false } },
+  tejedor: { down: { row: 0, physical: 'front', flipX: false }, left: { row: 1, physical: 'right', flipX: true }, right: { row: 2, physical: 'right', flipX: false }, up: { row: 3, physical: 'back', flipX: false } },
+  berserker: { down: { row: 0, physical: 'front', flipX: false }, left: { row: 1, physical: 'right', flipX: true }, right: { row: 2, physical: 'right', flipX: false }, up: { row: 3, physical: 'back', flipX: false } },
+  sombra: { down: { row: 0, physical: 'front', flipX: false }, left: { row: 1, physical: 'left', flipX: false }, right: { row: 2, physical: 'right', flipX: false }, up: { row: 3, physical: 'back', flipX: false } },
+  arcanista: { down: { row: 0, physical: 'front', flipX: false }, left: { row: 1, physical: 'right', flipX: true }, right: { row: 2, physical: 'right', flipX: false }, up: { row: 3, physical: 'back', flipX: false } },
+};
 const sourceIds = {
   guardia: 'cael',
   explorador: 'eiren',
@@ -518,7 +526,7 @@ function walkEvaluation(image, cells) {
   };
 }
 
-function chooseWalkSource(sourceId, id) {
+function chooseWalkSource(sourceId) {
   const candidates = [`art/src/${sourceId}/walk.png`];
   if (['cael', 'eiren'].includes(sourceId) && fs.existsSync(path.join(root, 'art', 'src', sourceId, 'walk-v2.png'))) {
     candidates.push(`art/src/${sourceId}/walk-v2.png`);
@@ -559,7 +567,7 @@ function buildProvisional() {
     const sourceId = sourceIds[id];
     const combatRelative = `art/src/${sourceId}/combat.png`;
     const combatFile = path.join(root, combatRelative);
-    const walkChoice = chooseWalkSource(sourceId, id);
+    const walkChoice = chooseWalkSource(sourceId);
     const combat = decodePng(combatFile);
     const combatCells = analyzeSheet(combat);
     const combatRender = renderSheet(combat, combatCells, id);
@@ -571,8 +579,8 @@ function buildProvisional() {
     const combatRelativeOut = path.relative(root, combatOut).replaceAll(path.sep, '/');
     const walkRelativeOut = path.relative(root, walkOut).replaceAll(path.sep, '/');
     const walkRelative = walkChoice.chosen.relative;
-    const walkDirection = walkChoice.chosen.metrics.direction;
-    const mirroredDirections = walkDirection.direct > walkDirection.mirrored + 0.1 ? ['right'] : [];
+    const directions = directionProfiles[id];
+    const mirroredDirections = Object.entries(directions).filter(([, value]) => value.flipX).map(([name]) => name);
     const horizontalOffsets = walkChoice.chosen.cells.map(cell => Number((cell.before.footX - 128).toFixed(2)));
     manifest.heroes[id] = {
       sourceId,
@@ -588,6 +596,10 @@ function buildProvisional() {
       fxAnchor: { x: 128, y: 116 },
       horizontalOffsets,
       fxBaked: { combat: true, walk: false },
+      directions,
+      activeFrames: [1, 2, 3, 4],
+      contacts: [1, 3],
+      orientationSource: 'physical-row-map-v1',
       mirroredDirections,
       walkCandidates: walkChoice.candidates,
       poseMap: `art/pose-map/${id}.json`,
@@ -669,6 +681,9 @@ function buildRuntimeManifest() {
     const poseMap = JSON.parse(fs.readFileSync(poseMapFile, 'utf8'));
     const combatSize = pngSize(combatTarget);
     const walkSize = pngSize(walkTarget);
+    const walkGrid = source.walkGrid || source.grid;
+    assertAtlasGrid(combatTarget, source.grid, `${id} combate`);
+    assertAtlasGrid(walkTarget, walkGrid, `${id} caminar`);
     heroes[id] = {
       id,
       sourceId: source.sourceId,
@@ -687,7 +702,7 @@ function buildRuntimeManifest() {
       },
       walk: {
         file: `hero-walk/${id}.png`,
-        grid: [5, 4],
+        grid: walkGrid,
         width: walkSize.width,
         height: walkSize.height,
         scale: source.scale.walk,
@@ -695,6 +710,10 @@ function buildRuntimeManifest() {
         pivot: source.pivot,
         loop: source.loop.walk,
         rest: source.loop.rest,
+        directions: source.directions,
+        activeFrames: source.activeFrames,
+        contacts: source.contacts,
+        orientationSource: source.orientationSource,
         mirroredDirections: source.mirroredDirections,
         fxBaked: source.fxBaked.walk,
         render: source.render.walk,
@@ -715,7 +734,7 @@ function buildRuntimeManifest() {
     approvedAt: new Date().toISOString(),
     cell: [cellSize, cellSize],
     pivot: [128, 236],
-    note: 'Hojas aprobadas: atlas de combate 6×4 y exploración 5×4. Las variantes avanzadas sin playableId conservan el marcador procedural documentado.',
+    note: 'Hojas aprobadas: atlas de combate y exploración 6×4. Las variantes avanzadas sin playableId conservan el marcador procedural documentado.',
     heroes,
   };
   fs.writeFileSync(output, `${JSON.stringify(manifest, null, 2)}\n`);
@@ -726,6 +745,16 @@ function pngSize(file) {
   const bytes = fs.readFileSync(file);
   if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+function assertAtlasGrid(file, grid, label) {
+  if (!Array.isArray(grid) || grid.length !== 2 || !grid.every(value => Number.isInteger(value) && value > 0)) {
+    throw new Error(`${label}: cuadrícula inválida`);
+  }
+  const size = pngSize(file);
+  if (!size || size.width % grid[0] !== 0 || size.height % grid[1] !== 0) {
+    throw new Error(`${label}: ${size?.width || 0}×${size?.height || 0} no es divisible por ${grid[0]}×${grid[1]}`);
+  }
 }
 
 if (process.argv.includes('--provisional')) {
@@ -751,7 +780,7 @@ for (const id of ids) {
     poses: ['idle', 'windup', 'strike', 'hurt', 'critical'],
     poseFrames: { critical: 3 },
     directions: ['down', 'left', 'right', 'up'],
-    walkGrid: [5, 4],
+    walkGrid: [6, 4],
     status: 'placeholder-approved-sheet',
     source: `art/src/${sourceIds[id]}/combat.png`,
     width: size.width,

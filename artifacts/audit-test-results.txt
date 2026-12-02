@@ -1,0 +1,30 @@
+Cenizas del Umbral · quinta intervención · verificación final
+Fecha: 2026-12-02
+Rama: fix/locomotion-gameplay-orchestral
+
+node --test tests/*.cjs
+- 85 tests
+- 85 passed
+- 0 failed
+
+pnpm test:e2e
+- 48 pruebas Playwright
+- 48 passed (desktop 1280×720; landscape 844×390; landscape 667×375; mobile 390×844)
+- 0 errores de consola en las páginas verificadas
+
+pnpm lint
+- 0 errores
+- 0 warnings
+
+node scripts/capture-locomotion-gameplay.cjs
+- PASS: siete clips reales desde chapter.html (20–30 s, Valdara, 1280×720)
+- 0 errores de consola en los siete clips
+
+node scripts/capture-nimra-transparency.cjs
+- PASS: RGBA sobre negro, blanco, magenta y plaza de Valdara
+
+node scripts/capture-audio-review.cjs
+- PASS: audición A/B/C con nueve pistas reales, niveles comparables y pausa cruzada
+
+pnpm audio:preview:test
+- PASS: producción por defecto; Valdara, monasterio y combate alternan mezclas calibradas opt-in

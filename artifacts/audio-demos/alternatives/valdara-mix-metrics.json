@@ -1,0 +1,12 @@
+{
+  "durationSeconds": 170.469,
+  "integratedLufs": -18.4,
+  "truePeakDbfs": -4.4,
+  "id": "valdara",
+  "role": "exploración / Valdara",
+  "targetLufs": -18.5,
+  "truePeakTargetDbtp": -1,
+  "source": "artifacts/audio-demos/masters/valdara-new.wav",
+  "output": "artifacts/audio-demos/alternatives/valdara-mix.mp3",
+  "note": "Alternativa no destructiva para A/B y previsualización opt-in; no sustituye dist/music."
+}

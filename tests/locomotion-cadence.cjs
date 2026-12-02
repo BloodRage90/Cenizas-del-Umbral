@@ -45,6 +45,17 @@ const combatPoseSample = sample(60, 2, 2);
 assert(combatPoseSample.changes > 0, 'las hojas de combate tienen un paso visible al caminar');
 assert(combatPoseSample.sprite.frames.every(frame => frame === 0 || frame === 3), 'las hojas de combate no cambian a poses de ataque al caminar');
 
+const approved = sample(60, 6, 4).sprite;
+assert(approved.frames.length >= 7, 'el atlas aprobado avanza con pasos visibles');
+assert(approved.frames.every(frame => frame >= 0 && frame < 24), 'el atlas aprobado no sale de sus 24 celdas');
+assert(new Set(approved.frames).size >= 3, 'el atlas aprobado alterna más de dos poses');
+
+const contactSprite = { walkColumns: 6, walkRows: 4, walkFrame: 0, frames: [], contacts: [], setFrame(frame) { this.walkFrame = frame; this.frames.push(frame); this.contacts.push(this.walkContact); }, setFlipX() {}, anims: { isPlaying: false } };
+for (let i = 0; i < 80; i++) Motion.frame(contactSprite, 2.5, 0, 16);
+assert(contactSprite.contacts.some(Boolean), 'los pasos se emiten en contactos de pie');
+Motion.frame(contactSprite, 0, 0, 16);
+assert.equal(contactSprite.walkContact, false, 'un personaje inmóvil no emite pasos');
+
 function distanceFor(inputX, inputY, fps = 60, milliseconds = 1000) {
   let distance = 0;
   const dt = 1000 / fps;

@@ -10,7 +10,7 @@ assert.deepEqual(Object.keys(manifest.heroes).sort(), ids.slice().sort());
 for (const id of ids) {
   const entry = manifest.heroes[id];
   assert.deepEqual(entry.combat.grid, [6, 4]);
-  assert.deepEqual(entry.walk.grid, [5, 4]);
+  assert.deepEqual(entry.walk.grid, [6, 4]);
   assert.deepEqual(entry.walk.loop, [1, 2, 3, 4]);
   assert.equal(entry.status, 'integrated-approved');
   assert.equal(entry.combat.fxBaked, true);
@@ -33,6 +33,7 @@ for (const id of ids) {
   assert.equal(fixed.combatFile, `combat-heroes/${id}.png`);
   assert.equal(fixed.walkFile, `hero-walk/${id}.png`);
   assert.deepEqual(fixed.combatGrid, [6, 4]);
+  assert.deepEqual(fixed.walkGrid, [6, 4]);
 }
 
 console.log('PASS: el manifiesto de arte declara seis hojas aprobadas de combate y exploración.');

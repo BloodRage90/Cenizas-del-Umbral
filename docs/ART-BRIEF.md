@@ -8,15 +8,15 @@ existen se mantienen como pendientes explícitos, sin inventar assets ni cambiar
 las claves de guardado o el motor de reglas.
 
 La hoja de combate es la fuente de verdad para Cael, Eiren, Soren, Kaira,
-Vesper y Nimra. El runtime usa sus atlas 6×4 de combate y 5×4 de exploración,
+Vesper y Nimra. El runtime usa sus atlas 6×4 de combate y 6×4 de exploración,
 con pivote común y estados HERIDO/CRÍTICO/CAÍDO separados. Las poses adicionales
 que aún no tienen celda física están listadas en `docs/ART-GAPS.md`.
 
 Las hojas actuales son reutilizables y funcionales:
 
 En combate se conserva una tira lateral por protagonista. En exploración se
-genera un atlas direccional 5×4 desde la hoja base de cuatro ángulos: cinco
-pasos seguros (`0,1,2,3,2`) por `down`, `left`, `right` y `up`. El equipo,
+genera un atlas direccional 6×4 desde la hoja base de cuatro ángulos: seis
+pasos seguros (`0,1,2,3,2,1`) por `down`, `left`, `right` y `up`. El equipo,
 la silueta racial y la presentación del personaje se pintan sobre esa misma
 figura; nunca se filtran `windup`, `strike` ni `hurt` durante el desplazamiento.
 
@@ -38,17 +38,18 @@ por lo que aparece inmediatamente al cruzar el umbral y permanece hasta que la
 vida vuelve a superar el 25 % (o la unidad cae). La pose no depende de recibir
 otro golpe.
 
-Las hojas aprobadas contienen 24 celdas físicas de combate (6×4). El manifiesto
+Las hojas aprobadas contienen 24 celdas físicas de combate y 24 de exploración
+(ambas 6×4). El manifiesto
 conecta las celdas de vida crítica, caída y técnica por protagonista; los efectos
-horneados no se duplican. En exploración cada personaje usa un atlas 5×4: cinco
+horneados no se duplican. En exploración cada personaje usa un atlas 6×4: seis
 pasos seguros por cada ángulo (`down`, `left`, `right`, `up`) con su equipo y
 silueta.
 
 ## Contrato técnico de una hoja
 
 - PNG RGBA con fondo transparente.
-- 24 celdas de combate en una cuadrícula 6×4 y 20 celdas de exploración en una
-  cuadrícula 5×4, con el mismo lienzo y punto de apoyo en los pies.
+- 24 celdas de combate y 24 celdas de exploración en cuadrículas 6×4, con el
+  mismo lienzo y punto de apoyo en los pies.
 - 256×256 px por celda; 1536×1024 px por atlas integrado.
 - El manifiesto ordena `idle`, `prepare`, `strike`, `recover`, `hurt`, `critical`,
   `down`, `guard` y `technique`. El runtime conserva la rotación/escala de KO como
@@ -133,7 +134,7 @@ transparencia RGBA y estados físicos mapeados; se promueven a runtime con
 
 La hoja de aprobación fue aceptada por el director de juego. `art/integrate-sheets`
 promueve las seis hojas limpias a `dist/combat-heroes/` (combate 6×4) y
-`dist/hero-walk/` (exploración 5×4). `dist/hero-atlas.json` queda en estado
+`dist/hero-walk/` (exploración 6×4). `dist/hero-atlas.json` queda en estado
 `APPROVED_ART_INTEGRATED`; los estados HERIDO, CRÍTICO y CAÍDO usan celdas físicas
 separadas. Las poses todavía ausentes (carrera, esquiva, objeto, celebración y
 guardia de Soren/Kaira) siguen documentadas en `docs/ART-GAPS.md`.

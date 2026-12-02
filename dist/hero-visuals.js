@@ -50,6 +50,53 @@
     tejedor: 'hero-walk/tejedor.png', berserker: 'hero-walk/berserker.png',
     sombra: 'hero-walk/sombra.png', arcanista: 'hero-walk/arcanista.png'
   };
+  /* The row labels in the source sheets are not reliable: four approved
+   * sheets contain two right-facing side rows. Keep this physical mapping in
+   * one place so the creator, map, combat and review tool cannot disagree. */
+  const walkDirectionProfiles = {
+    guardia: {
+      down: { row: 0, physical: 'front', flipX: false },
+      left: { row: 1, physical: 'left', flipX: false },
+      right: { row: 2, physical: 'right', flipX: false },
+      up: { row: 3, physical: 'back', flipX: false }
+    },
+    explorador: {
+      down: { row: 0, physical: 'front', flipX: false },
+      left: { row: 1, physical: 'right', flipX: true },
+      right: { row: 2, physical: 'right', flipX: false },
+      up: { row: 3, physical: 'back', flipX: false }
+    },
+    tejedor: {
+      down: { row: 0, physical: 'front', flipX: false },
+      left: { row: 1, physical: 'right', flipX: true },
+      right: { row: 2, physical: 'right', flipX: false },
+      up: { row: 3, physical: 'back', flipX: false }
+    },
+    berserker: {
+      down: { row: 0, physical: 'front', flipX: false },
+      left: { row: 1, physical: 'right', flipX: true },
+      right: { row: 2, physical: 'right', flipX: false },
+      up: { row: 3, physical: 'back', flipX: false }
+    },
+    sombra: {
+      down: { row: 0, physical: 'front', flipX: false },
+      left: { row: 1, physical: 'left', flipX: false },
+      right: { row: 2, physical: 'right', flipX: false },
+      up: { row: 3, physical: 'back', flipX: false }
+    },
+    arcanista: {
+      down: { row: 0, physical: 'front', flipX: false },
+      left: { row: 1, physical: 'right', flipX: true },
+      right: { row: 2, physical: 'right', flipX: false },
+      up: { row: 3, physical: 'back', flipX: false }
+    },
+    elara: {
+      down: { row: 0, physical: 'front', flipX: false },
+      left: { row: 1, physical: 'left', flipX: false },
+      right: { row: 2, physical: 'right', flipX: false },
+      up: { row: 3, physical: 'back', flipX: false }
+    }
+  };
   const approvedAtlas = {
     status: 'APPROVED_ART_INTEGRATED',
     cell: [256, 256],
@@ -58,10 +105,11 @@
       combatFile: fixedCombatFiles[id],
       walkFile: fixedWalkFiles[id],
       combatGrid: [6, 4],
-      walkGrid: [5, 4],
+      walkGrid: [6, 4],
       walkLoop: [1, 2, 3, 4],
       walkRest: 0,
-      mirroredDirections: ['right'],
+      directions: walkDirectionProfiles[id],
+      mirroredDirections: Object.entries(walkDirectionProfiles[id]).filter(([, value]) => value.flipX).map(([name]) => name),
       states: {
         idle: [0], prepare: [1], windup: [1], strike: [2], recover: [3], guard: [4],
         hurt: [5, 6, 7], critical: [12, 13, 14, 15], down: [16, 17],
@@ -87,6 +135,7 @@
         target.walkGrid = entry.walk?.grid || target.walkGrid;
         target.walkLoop = entry.walk?.loop || target.walkLoop;
         target.walkRest = entry.walk?.rest ?? target.walkRest;
+        target.directions = entry.walk?.directions || target.directions;
         target.mirroredDirections = entry.walk?.mirroredDirections || target.mirroredDirections;
         target.states = entry.states || target.states;
         target.impactFrame = entry.impactFrame ?? target.impactFrame;
@@ -140,6 +189,8 @@
       walkGrid: atlas?.walkGrid || [5, 4],
       walkLoop: atlas?.walkLoop || [1, 2, 3, 4],
       walkRest: atlas?.walkRest ?? 0,
+      walkDirections: atlas?.directions || (fixedId ? walkDirectionProfiles[fixedId] : null),
+      walkContacts: atlas?.contacts || [1, 3],
       mirroredDirections: atlas?.mirroredDirections || [],
       combatStates: atlas?.states || null,
       combatScale: atlas?.combatScale || 1,
@@ -166,6 +217,12 @@
 
   function approvedWalkAssets() {
     return Object.fromEntries(Object.entries(fixedWalkFiles).map(([id, file]) => [`hero-approved-walk-${id}`, file]));
+  }
+
+  function approvedWalkGrid(key) {
+    const id = String(key || '').replace(/^hero-approved-walk-/, '');
+    const grid = approvedAtlas.heroes[id]?.walkGrid;
+    return Array.isArray(grid) ? { columns: grid[0], rows: grid[1] } : null;
   }
 
   function approvedCombatAssets() {
@@ -564,7 +621,7 @@
     return canvas;
   }
 
-  const api = { classFiles, raceData, genderData, subclassData, profile, assets, approvedAtlas, atlasReady, approvedWalkAssets, approvedCombatAssets, variantKey, render, paintVariantCanvas, paintWalkCanvas, heroAnchors, slug };
+  const api = { classFiles, raceData, genderData, subclassData, profile, assets, approvedAtlas, atlasReady, approvedWalkAssets, approvedWalkGrid, approvedCombatAssets, variantKey, render, paintVariantCanvas, paintWalkCanvas, heroAnchors, slug };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CenizasHeroVisuals = api;
 })(typeof window !== 'undefined' ? window : globalThis);

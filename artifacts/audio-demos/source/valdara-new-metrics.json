@@ -1,0 +1,16 @@
+{
+  "durationSeconds": 170.469,
+  "integratedLufs": -13.6,
+  "truePeakDbfs": -1.5,
+  "sampleRate": 44100,
+  "stems": [
+    "artifacts/audio-demos/stems/valdara-new-harmony.wav",
+    "artifacts/audio-demos/stems/valdara-new-melody.wav",
+    "artifacts/audio-demos/stems/valdara-new-counter.wav",
+    "artifacts/audio-demos/stems/valdara-new-bass.wav",
+    "artifacts/audio-demos/stems/valdara-new-percussion.wav"
+  ],
+  "midi": "artifacts/audio-demos/midi/valdara-new.mid",
+  "mp3": "artifacts/audio-demos/compressed/valdara-new.mp3",
+  "ogg": "artifacts/audio-demos/compressed/valdara-new.ogg"
+}

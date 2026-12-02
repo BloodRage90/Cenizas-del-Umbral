@@ -1,0 +1,92 @@
+{
+  "id": "combat-new",
+  "title": "Combate · Acero y voluntad",
+  "bpm": 108,
+  "bars": 64,
+  "key": 50,
+  "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+  ],
+  "sectionLabels": [
+    "Pulso",
+    "Respuesta",
+    "Riesgo",
+    "Voluntad"
+  ],
+  "progression": [
+    0,
+    5,
+    3,
+    6,
+    0,
+    4,
+    5,
+    3
+  ],
+  "motifs": [
+    [
+      0,
+      0,
+      4,
+      3,
+      2,
+      4,
+      5,
+      4
+    ],
+    [
+      5,
+      4,
+      2,
+      1,
+      2,
+      3,
+      5,
+      7
+    ],
+    [
+      7,
+      6,
+      4,
+      2,
+      4,
+      5,
+      7,
+      9
+    ],
+    [
+      0,
+      2,
+      4,
+      7,
+      6,
+      4,
+      2,
+      0
+    ]
+  ],
+  "programs": {
+    "harmony": 48,
+    "melody": 60,
+    "counter": 40,
+    "bass": 43
+  },
+  "layers": [
+    "harmony",
+    "melody",
+    "counter",
+    "bass",
+    "percussion"
+  ],
+  "mood": "épico, tenso, heroico y cinematográfico",
+  "ppq": 480,
+  "renderer": "FluidSynth 2.6.3 + MuseScore FluidR3Mono_GM.sf3",
+  "source": "scripts/compose-orchestral-demos.cjs",
+  "note": "Original MIDI arrangement; production tracks remain unchanged."
+}

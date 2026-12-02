@@ -1,0 +1,12 @@
+{
+  "durationSeconds": 161.727,
+  "integratedLufs": -20,
+  "truePeakDbfs": -5.9,
+  "id": "monastery",
+  "role": "narrativa / monasterio",
+  "targetLufs": -20,
+  "truePeakTargetDbtp": -1,
+  "source": "artifacts/audio-demos/masters/monastery-new.wav",
+  "output": "artifacts/audio-demos/alternatives/monastery-mix.mp3",
+  "note": "Alternativa no destructiva para A/B y previsualización opt-in; no sustituye dist/music."
+}

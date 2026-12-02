@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transparencia de Nimra · Cenizas del Umbral</title>
+    <style>
+      :root { color-scheme: dark; --ink: #f4e8c9; --muted: #b8c5b8; --gold: #d9b56c; }
+      body { margin: 0; padding: 28px; color: var(--ink); background: #07130f; font: 15px/1.45 system-ui, sans-serif; }
+      h1 { margin: 0; font: 600 clamp(27px, 4vw, 48px) Georgia, serif; }
+      p { color: var(--muted); max-width: 850px; }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 980px; }
+      figure { margin: 0; padding: 12px; border: 1px solid #6f7455; border-radius: 12px; background: #10271d; }
+      figcaption { margin: 0 0 8px; color: var(--gold); font-weight: 700; }
+      .stage { display: grid; place-items: center; min-height: 260px; border-radius: 8px; overflow: hidden; }
+      .black { background: #000; } .white { background: #fff; } .magenta { background: #ff00a8; }
+      .scene { background: linear-gradient(#12271a88, #07130f66), url('../dist/scenes/plaza.webp') center / cover; }
+      canvas { width: min(100%, 320px); height: auto; image-rendering: pixelated; }
+      code { color: #ecd796; }
+      @media (max-width: 650px) { body { padding: 14px; } .grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>NIMRA · ART-01 · evidencia de canal alfa del PNG aprobado</p>
+      <h1>Transparencia de Nimra</h1>
+      <p>El cristal violeta y sus partículas son efectos incorporados en la hoja de marcha. El fondo no forma parte del PNG: cada panel muestra la misma celda sobre una superficie distinta.</p>
+      <section class="grid" aria-label="Comparación de fondos">
+        <figure><figcaption>Negro · control de halo</figcaption><div class="stage black"><canvas data-bg="black" width="256" height="256"></canvas></div></figure>
+        <figure><figcaption>Blanco · control de contorno</figcaption><div class="stage white"><canvas data-bg="white" width="256" height="256"></canvas></div></figure>
+        <figure><figcaption>Magenta · contaminación visible</figcaption><div class="stage magenta"><canvas data-bg="magenta" width="256" height="256"></canvas></div></figure>
+        <figure><figcaption>Valdara · lectura en juego</figcaption><div class="stage scene"><canvas data-bg="scene" width="256" height="256"></canvas></div></figure>
+      </section>
+      <p><code>dist/hero-walk/arcanista.png</code> · celda de marcha lateral · canal RGBA 8-bit · los efectos violetas permanecen; no se retiró arte legítimo.</p>
+    </main>
+    <script>
+      const image = new Image();
+      image.onload = () => document.querySelectorAll('canvas').forEach(canvas => {
+        const context = canvas.getContext('2d'); context.imageSmoothingEnabled = false;
+        context.drawImage(image, 256, 256, 256, 256, 0, 0, 256, 256);
+      });
+      image.src = '../dist/hero-walk/arcanista.png';
+    </script>
+  </body>
+</html>

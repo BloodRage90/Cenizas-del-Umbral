@@ -1,0 +1,12 @@
+{
+  "durationSeconds": 152.485,
+  "integratedLufs": -15.4,
+  "truePeakDbfs": -1.5,
+  "id": "combat",
+  "role": "combate",
+  "targetLufs": -15.5,
+  "truePeakTargetDbtp": -1,
+  "source": "artifacts/audio-demos/masters/combat-new.wav",
+  "output": "artifacts/audio-demos/alternatives/combat-mix.mp3",
+  "note": "Alternativa no destructiva para A/B y previsualización opt-in; no sustituye dist/music."
+}

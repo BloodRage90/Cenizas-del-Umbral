@@ -1,0 +1,16 @@
+{
+  "durationSeconds": 161.727,
+  "integratedLufs": -13.6,
+  "truePeakDbfs": -1.5,
+  "sampleRate": 44100,
+  "stems": [
+    "artifacts/audio-demos/stems/monastery-new-harmony.wav",
+    "artifacts/audio-demos/stems/monastery-new-melody.wav",
+    "artifacts/audio-demos/stems/monastery-new-counter.wav",
+    "artifacts/audio-demos/stems/monastery-new-bass.wav",
+    "artifacts/audio-demos/stems/monastery-new-percussion.wav"
+  ],
+  "midi": "artifacts/audio-demos/midi/monastery-new.mid",
+  "mp3": "artifacts/audio-demos/compressed/monastery-new.mp3",
+  "ogg": "artifacts/audio-demos/compressed/monastery-new.ogg"
+}

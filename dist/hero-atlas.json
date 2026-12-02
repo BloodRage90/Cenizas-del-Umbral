@@ -1,7 +1,7 @@
 {
   "version": 3,
   "status": "APPROVED_ART_INTEGRATED",
-  "approvedAt": "2026-11-30T13:51:59.641Z",
+  "approvedAt": "2026-11-30T19:21:03.772Z",
   "cell": [
     256,
     256
@@ -10,7 +10,7 @@
     128,
     236
   ],
-  "note": "Hojas aprobadas: atlas de combate 6×4 y exploración 5×4. Las variantes avanzadas sin playableId conservan el marcador procedural documentado.",
+  "note": "Hojas aprobadas: atlas de combate y exploración 6×4. Las variantes avanzadas sin playableId conservan el marcador procedural documentado.",
   "heroes": {
     "guardia": {
       "id": "guardia",
@@ -65,7 +65,7 @@
       "walk": {
         "file": "hero-walk/guardia.png",
         "grid": [
-          5,
+          6,
           4
         ],
         "width": 1536,
@@ -83,12 +83,43 @@
           4
         ],
         "rest": 0,
-        "mirroredDirections": [
-          "right"
-        ],
+        "mirroredDirections": [],
         "fxBaked": false,
         "render": "linear",
-        "source": "art/src/cael/walk.png"
+        "source": "art/src/cael/walk.png",
+        "directions": {
+          "down": {
+            "row": 0,
+            "physical": "front",
+            "flipX": false
+          },
+          "left": {
+            "row": 1,
+            "physical": "left",
+            "flipX": false
+          },
+          "right": {
+            "row": 2,
+            "physical": "right",
+            "flipX": false
+          },
+          "up": {
+            "row": 3,
+            "physical": "back",
+            "flipX": false
+          }
+        },
+        "activeFrames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contacts": [
+          1,
+          3
+        ],
+        "orientationSource": "physical-row-map-v1"
       },
       "states": {
         "idle": [
@@ -193,7 +224,7 @@
       "walk": {
         "file": "hero-walk/explorador.png",
         "grid": [
-          5,
+          6,
           4
         ],
         "width": 1536,
@@ -212,11 +243,44 @@
         ],
         "rest": 0,
         "mirroredDirections": [
-          "right"
+          "left"
         ],
         "fxBaked": false,
         "render": "linear",
-        "source": "art/src/eiren/walk-v2.png"
+        "source": "art/src/eiren/walk-v2.png",
+        "directions": {
+          "down": {
+            "row": 0,
+            "physical": "front",
+            "flipX": false
+          },
+          "left": {
+            "row": 1,
+            "physical": "right",
+            "flipX": true
+          },
+          "right": {
+            "row": 2,
+            "physical": "right",
+            "flipX": false
+          },
+          "up": {
+            "row": 3,
+            "physical": "back",
+            "flipX": false
+          }
+        },
+        "activeFrames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contacts": [
+          1,
+          3
+        ],
+        "orientationSource": "physical-row-map-v1"
       },
       "states": {
         "idle": [
@@ -321,7 +385,7 @@
       "walk": {
         "file": "hero-walk/tejedor.png",
         "grid": [
-          5,
+          6,
           4
         ],
         "width": 1536,
@@ -340,11 +404,44 @@
         ],
         "rest": 0,
         "mirroredDirections": [
-          "right"
+          "left"
         ],
         "fxBaked": false,
         "render": "linear",
-        "source": "art/src/soren/walk.png"
+        "source": "art/src/soren/walk.png",
+        "directions": {
+          "down": {
+            "row": 0,
+            "physical": "front",
+            "flipX": false
+          },
+          "left": {
+            "row": 1,
+            "physical": "right",
+            "flipX": true
+          },
+          "right": {
+            "row": 2,
+            "physical": "right",
+            "flipX": false
+          },
+          "up": {
+            "row": 3,
+            "physical": "back",
+            "flipX": false
+          }
+        },
+        "activeFrames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contacts": [
+          1,
+          3
+        ],
+        "orientationSource": "physical-row-map-v1"
       },
       "states": {
         "idle": [
@@ -449,7 +546,7 @@
       "walk": {
         "file": "hero-walk/berserker.png",
         "grid": [
-          5,
+          6,
           4
         ],
         "width": 1536,
@@ -468,11 +565,44 @@
         ],
         "rest": 0,
         "mirroredDirections": [
-          "right"
+          "left"
         ],
         "fxBaked": false,
         "render": "linear",
-        "source": "art/src/kaira/walk.png"
+        "source": "art/src/kaira/walk.png",
+        "directions": {
+          "down": {
+            "row": 0,
+            "physical": "front",
+            "flipX": false
+          },
+          "left": {
+            "row": 1,
+            "physical": "right",
+            "flipX": true
+          },
+          "right": {
+            "row": 2,
+            "physical": "right",
+            "flipX": false
+          },
+          "up": {
+            "row": 3,
+            "physical": "back",
+            "flipX": false
+          }
+        },
+        "activeFrames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contacts": [
+          1,
+          3
+        ],
+        "orientationSource": "physical-row-map-v1"
       },
       "states": {
         "idle": [
@@ -577,7 +707,7 @@
       "walk": {
         "file": "hero-walk/sombra.png",
         "grid": [
-          5,
+          6,
           4
         ],
         "width": 1536,
@@ -595,12 +725,43 @@
           4
         ],
         "rest": 0,
-        "mirroredDirections": [
-          "right"
-        ],
+        "mirroredDirections": [],
         "fxBaked": false,
         "render": "linear",
-        "source": "art/src/vesper/walk.png"
+        "source": "art/src/vesper/walk.png",
+        "directions": {
+          "down": {
+            "row": 0,
+            "physical": "front",
+            "flipX": false
+          },
+          "left": {
+            "row": 1,
+            "physical": "left",
+            "flipX": false
+          },
+          "right": {
+            "row": 2,
+            "physical": "right",
+            "flipX": false
+          },
+          "up": {
+            "row": 3,
+            "physical": "back",
+            "flipX": false
+          }
+        },
+        "activeFrames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contacts": [
+          1,
+          3
+        ],
+        "orientationSource": "physical-row-map-v1"
       },
       "states": {
         "idle": [
@@ -705,7 +866,7 @@
       "walk": {
         "file": "hero-walk/arcanista.png",
         "grid": [
-          5,
+          6,
           4
         ],
         "width": 1536,
@@ -724,11 +885,44 @@
         ],
         "rest": 0,
         "mirroredDirections": [
-          "right"
+          "left"
         ],
         "fxBaked": false,
         "render": "linear",
-        "source": "art/src/nimra/walk.png"
+        "source": "art/src/nimra/walk.png",
+        "directions": {
+          "down": {
+            "row": 0,
+            "physical": "front",
+            "flipX": false
+          },
+          "left": {
+            "row": 1,
+            "physical": "right",
+            "flipX": true
+          },
+          "right": {
+            "row": 2,
+            "physical": "right",
+            "flipX": false
+          },
+          "up": {
+            "row": 3,
+            "physical": "back",
+            "flipX": false
+          }
+        },
+        "activeFrames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contacts": [
+          1,
+          3
+        ],
+        "orientationSource": "physical-row-map-v1"
       },
       "states": {
         "idle": [
@@ -778,6 +972,32 @@
       "sourceSha256": {
         "combat": "0293f7359c38a1356e3dbcc2d93c6cc24a615cc8f43e85768e91e09480eea6e3",
         "walk": "4dbbfe299c4a9829bdd7f85539112f44d48ef29a223b0b0e7ed9e5f37f30741f"
+      }
+    }
+  },
+  "directionProfiles": {
+    "npc": {
+      "elara": {
+        "down": {
+          "row": 0,
+          "physical": "front",
+          "flipX": false
+        },
+        "left": {
+          "row": 1,
+          "physical": "left",
+          "flipX": false
+        },
+        "right": {
+          "row": 2,
+          "physical": "right",
+          "flipX": false
+        },
+        "up": {
+          "row": 3,
+          "physical": "back",
+          "flipX": false
+        }
       }
     }
   }

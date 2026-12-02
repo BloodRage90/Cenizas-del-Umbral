@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Revisión de locomoción · Cenizas del Umbral</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f4e8c9;
+        --muted: #b8c5b8;
+        --gold: #d9b56c;
+        --panel: #10271d;
+        --panel-2: #172f25;
+        --line: #6f7455;
+        --focus: #9ee2b2;
+      }
+      * { box-sizing: border-box; }
+      html { min-width: 320px; background: #07130f; }
+      body { margin: 0; min-width: 320px; color: var(--ink); background: radial-gradient(circle at 50% 0, #1d3d31, #07130f 72%); font: 15px/1.45 system-ui, sans-serif; }
+      main { width: min(1500px, 100%); margin: auto; padding: clamp(16px, 3vw, 36px); }
+      h1, h2, h3 { margin: 0; font-family: Georgia, serif; font-weight: 600; }
+      h1 { font-size: clamp(28px, 4vw, 50px); }
+      h2 { font-size: clamp(20px, 2.4vw, 30px); }
+      h3 { font-size: 18px; }
+      p { color: var(--muted); }
+      a { color: #f0d589; }
+      .eyebrow, legend, .kicker { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+      .intro { max-width: 900px; margin: 10px 0 20px; }
+      .notice { padding: 12px 14px; border: 1px solid #b07a58; border-radius: 10px; background: #3e241f; color: #ffdca5; }
+      .layout { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: 20px; align-items: start; }
+      .panel, .view-card { border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #132c21, #0a1a14); box-shadow: 0 16px 35px #0007; }
+      .panel { position: sticky; top: 16px; padding: 18px; }
+      .panel h2 { margin-bottom: 16px; }
+      .control-group { display: grid; gap: 6px; margin: 14px 0; }
+      label, legend { font-weight: 700; }
+      label { color: #e2d8bb; }
+      select, input[type="range"], button { width: 100%; min-height: 44px; font: inherit; }
+      select, button { border: 1px solid #71806e; border-radius: 9px; padding: 9px 11px; background: #203731; color: var(--ink); }
+      button { cursor: pointer; touch-action: manipulation; transition: box-shadow 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out; }
+      button:hover { background: #345247; box-shadow: 0 2px 10px #0006; }
+      button:active { transform: scale(.97); }
+      :where(button, select, input):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+      .transport { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+      .transport button { padding-inline: 6px; }
+      .toggle-list { display: grid; gap: 8px; margin: 16px 0; }
+      .toggle-list label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; }
+      .toggle-list input { inline-size: 18px; block-size: 18px; accent-color: var(--gold); }
+      output { color: var(--gold); font-variant-numeric: tabular-nums; }
+      #status { min-height: 38px; margin-top: 14px; color: #9dd9b2; font-size: 12px; }
+      .views { display: grid; gap: 20px; min-width: 0; }
+      .view-card { padding: 16px; min-width: 0; }
+      .view-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+      .view-card header p { margin: 0; font-size: 12px; }
+      .canvas-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .stage { position: relative; display: grid; place-items: center; min-height: 310px; overflow: hidden; border: 1px solid #46604d; border-radius: 10px; background: radial-gradient(circle at 50% 38%, #294a39, #0a1712 72%); }
+      .stage.light { background: linear-gradient(160deg, #e8dcc0, #b3c3ad 58%, #7b9a86); }
+      .stage.scene { background: #14251f center / cover no-repeat; }
+      .stage canvas { width: min(100%, 310px); height: auto; aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 10px 7px #0008); }
+      .caption { margin: 8px 0 0; color: #d6c990; font-size: 11px; text-align: center; }
+      .metric-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+      .metric { padding: 10px; border: 1px solid #46604d; border-radius: 8px; background: #0c1c16; }
+      .metric dt { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+      .metric dd { margin: 3px 0 0; color: var(--gold); font-size: 14px; font-variant-numeric: tabular-nums; }
+      details { margin-top: 18px; padding: 14px; border-top: 1px solid #46604d; }
+      summary { cursor: pointer; color: #ecd796; font-weight: 700; }
+      details li { margin: 7px 0; color: var(--muted); }
+      footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
+      @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .panel { position: static; } }
+      @media (max-width: 600px) { main { padding: 12px; } .canvas-row { grid-template-columns: 1fr; } .metric-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stage { min-height: 260px; } }
+      @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">Herramienta de aprobación · solo diagnóstico</div>
+        <h1>Locomoción, cuadro a cuadro</h1>
+        <p class="intro">Esta hoja reproduce los atlas reales que usa exploración. Permite verificar apoyos, pivote y recorte sin añadir marcas ni capas al juego normal.</p>
+        <p class="notice"><strong>Fuente:</strong> atlas aprobados 6×4 de <code>dist/hero-walk/</code>. La columna “original” recrea el recorte histórico 5×4 para comparar la causa de los fragmentos.</p>
+      </header>
+
+      <div class="layout">
+        <aside class="panel" aria-labelledby="controls-title">
+          <h2 id="controls-title">Controles de revisión</h2>
+          <div class="control-group">
+            <label for="hero-select">Personaje</label>
+            <select id="hero-select"></select>
+          </div>
+          <div class="control-group">
+            <label for="direction-select">Dirección</label>
+            <select id="direction-select">
+              <option value="down">Frente</option>
+              <option value="left">Izquierda</option>
+              <option value="right">Derecha</option>
+              <option value="up">Espalda</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="background-select">Fondo</label>
+            <select id="background-select">
+              <option value="dark">Oscuro</option>
+              <option value="light">Claro</option>
+              <option value="scene">Plaza de Valdara</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="speed">Velocidad <output id="speed-value" for="speed">1×</output></label>
+            <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1" />
+          </div>
+          <div class="transport" aria-label="Transporte de animación">
+            <button id="play" type="button">Pausar</button>
+            <button id="previous" type="button">← Paso</button>
+            <button id="next" type="button">Paso →</button>
+          </div>
+          <fieldset class="toggle-list">
+            <legend>Capas de diagnóstico</legend>
+            <label><input id="pivot" type="checkbox" /> Mostrar pivote de pies</label>
+            <label><input id="contacts" type="checkbox" /> Mostrar contactos</label>
+            <label><input id="compare" type="checkbox" checked /> Mostrar comparación original</label>
+          </fieldset>
+          <p id="status" role="status" aria-live="polite">Cargando atlas…</p>
+        </aside>
+
+        <section class="views" aria-label="Comparación de atlas">
+          <article class="view-card">
+            <header><div><div class="kicker">Versión corregida</div><h2 id="hero-title">—</h2></div><p id="frame-readout">Paso 1 de 4 · Frente</p></header>
+            <div class="stage scene" id="corrected-stage"><canvas id="corrected-canvas" width="256" height="256"></canvas></div>
+            <p class="caption">6×4 físico · pivote (128, 236) · solo poses de caminar</p>
+            <dl class="metric-row">
+              <div class="metric"><dt>Cadencia</dt><dd id="metric-fps">—</dd></div>
+              <div class="metric"><dt>Distancia/ciclo</dt><dd id="metric-stride">—</dd></div>
+              <div class="metric"><dt>Celda</dt><dd id="metric-cell">—</dd></div>
+              <div class="metric"><dt>Estado</dt><dd id="metric-state">—</dd></div>
+            </dl>
+          </article>
+
+          <article class="view-card" id="comparison-card">
+            <header><div><div class="kicker">Comparación histórica</div><h2>Recorte 5×4 anterior</h2></div><p>Diagnóstico, no se usa en partida</p></header>
+            <div class="stage light"><canvas id="original-canvas" width="256" height="256"></canvas></div>
+            <p class="caption">El divisor 5×4 atraviesa las seis celdas físicas y puede mezclar fotogramas vecinos.</p>
+          </article>
+        </section>
+      </div>
+
+      <details>
+        <summary>Qué revisar antes de aprobar una hoja</summary>
+        <ul>
+          <li>Las piernas deben alternar apoyo y desplazamiento; al detenerse no debe emitirse un paso falso.</li>
+          <li>El pivote debe permanecer estable en el suelo y la silueta no debe comprimirse ni mostrar fragmentos vecinos.</li>
+          <li>Elara aparece como NPC con su propia hoja 4×4; no se usa el sprite del protagonista.</li>
+          <li>Las poses de carrera, retroceso, esquiva, objeto y celebración siguen marcadas como arte pendiente; aquí no se maquillan con tintes.</li>
+        </ul>
+      </details>
+      <footer>Herramienta local: <code>node scripts/serve-review.cjs</code> y abre <code>/art/locomotion-review.html</code>. Los cambios de esta página no afectan los guardados ni el runtime.</footer>
+    </main>
+    <script>
+      (() => {
+        'use strict';
+        const root = new URL('../dist/', document.baseURI).href;
+        const heroes = [
+          { id: 'guardia', name: 'Cael · Guardia del puente', file: 'hero-walk/guardia.png', grid: [6, 4], fps: 9, loop: [1, 2, 3, 4], stride: 14 },
+          { id: 'explorador', name: 'Eiren · Explorador', file: 'hero-walk/explorador.png', grid: [6, 4], fps: 9, loop: [1, 2, 3, 4], stride: 14 },
+          { id: 'tejedor', name: 'Soren · Tejedor de ceniza', file: 'hero-walk/tejedor.png', grid: [6, 4], fps: 9, loop: [1, 2, 3, 4], stride: 14 },
+          { id: 'berserker', name: 'Kaira · Berserker de ceniza', file: 'hero-walk/berserker.png', grid: [6, 4], fps: 9, loop: [1, 2, 3, 4], stride: 14 },
+          { id: 'sombra', name: 'Vesper · Sombra', file: 'hero-walk/sombra.png', grid: [6, 4], fps: 9, loop: [1, 2, 3, 4], stride: 14 },
+          { id: 'arcanista', name: 'Nimra · Arcanista', file: 'hero-walk/arcanista.png', grid: [6, 4], fps: 9, loop: [1, 2, 3, 4], stride: 14 },
+          { id: 'elara', name: 'Elara · aliada NPC', file: 'elara-walk.webp', grid: [4, 4], fps: 8, loop: [1, 2, 3, 0], stride: 12 },
+        ];
+        const directionProfiles = {
+          guardia: { down: { row: 0, flipX: false }, left: { row: 1, flipX: false }, right: { row: 2, flipX: false }, up: { row: 3, flipX: false } },
+          explorador: { down: { row: 0, flipX: false }, left: { row: 1, flipX: true }, right: { row: 2, flipX: false }, up: { row: 3, flipX: false } },
+          tejedor: { down: { row: 0, flipX: false }, left: { row: 1, flipX: true }, right: { row: 2, flipX: false }, up: { row: 3, flipX: false } },
+          berserker: { down: { row: 0, flipX: false }, left: { row: 1, flipX: true }, right: { row: 2, flipX: false }, up: { row: 3, flipX: false } },
+          sombra: { down: { row: 0, flipX: false }, left: { row: 1, flipX: false }, right: { row: 2, flipX: false }, up: { row: 3, flipX: false } },
+          arcanista: { down: { row: 0, flipX: false }, left: { row: 1, flipX: true }, right: { row: 2, flipX: false }, up: { row: 3, flipX: false } },
+          elara: { down: { row: 0, flipX: false }, left: { row: 1, flipX: false }, right: { row: 2, flipX: false }, up: { row: 3, flipX: false } },
+        };
+        const directionLabels = { down: 'Frente', left: 'Izquierda', right: 'Derecha', up: 'Espalda' };
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const state = { hero: heroes[0], direction: 'down', frame: 0, speed: 1, playing: !reduce, last: 0 };
+        const images = new Map();
+        const el = id => document.getElementById(id);
+        const loadImage = src => new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
+        const canvasContext = id => el(id).getContext('2d');
+        const frameNumber = () => state.hero.loop[state.frame % state.hero.loop.length];
+        const draw = (canvas, image, grid, cell, sourceGrid = grid, flipX = false) => {
+          const [columns, rows] = sourceGrid;
+          const sourceWidth = image.naturalWidth / columns;
+          const sourceHeight = image.naturalHeight / rows;
+          const col = cell % columns;
+          const row = Math.floor(cell / columns);
+          const context = canvas.getContext('2d');
+          context.clearRect(0, 0, canvas.width, canvas.height);
+          context.imageSmoothingEnabled = false;
+          if (flipX) {
+            context.save();
+            context.translate(canvas.width, 0);
+            context.scale(-1, 1);
+          }
+          context.drawImage(image, col * sourceWidth, row * sourceHeight, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
+          if (flipX) context.restore();
+          if (el('pivot').checked || el('contacts').checked) {
+            context.save();
+            context.lineWidth = 2;
+            if (el('pivot').checked) {
+              context.strokeStyle = '#f6d77e';
+              context.beginPath(); context.moveTo(128, 224); context.lineTo(128, 248); context.moveTo(116, 236); context.lineTo(140, 236); context.stroke();
+              context.fillStyle = '#f6d77e'; context.font = '11px system-ui'; context.fillText('pivote', 134, 232);
+            }
+            if (el('contacts').checked) {
+              context.fillStyle = '#8fe0bd';
+              for (const x of [92, 164]) { context.beginPath(); context.arc(x, 236, 5, 0, Math.PI * 2); context.fill(); }
+              context.fillStyle = '#8fe0bd'; context.font = '11px system-ui'; context.fillText('apoyo', 86, 218);
+            }
+            context.restore();
+          }
+        };
+        const render = () => {
+          const image = images.get(state.hero.id);
+          if (!image) return;
+          const direction = directionProfiles[state.hero.id]?.[state.direction] || { row: 0, flipX: false };
+          const correctedCell = direction.row * state.hero.grid[0] + frameNumber();
+          draw(el('corrected-canvas'), image, state.hero.grid, correctedCell, state.hero.grid, direction.flipX);
+          draw(el('original-canvas'), image, state.hero.grid, direction.row * 5 + (state.frame % 5), [5, 4]);
+          el('hero-title').textContent = state.hero.name;
+          el('frame-readout').textContent = `Paso ${state.frame % state.hero.loop.length + 1} de ${state.hero.loop.length} · ${directionLabels[state.direction]}`;
+          el('metric-fps').textContent = `${state.hero.fps} fps`;
+          el('metric-stride').textContent = `${state.hero.stride} px`;
+          el('metric-cell').textContent = `${state.hero.grid[0]}×${state.hero.grid[1]}`;
+          el('metric-state').textContent = state.playing ? 'reproduciendo' : 'pausado';
+          el('play').textContent = state.playing ? 'Pausar' : 'Reproducir';
+          el('speed-value').textContent = `${state.speed}×`;
+        };
+        const step = delta => { state.frame = (state.frame + delta + state.hero.loop.length) % state.hero.loop.length; render(); };
+        const tick = time => {
+          if (state.playing && time - state.last >= 1000 / state.hero.fps / state.speed) { step(1); state.last = time; }
+          window.requestAnimationFrame(tick);
+        };
+        const setBackground = value => {
+          const stage = el('corrected-stage');
+          stage.classList.toggle('light', value === 'light');
+          stage.classList.toggle('scene', value === 'scene');
+          stage.style.backgroundImage = value === 'scene' ? `linear-gradient(#12271a88,#07130f66), url('${root}scenes/plaza.webp')` : '';
+        };
+        const setHero = async id => {
+          state.hero = heroes.find(hero => hero.id === id) || heroes[0];
+          state.frame = 0;
+          if (!images.has(id)) images.set(id, await loadImage(root + state.hero.file));
+          el('status').textContent = `${state.hero.name}: hoja cargada; revisa los apoyos y el pivote.`;
+          render();
+        };
+        for (const hero of heroes) { const option = document.createElement('option'); option.value = hero.id; option.textContent = hero.name; el('hero-select').append(option); }
+        el('hero-select').addEventListener('change', event => { setHero(event.target.value).catch(() => { el('status').textContent = 'No se pudo cargar la hoja seleccionada.'; }); });
+        el('direction-select').addEventListener('change', event => { state.direction = event.target.value; state.frame = 0; render(); });
+        el('background-select').addEventListener('change', event => setBackground(event.target.value));
+        el('speed').addEventListener('input', event => { state.speed = Number(event.target.value); render(); });
+        el('play').addEventListener('click', () => { state.playing = !state.playing; state.last = performance.now(); render(); });
+        el('previous').addEventListener('click', () => { state.playing = false; step(-1); });
+        el('next').addEventListener('click', () => { state.playing = false; step(1); });
+        for (const id of ['pivot', 'contacts']) el(id).addEventListener('change', render);
+        el('compare').addEventListener('change', event => { el('comparison-card').hidden = !event.target.checked; });
+        setBackground('dark');
+        setHero(state.hero.id).catch(() => { el('status').textContent = 'No se pudo cargar el atlas. Inicia el servidor de revisión desde la raíz.'; });
+        window.requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

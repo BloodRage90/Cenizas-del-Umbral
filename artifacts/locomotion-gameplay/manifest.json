@@ -1,0 +1,144 @@
+{
+  "generatedAt": "2026-12-02T18:39:27.960Z",
+  "viewport": [
+    1280,
+    720
+  ],
+  "scene": "Valdara · plaza",
+  "capture": "chapter.html real runtime",
+  "results": [
+    {
+      "id": "guardia",
+      "role": "playable",
+      "file": "artifacts/locomotion-gameplay/guardia-gameplay.webm",
+      "durationMs": 21539,
+      "steps": [
+        "idle",
+        "left",
+        "right",
+        "front",
+        "back",
+        "diagonal",
+        "turn",
+        "obstacle",
+        "stop",
+        "resume"
+      ],
+      "errors": []
+    },
+    {
+      "id": "explorador",
+      "role": "playable",
+      "file": "artifacts/locomotion-gameplay/explorador-gameplay.webm",
+      "durationMs": 21616,
+      "steps": [
+        "idle",
+        "left",
+        "right",
+        "front",
+        "back",
+        "diagonal",
+        "turn",
+        "obstacle",
+        "stop",
+        "resume"
+      ],
+      "errors": []
+    },
+    {
+      "id": "tejedor",
+      "role": "playable",
+      "file": "artifacts/locomotion-gameplay/tejedor-gameplay.webm",
+      "durationMs": 21539,
+      "steps": [
+        "idle",
+        "left",
+        "right",
+        "front",
+        "back",
+        "diagonal",
+        "turn",
+        "obstacle",
+        "stop",
+        "resume"
+      ],
+      "errors": []
+    },
+    {
+      "id": "berserker",
+      "role": "playable",
+      "file": "artifacts/locomotion-gameplay/berserker-gameplay.webm",
+      "durationMs": 21518,
+      "steps": [
+        "idle",
+        "left",
+        "right",
+        "front",
+        "back",
+        "diagonal",
+        "turn",
+        "obstacle",
+        "stop",
+        "resume"
+      ],
+      "errors": []
+    },
+    {
+      "id": "sombra",
+      "role": "playable",
+      "file": "artifacts/locomotion-gameplay/sombra-gameplay.webm",
+      "durationMs": 21535,
+      "steps": [
+        "idle",
+        "left",
+        "right",
+        "front",
+        "back",
+        "diagonal",
+        "turn",
+        "obstacle",
+        "stop",
+        "resume"
+      ],
+      "errors": []
+    },
+    {
+      "id": "arcanista",
+      "role": "playable",
+      "file": "artifacts/locomotion-gameplay/arcanista-gameplay.webm",
+      "durationMs": 21627,
+      "steps": [
+        "idle",
+        "left",
+        "right",
+        "front",
+        "back",
+        "diagonal",
+        "turn",
+        "obstacle",
+        "stop",
+        "resume"
+      ],
+      "errors": []
+    },
+    {
+      "id": "elara",
+      "role": "companion-visible",
+      "file": "artifacts/locomotion-gameplay/elara-gameplay.webm",
+      "durationMs": 22052,
+      "steps": [
+        "idle",
+        "left",
+        "right",
+        "front",
+        "back",
+        "diagonal",
+        "turn",
+        "obstacle",
+        "stop",
+        "resume"
+      ],
+      "errors": []
+    }
+  ]
+}

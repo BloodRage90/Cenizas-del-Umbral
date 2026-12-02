@@ -1,0 +1,16 @@
+{
+  "durationSeconds": 152.485,
+  "integratedLufs": -13.7,
+  "truePeakDbfs": -1.5,
+  "sampleRate": 44100,
+  "stems": [
+    "artifacts/audio-demos/stems/combat-new-harmony.wav",
+    "artifacts/audio-demos/stems/combat-new-melody.wav",
+    "artifacts/audio-demos/stems/combat-new-counter.wav",
+    "artifacts/audio-demos/stems/combat-new-bass.wav",
+    "artifacts/audio-demos/stems/combat-new-percussion.wav"
+  ],
+  "midi": "artifacts/audio-demos/midi/combat-new.mid",
+  "mp3": "artifacts/audio-demos/compressed/combat-new.mp3",
+  "ogg": "artifacts/audio-demos/compressed/combat-new.ogg"
+}

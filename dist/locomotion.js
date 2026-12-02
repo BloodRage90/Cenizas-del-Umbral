@@ -32,6 +32,7 @@ class VisibilityGuard{
 // with a cadence ceiling so catch-up motion never turns into frantic footsteps.
 function frame(sprite,dx,dy,dt=1000/60){
  const distance=Math.hypot(dx,dy),elapsed=clampDelta(dt,50);
+ sprite.walkContact=false;
  if(sprite.anims?.isPlaying)sprite.anims.stop();
  const stride=sprite.walkStride||26;
  if(sprite.walkDistance===undefined)sprite.walkDistance=0;
@@ -68,7 +69,7 @@ function frame(sprite,dx,dy,dt=1000/60){
    const lean=walking?side*.045:0;
    sprite.setRotation(walking?(sprite.facingLeft?-lean:lean):0);
   }
-  if(sprite.walkFrame!==poseIndex){sprite.setFrame(poseIndex);sprite.walkFrame=poseIndex;return true;}
+  if(sprite.walkFrame!==poseIndex){sprite.walkContact=distance>.005&&poseIndex===0;sprite.setFrame(poseIndex);sprite.walkFrame=poseIndex;return true;}
   return false;
  }
  const frameDirection=direction%rows;
@@ -82,22 +83,29 @@ function frame(sprite,dx,dy,dt=1000/60){
    sprite.setScale(sprite.walkBaseScaleX*(1+squash),sprite.walkBaseScaleY*(1-bob*.35));
   }
   if(typeof sprite.setRotation==='function')sprite.setRotation(walking?(sprite.facingLeft?-side*.045:side*.045):0);
-  if(sprite.walkFrame!==index){sprite.setFrame(index);sprite.walkFrame=index;return true;}
+  if(sprite.walkFrame!==index){sprite.walkContact=distance>.005&&(phase===0||phase===Math.min(3,columns-1));sprite.setFrame(index);sprite.walkFrame=index;return true;}
   return false;
  }
  // Approved hero sheets keep frame 0 as rest and frames 1–4 as the authored
  // four-step cycle. Advance from travelled distance instead of elapsed time:
- // a character cannot slide while the animation races ahead. Some source
- // sheets use the left row for both horizontal directions; the manifest marks
- // that row so the right-facing pose is mirrored at runtime.
+ // a character cannot slide while the animation races ahead. The manifest
+ // describes the physical source row and the one allowed horizontal flip for
+ // every direction. This avoids both the old generic flip and double flips.
  const directionNames=['down','left','right','up'];
- const mirrored=(sprite.walkMirroredDirections||[]).includes(directionNames[frameDirection]);
- if(typeof sprite.setFlipX==='function'&&sprite.walkMirroredDirections) sprite.setFlipX(mirrored);
+ const directionName=directionNames[direction%directionNames.length];
+ const directionMap=sprite.walkDirections?.[directionName]||sprite.heroProfile?.walkDirections?.[directionName]||{
+  row:frameDirection,
+  physical:directionName,
+  flipX:(sprite.walkMirroredDirections||[]).includes(directionName)
+ };
+ const sourceRow=Number.isInteger(directionMap.row)?directionMap.row:frameDirection;
+ const mirrored=Boolean(directionMap.flipX);
+ if(typeof sprite.setFlipX==='function') sprite.setFlipX(mirrored);
  const cycle=Array.isArray(sprite.walkCycle)&&sprite.walkCycle.length?sprite.walkCycle:Array.from({length:columns},(_,index)=>index);
  const idlePhase=sprite.walkRest??0;
  const phase=distance>.005?cycle[Math.floor(sprite.walkDistance/stride)%cycle.length]:idlePhase;
- const index=frameDirection*columns+phase;
- if(sprite.walkFrame!==index){sprite.setFrame(index);sprite.walkFrame=index;return true;}
+ const index=sourceRow*columns+phase;
+ if(sprite.walkFrame!==index){const first=cycle[0],middle=cycle[Math.floor(cycle.length/2)];sprite.walkContact=distance>.005&&(phase===first||phase===middle);sprite.setFrame(index);sprite.walkFrame=index;return true;}
  return false;
 }
 

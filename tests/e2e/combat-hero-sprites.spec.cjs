@@ -127,6 +127,6 @@ test('la escena carga los atlas aprobados de exploración por protagonista', asy
     expect(item.src).toBe(`hero-walk/${item.id}.png`);
     expect(item.width).toBe(1536);
     expect(item.height).toBe(1024);
-    expect(item.grid).toEqual([5, 4]);
+    expect(item.grid).toEqual([6, 4]);
   }
 });

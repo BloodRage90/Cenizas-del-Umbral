@@ -1,0 +1,92 @@
+{
+  "id": "valdara-new",
+  "title": "Valdara · Los nombres al sol",
+  "bpm": 96,
+  "bars": 64,
+  "key": 62,
+  "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+  ],
+  "sectionLabels": [
+    "Umbral de mañana",
+    "Mercado de nombres",
+    "La carta",
+    "Regreso a la plaza"
+  ],
+  "progression": [
+    0,
+    4,
+    5,
+    3,
+    0,
+    2,
+    4,
+    5
+  ],
+  "motifs": [
+    [
+      0,
+      2,
+      4,
+      5,
+      4,
+      2,
+      1,
+      0
+    ],
+    [
+      4,
+      5,
+      7,
+      9,
+      7,
+      5,
+      4,
+      2
+    ],
+    [
+      2,
+      4,
+      5,
+      7,
+      6,
+      4,
+      2,
+      1
+    ],
+    [
+      0,
+      2,
+      4,
+      7,
+      6,
+      4,
+      2,
+      4
+    ]
+  ],
+  "programs": {
+    "harmony": 48,
+    "melody": 73,
+    "counter": 46,
+    "bass": 42
+  },
+  "layers": [
+    "harmony",
+    "melody",
+    "counter",
+    "bass",
+    "percussion"
+  ],
+  "mood": "medieval, acogedor, misterioso y aventurero",
+  "ppq": 480,
+  "renderer": "FluidSynth 2.6.3 + MuseScore FluidR3Mono_GM.sf3",
+  "source": "scripts/compose-orchestral-demos.cjs",
+  "note": "Original MIDI arrangement; production tracks remain unchanged."
+}

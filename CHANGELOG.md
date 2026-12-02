@@ -1,12 +1,100 @@
 # Changelog
 
+## 2026-12-02 · Quinta intervención — corrección de orientación y evidencia jugable
+
+- Se centralizó la orientación física de las hojas en `dist/hero-atlas.json`: cada
+  personaje declara fila, lado físico, `flipX`, pasos activos y contactos de pie. El
+  runtime, el revisor y el capturador usan el mismo mapa y no aplican doble espejado.
+- Se corrigieron Explorador, Tejedor, Berserker y Arcanista, cuyas filas laterales
+  requerían invertir únicamente la dirección izquierda; Guardia, Sombra y Elara conservan
+  sus filas izquierda/derecha físicas.
+- Se grabaron siete clips de 20–30 s desde `chapter.html` real en Valdara: seis jugables
+  y Elara como acompañante visible, con diez acciones de locomoción y cero errores de consola.
+- Se añadió la revisión de transparencia de Nimra sobre cuatro fondos y su prueba RGBA;
+  cristales, orbes y partículas legítimos se conservaron.
+- Se añadió un diagnóstico táctico sin cambios de balance. La música de producción y los
+  guardados existentes no se tocaron; la audición musical sigue siendo opt-in.
+- Evidencia de Node: 85/85. La publicación, el merge y el push quedan fuera de esta rama.
+
+## 2026-12-02 · Cuarta intervención — validación artística y preparación de integración
+
+- Se añadió un selector de audición dentro del juego. «Producción actual» permanece
+  seleccionado por defecto; «Demo orquestal calibrada» usa solo las alternativas locales
+  y vuelve a producción si un Site no publica esos archivos.
+- Se generaron tres mezclas calibradas no destructivas (Valdara −18,5 LUFS, combate
+  −15,5 LUFS y monasterio −20 LUFS) con métricas y documentación separadas.
+- La audición externa pasó de A/B a A/B/C con nueve reproductores reales y carga diferida;
+  `artifacts/audio-review.png` se regeneró para la aprobación visual.
+- Se añadió una matriz explícita por personaje y dirección en
+  `docs/LOCOMOTION-QUALITY-MATRIX.md`, sin presentar como final las poses aún pendientes.
+- Se creó `artifacts/cenizas-audit-2026-12-02.zip` con clips, capturas, audio comparativo,
+  métricas, documentos, estado de rama y resultados de pruebas, excluyendo bancos, stems,
+  masters y temporales.
+- `node --test tests/*.cjs` queda en 83/83 y `pnpm test:e2e` en 48/48; no se hizo merge,
+  push ni publicación.
+
+## 2026-12-02 · Tercera intervención — demos musicales reproducibles
+
+- Se produjeron tres composiciones nuevas originales (Valdara, combate y
+  monasterio) desde MIDI, con cuatro secciones, variaciones de dinámica,
+  contramelodías y articulaciones diferenciadas.
+- Se entregan MIDI completos y por stem, 15 stems WAV, tres masters WAV 44,1
+  kHz/24-bit, MP3/OGG de evaluación y métricas de duración/LUFS/true peak en
+  `artifacts/audio-demos/`.
+- Se actualizó `art/audio-review.html` para reproducir seis archivos reales A/B,
+  con niveles documentados, controles accesibles y pausa cruzada. Las pistas de
+  `dist/music/` siguen intactas hasta aprobación artística.
+- FluidSynth 2.6.3 y FluidR3Mono GM SF3 se usaron de forma temporal desde fuentes
+  oficiales; el banco no se incorpora al repositorio. El bloqueo SFZ queda
+  documentado como mejora técnica futura.
+- Se empaquetó la revisión de locomoción en `artifacts/locomotion-review.zip`.
+
+## 2026-12-02 · Segunda intervención — evidencia de locomoción y audio
+
+- Se añadió `art/locomotion-review.html`, una herramienta aislada para elegir
+  personaje y dirección, reproducir/pausar, avanzar paso a paso, ajustar
+  velocidad, mostrar pivote/contactos y comparar el recorte 6×4 aprobado con el
+  recorte histórico 5×4. No se inyectan diagnósticos en la partida.
+- Se generaron 28 capturas (seis protagonistas y Elara en cuatro direcciones)
+  y siete clips WebM desde las hojas reales en `artifacts/`.
+- Se documentó la matriz de arte y se añadieron prompts individuales en
+  `docs/LOCOMOTION-ART-PROMPTS.md`; carrera, retroceso, esquiva, objeto y
+  celebración siguen pendientes de arte físico aprobado.
+- Se añadió `art/audio-review.html` con tres reproductores actuales A/B y tres
+  propuestas nuevas marcadas como bloqueadas. No se reemplazó ninguna pista.
+- Se verificaron las fuentes oficiales de VSCO 2 CE, Virtual Playing Orchestra
+  y sfizz-render; `docs/AUDIO-PIPELINE-BLOCKER.md` conserva el intento de build,
+  las versiones, el error de CMake y los pasos reproducibles.
+- La medición de rendimiento ahora registra una muestra continua de 5 s, heap
+  observado y `deviceMemory` cuando el navegador lo expone. `pnpm test:e2e`
+  pasó 48/48 y el inventario de pruebas Node quedó en 81/81.
+- No se fusionó, publicó ni hizo push. Los artefactos UX del propietario se
+  mantuvieron fuera del staging.
+
+## 2026-12-02 · Auditoría de locomoción y dirección de audio
+
+- Se corrigió la cadencia de pasos para usar contactos de pie reales de las hojas
+  aprobadas; detenerse ya no dispara un paso falso y la marcha no depende de la
+  paridad del índice de frame.
+- Se documentaron el QA reproducible (`docs/GAMEPLAY-QA.md`), la dirección
+  musical (`docs/AUDIO-DIRECTION.md`) y el inventario de licencias
+  (`docs/SOUNDTRACK-LICENSES.md`).
+- Se confirmó que la edición musical actual es síntesis original fuera del
+  navegador y que todavía no hay instrumentos/muestras orquestales con licencia
+  verificable para producir las tres demos solicitadas. No se reemplazó la
+  banda sonora ni se fusionó/publicó esta rama.
+- Se añadió `scripts/measure-performance.cjs` y una línea base de Chromium en
+  `docs/PERFORMANCE-BASELINE.md`; no se encontró lectura de píxeles por frame en
+  el código propio y los picos medidos quedan identificados como carga inicial.
+
 ## 2026-11-30 · Fase 4 — arte aprobado conectado al runtime
 
 - Se promovieron los seis atlas aprobados a `dist/combat-heroes/` (6×4) y
-  `dist/hero-walk/` (5×4); `dist/hero-atlas.json` ahora declara
+  `dist/hero-walk/` (6×4); `dist/hero-atlas.json` ahora declara
   `APPROVED_ART_INTEGRATED`.
 - Combate usa las celdas físicas de idle, preparar, golpe, herido, crítico,
-  caído y técnica; exploración avanza por distancia recorrida con el ciclo 2–5
+  caído y técnica; exploración avanza por distancia recorrida con el ciclo
+  aprobado de seis columnas
   y espejado horizontal declarado por el manifiesto.
 - Creador, exploración y combate comparten los mismos archivos por protagonista;
   el arte avanzado sin `playableId` conserva su fallback documentado.
