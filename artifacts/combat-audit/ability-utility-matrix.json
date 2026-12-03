@@ -1,0 +1,20 @@
+{
+  "generatedFrom": "dist/character-data.js + dist/combat.js",
+  "commitBase": "544e6d12b0de6a5cf4e1ee240d4091c064cda2f7",
+  "status": "diagnostic",
+  "abilities": [
+    {"id":"provocar","owner":"Guardia","label":"Provocar","cost":"1 PI","effect":"−2 CA al objetivo durante el ciclo","bestAgainst":"objetivos de CA alta o amenaza anunciada","risk":"consume PI y acción; no inflige daño inmediato"},
+    {"id":"furia","owner":"Berserker","label":"Furia de ceniza","cost":"1 PI","effect":"+2 daño al próximo golpe, −2 CA","bestAgainst":"objetivos con CA baja y ventana corta","risk":"la penalización defensiva puede agravar la derrota"},
+    {"id":"finta","owner":"Sombra","label":"Finta de sombra","cost":"0 PI","effect":"prepara ataque furtivo +1d8","bestAgainst":"objetivos no constructo o expuestos","risk":"requiere un impacto posterior y una condición válida"},
+    {"id":"marcar","owner":"Explorador","label":"Marcar objetivo","cost":"0 PI","effect":"marca y prepara +2 daño; el alcance no se aplica en noBoard","bestAgainst":"debilidades conocidas","risk":"su valor de alcance queda anulado en la arena actual"},
+    {"id":"canalizar","owner":"Arcanista","label":"Llama Arcana","cost":"1 PI","effect":"+1 espacio, foco arcano y −2 CA temporal","bestAgainst":"combates largos y magia elemental","risk":"difiere el daño y baja la defensa hasta el próximo turno"},
+    {"id":"missile","owner":"Tejedor","label":"Proyectil de ceniza","cost":"1 espacio","effect":"daño mágico a distancia +1 de ceniza","bestAgainst":"enemigos vulnerables a fuego/arcano","risk":"los espacios se agotan; resistencias reducen el daño"}
+  ],
+  "combos": [
+    {"id":"filoUmbrio","cost":"2 PI","requires":["Pícaro","Guerrero"],"effect":"−2 CA y +2 al próximo golpe del Guerrero"},
+    {"id":"llamaArcana","cost":"3 PI","requires":["Mago","Guerrero"],"effect":"el próximo golpe del Guerrero añade 1d4 fuego"},
+    {"id":"sombraDoble","cost":"2 PI","requires":["Pícaro","Mago"],"effect":"ralentiza y garantiza furtivo"},
+    {"id":"elaraCombo","cost":"2 PI","requires":["elara","Guerrero"],"effect":"Elara fija y el Guerrero remata"}
+  ],
+  "activeDefense": {"window":"0.38–0.70 de 1.2 s","success":"−50% daño y +1 PI","failure":"daño completo","repeatGuard":"resolveBlock ignora una segunda resolución"}
+}

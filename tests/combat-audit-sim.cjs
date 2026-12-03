@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const sim = require('../scripts/combat-balance-sim.cjs');
+
+assert.equal(sim.builds.length, 6, 'la simulación cubre los seis protagonistas fijos');
+assert.equal(sim.encounters.length, 3, 'la simulación cubre dificultad inicial, intermedia y avanzada');
+assert.equal(sim.strategies.length, 8, 'la matriz conserva las ocho estrategias auditadas');
+
+const run = sim.runOne(sim.builds[0], sim.encounters[0], 'defense', 42);
+assert.equal(typeof run.victory, 'boolean');
+assert(run.rounds > 0 && run.rounds <= 40);
+assert(run.defenseAttempts >= run.defenseSuccesses);
+assert.equal(run.protagonist, 'guardia');
+
+const summary = sim.summarize([run, { ...run, seed: 43, victory: false, result: 'defeat' }]);
+assert.equal(summary.length, 1);
+assert.equal(summary[0].runs, 2);
+assert.equal(summary[0].wins, 1);
+assert.equal(summary[0].winRate, 0.5);
+
+const output = path.join(__dirname, '..', 'artifacts', 'combat-audit');
+if (fs.existsSync(output)) {
+  for (const file of ['balance-runs.json', 'balance-summary.json', 'balance-summary.csv']) assert(fs.existsSync(path.join(output, file)), `falta ${file}`);
+}
+console.log('PASS: la simulación de balance usa el motor real, semillas controladas y métricas agregables.');

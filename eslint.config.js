@@ -25,6 +25,7 @@ module.exports = [
       'scripts/capture-audio-review.cjs',
       'scripts/capture-locomotion-review.cjs',
       'scripts/capture-locomotion-gameplay.cjs',
+      'scripts/capture-combat-audit.cjs',
       'scripts/measure-performance.cjs',
       'tests/e2e/**/*.cjs',
     ],
