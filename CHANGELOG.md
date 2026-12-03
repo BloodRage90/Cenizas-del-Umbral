@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-03 · Octava intervención — integración de combate experimental
+
+- Se consolidó la geometría `rear/middle/front`, el alcance, la ocupación y el
+  movimiento contiguo en una única fuente de verdad; la campaña puede activar
+  la arena táctica real mediante un modo opt-in.
+- La iniciativa usa el orden del motor, Elara puede actuar manual o
+  automáticamente y la defensa mide una ventana monotónica con resultados
+  fallido/normal/perfecto y bonificación ofensiva de un solo uso.
+- Esporas, telaraña y embestida tienen amenazas posicionales, contramedidas y
+  enfriamiento en la configuración experimental.
+- El simulador pasó a metodología v3 con factorial y ablación de cinco factores,
+  encuentros de campaña y métricas de rechazos, daño, rondas y recursos.
+- Se dejó documentado el pipeline FluidSynth/SoundFont sin sustituir la música
+  de producción; se añadió evidencia acción por acción del capítulo real con
+  seis protagonistas, viewport móvil, vídeos, capturas y hashes.
+- Node queda en 95/95. El detalle, las decisiones pendientes y la matriz de
+  evidencia están en `docs/audits/2026-12-03-octava-combat.md`.
+- Esta rama no modifica `main`, no publica el Site y no altera guardados existentes.
+
 ## 2026-12-03 · Séptima intervención (experimental)
 
 - Añadida la metodología v2 del simulador de combate: iniciativa real, once

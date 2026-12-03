@@ -1,0 +1,916 @@
+{
+  "generatedAt": "2026-12-03T19:01:41.409Z",
+  "mode": "real-chapter-action-by-action",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 720
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "sessions": [
+    {
+      "protagonist": "guardia",
+      "viewport": "desktop",
+      "actions": [
+        {
+          "step": 0,
+          "turn": "Cael · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 1,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 2,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 3,
+          "turn": "Elara · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 4,
+          "turn": "Cael · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 5,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 6,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 7,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 8,
+          "turn": "Elara · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 9,
+          "turn": "Cael · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 10,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 11,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 12,
+          "turn": "Elara · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 13,
+          "turn": "Cael · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 14,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 15,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 16,
+          "turn": "Elara · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 17,
+          "turn": "Cael · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        }
+      ],
+      "errors": [],
+      "video": "artifacts/combat-audit/action-sessions/videos/guardia-desktop.webm",
+      "screenshots": 18
+    },
+    {
+      "protagonist": "explorador",
+      "viewport": "desktop",
+      "actions": [
+        {
+          "step": 0,
+          "turn": "Eiren · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 1,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 2,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 3,
+          "turn": "Elara · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 4,
+          "turn": "Eiren · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 5,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 6,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 7,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 8,
+          "turn": "Elara · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 9,
+          "turn": "Eiren · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 10,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 11,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 12,
+          "turn": "Elara · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 13,
+          "turn": "Eiren · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 14,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 15,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 16,
+          "turn": "Elara · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 17,
+          "turn": "Eiren · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        }
+      ],
+      "errors": [],
+      "video": "artifacts/combat-audit/action-sessions/videos/explorador-desktop.webm",
+      "screenshots": 18
+    },
+    {
+      "protagonist": "tejedor",
+      "viewport": "desktop",
+      "actions": [
+        {
+          "step": 0,
+          "turn": "Soren · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 1,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 2,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 3,
+          "turn": "Elara · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 4,
+          "turn": "Soren · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 5,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 6,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 7,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 8,
+          "turn": "Elara · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 9,
+          "turn": "Soren · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 10,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 11,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 12,
+          "turn": "Elara · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 13,
+          "turn": "Soren · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 14,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 15,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 16,
+          "turn": "Elara · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 17,
+          "turn": "Soren · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        }
+      ],
+      "errors": [],
+      "video": "artifacts/combat-audit/action-sessions/videos/tejedor-desktop.webm",
+      "screenshots": 18
+    },
+    {
+      "protagonist": "berserker",
+      "viewport": "desktop",
+      "actions": [
+        {
+          "step": 0,
+          "turn": "Elara · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 1,
+          "turn": "Kaira · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 2,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 3,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 4,
+          "turn": "Elara · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 5,
+          "turn": "Kaira · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 6,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 7,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 8,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 9,
+          "turn": "Elara · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 10,
+          "turn": "Kaira · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 11,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 12,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 13,
+          "turn": "Elara · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 14,
+          "turn": "Kaira · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 15,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 16,
+          "turn": "Elara · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 17,
+          "turn": "Kaira · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        }
+      ],
+      "errors": [],
+      "video": "artifacts/combat-audit/action-sessions/videos/berserker-desktop.webm",
+      "screenshots": 18
+    },
+    {
+      "protagonist": "sombra",
+      "viewport": "desktop",
+      "actions": [
+        {
+          "step": 0,
+          "turn": "Vesper · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 1,
+          "turn": "Elara · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 2,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 3,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 4,
+          "turn": "Vesper · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 5,
+          "turn": "Elara · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 6,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 7,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 8,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 9,
+          "turn": "Vesper · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 10,
+          "turn": "Elara · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 11,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 12,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 13,
+          "turn": "Vesper · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 14,
+          "turn": "Elara · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 15,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 16,
+          "turn": "Vesper · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 17,
+          "turn": "Elara · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        }
+      ],
+      "errors": [],
+      "video": "artifacts/combat-audit/action-sessions/videos/sombra-desktop.webm",
+      "screenshots": 18
+    },
+    {
+      "protagonist": "arcanista",
+      "viewport": "desktop",
+      "actions": [
+        {
+          "step": 0,
+          "turn": "Elara · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 1,
+          "turn": "Nimra · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 2,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 3,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 4,
+          "turn": "Elara · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 5,
+          "turn": "Nimra · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 6,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 7,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 8,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 9,
+          "turn": "Elara · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 10,
+          "turn": "Nimra · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 11,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 12,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 13,
+          "turn": "Elara · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 14,
+          "turn": "Nimra · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 15,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 16,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 17,
+          "turn": "Elara · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        }
+      ],
+      "errors": [],
+      "video": "artifacts/combat-audit/action-sessions/videos/arcanista-desktop.webm",
+      "screenshots": 18
+    },
+    {
+      "protagonist": "guardia",
+      "viewport": "mobile",
+      "actions": [
+        {
+          "step": 0,
+          "turn": "Cael · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 1,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 2,
+          "turn": "Bruto micelial · ronda 1",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 3,
+          "turn": "Elara · ronda 1",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 4,
+          "turn": "Cael · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 5,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 6,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 7,
+          "turn": "Bruto micelial · ronda 2",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 8,
+          "turn": "Elara · ronda 2",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 9,
+          "turn": "Cael · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 10,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 11,
+          "turn": "Bruto micelial · ronda 3",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 12,
+          "turn": "Elara · ronda 3",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 13,
+          "turn": "Cael · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 14,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 15,
+          "turn": "Bruto micelial · ronda 4",
+          "state": "ENEMIGO",
+          "action": "enemy-auto"
+        },
+        {
+          "step": 16,
+          "turn": "Elara · ronda 4",
+          "state": "TU TURNO",
+          "action": "player-action"
+        },
+        {
+          "step": 17,
+          "turn": "Cael · ronda 5",
+          "state": "TU TURNO",
+          "action": "player-action"
+        }
+      ],
+      "errors": [],
+      "video": "artifacts/combat-audit/action-sessions/videos/guardia-mobile.webm",
+      "screenshots": 18
+    }
+  ],
+  "hashes": {
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-00.png": "aec68578bdf8353629699c8772800bc3105de0ceed1b98bcfee795f30d323d21",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-01.png": "1716706848245cbf7cbaccc8caa9ea341e3ab3f79284f52935d1f7478c987e9a",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-04.png": "015672c317350e7957af59e390becc647f12234d716399ad206f0e2ca8695f7c",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-05.png": "19a5597ab866a3b14baa63e40d5541dd00a5307d0cb41cee6c27ff9500e4f246",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-09.png": "b21a68651ed865101f35ab2fcfa24ba2737238110aa1839a62741905613355bd",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-10.png": "eb9520db0bf706235d8805531e580189258c8f87733abb4a9ab44032b1d70b27",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-13.png": "35af4892f8e231d742b34a72dec5136c2a471f9896df6d51aba73f8bebe63f33",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-14.png": "4f229b1f9c794528e9f580ed4b1189e0ae7f07e17d61f5f8fcd26b87ca0c4dd3",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-17.png": "dd40d47074750b6ba2c3aad0723ccc8c6af25b10b10ad426f0580a6561f91e3c",
+    "artifacts/combat-audit/action-sessions/screenshots/arcanista-desktop-final.png": "099c5ef81bb1b5fa6fc68ddb672a4e0f8a6094d852070a2eea1d1dccb8e0364f",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-00.png": "6fc492b60472772fc2973b77fcafb92f4b8be972b0f027a2f74a25a1d0284419",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-01.png": "2f1005cebc129418ab47ca89ebad20c48cab09ee559089f46555e351a95b7d56",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-04.png": "85871689feb15fb0a5e365a4ca1eb600aa2da4389872a4e15f9593d40a0c2139",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-05.png": "82451a837f669e584d5ce8455514c0ed0d006a9f86212e4939c481ddf89fcb82",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-09.png": "867a29e221f35f3de836f5922fad67a12b1efeeb1a0c88434ee25431709325ae",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-10.png": "3963915c0ff6549c1feb88782ca49dec645c8f3c0169be39277219c41e6b5a4a",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-13.png": "beb4894271e5260dcd3b4b7d48e230d8636c0372e7afb9ae03aa28f79d7799f6",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-14.png": "18e0fe3a057c89731765fd3e52257e27d947148eb51b48d143047d05df60b25d",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-16.png": "979dd0172056052e360ca5531ebf183f1b702013e9d1211110bafd6b2e066e6d",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-17.png": "2fd262d5dc3ecf59e70acc3da238a6acf4a1b31d18028cdf85022991c1576ad8",
+    "artifacts/combat-audit/action-sessions/screenshots/berserker-desktop-final.png": "7614a34b07d4928376a718c32e2b02228f53c6bde13f35ea7a050d37ed9e5f6f",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-00.png": "06ec7730c5811fe4f28122cf534ad99df26a6952d1b080bd8b19d8337287198a",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-03.png": "c849ee411f47bafbad7308905aea7b47140e99749b736713204eccf02eea1ff4",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-04.png": "d4a08cc9f309ce460d4a29c9b8dc49e87f4a4793f67e24f5dab7786b5f2ab5e1",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-08.png": "e6c1f39683653433a35e32ba2c3f1dfcbc9bfd283951beb3f2750a27673352ff",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-09.png": "195d36cb2aa459df506ed87f35fd2474bc0475a51682b76dea29121ba6e9684f",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-12.png": "4da7ac07d9505dfbe24a2b67ea8148b71f34b6d8a5c5723688280dbd679486e2",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-13.png": "85efbb5af641a8e8c7780d7abea1e9dc03f0a5d07dd20437efae24666e258739",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-16.png": "e5fc7ed9f920cb55eb176d02fd892d04aec81c3e73c6927469a40b0790cdcbf0",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-17.png": "9e4f4a99d3abe6fa17bf627dc793deb4c2ce5394b8145471ee2e6adad30c0036",
+    "artifacts/combat-audit/action-sessions/screenshots/explorador-desktop-final.png": "df836f7dfc0f8d70856e697495c05eff26a33b4af74d514afe3dbf4c8813b656",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-00.png": "c953d1ad8a1ea3aa95fd47ca0822ace9035b5235027924618f5ffa6c61983048",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-03.png": "9bf0a89e45dc88e806d1d1288852995ee96021cb71d8c5d0e0ab41bfe57de56d",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-04.png": "35db21428f6f3be16ef9a3a1fe3bba64fb0123e67d18e7d8b471ba18cd9b9cf7",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-08.png": "55da5aed6173f1a1e419b3258a2ffd40c78633fe444e9ff4ab7c86d7e04e64d9",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-09.png": "7263e6e8ae023cbb8ecb3123d8c3d3d17fe54d6514fe181b79526a3a26541a51",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-12.png": "c05151c6a0042042682b2dab197287372958d9981f8d4733c64069dbd09a76c9",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-13.png": "9f734feeda302929c8ac5b0019ba40b43c40b8f7b3db332f360f6b31a2dc79af",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-16.png": "9c2907fc522ab20c94f2b9064f59ccd4b59e3230ec21b60ca2573c743c6ca4dc",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-17.png": "90ecd093218e4720bb571cc4eccbd8a47d2e2fcca4193fd51a844b2cad4e1ef3",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-desktop-final.png": "aca4452ec6f068a1b7ba8aa65848e059c0691cf87cca6fa0b5f0162a509e44d0",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-00.png": "7acfcbe307726dd4b46a12992258e5f6b1baa412902033cc83175f5f141e9b22",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-03.png": "84fd33d0f8ba330bdf883db2609be48d47b502f84fb5da2d548908ff25d7c0da",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-04.png": "7a43e4a1cd23477e2830742f2e34ae4d69ba5dc4e6f363c6404d143253c50cbf",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-08.png": "3b665d930a07200f66778b5c162d351f66ee1f2200256e29a8b72fda03848d74",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-09.png": "6a3269449483f12e0a928099f51c2947bdaf6c06ae6307040ba5dd4ff2373202",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-12.png": "227ec0aac4bcc8844e2afbea0f983113b7a4fc055eaed48c5b2a4709eb9dc775",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-13.png": "2e6889e556e60b7d2b2d14e904c3e83049b56fd00a2b1740cc46cb94246dba8d",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-16.png": "637d75e2d55f102282b5ecc784d0f1ce8974d89ee65cc5859f7bc7ba52dac2c0",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-17.png": "9bd070cb20cfa648212cedb4473f059b2f9e2d9b252f4f0f9d014012cafe17ed",
+    "artifacts/combat-audit/action-sessions/screenshots/guardia-mobile-final.png": "1f460ea73a14b39190de669a44aa3c1e25dcef17b25aa3bed1d74261b378c3e5",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-00.png": "a71eb905511a014f608edbbb5c1d6754ba9516183a40d41f87dd82b99bf843f4",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-01.png": "002a46515a07ab9b83aa53e95b55f23fe1a420deb5379e38fad4c8ee14b7726d",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-04.png": "7746989e592e9bda3424fa53fa023d0d257b56490cd8ed1c0069f0ae2529fc40",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-05.png": "0681a2330c0d5c39c3ed49fcd8999a9579e9c125fafc8f82ae3b433794732d58",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-09.png": "f477e4da24f48a209455a431facebeccb09ea4d5bf107be5288fdd5929c0ad03",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-10.png": "20a3be987b412aca715fd6920de1a51a8f6af77dc1c51a385953e96a1f112cd7",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-13.png": "84d0c75b51f4382c9978c0d169f29a2c22fd7c65c87fd4403aa32b1ff56f82b9",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-14.png": "ac27e072adeea062ba458d9280ffc1ff5aa28d936657441052f649b29f172ca2",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-16.png": "994c28ce75fd7970ce28f7fd1cac8970790f31e22d164c82c691b4b5d5c6ec0e",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-17.png": "dd747fa6c2dea5ba133270f92df78674448acdaa49562ed0b5b9899490699767",
+    "artifacts/combat-audit/action-sessions/screenshots/sombra-desktop-final.png": "7797fb594bccbaf7344e0af3aae0e8f445b5927943be466b37b14e75cde812ff",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-00.png": "019c8307df898ac64b4aabf1b53d56d9185322cb47a99b04c728abf801b2e235",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-03.png": "3f2110bde9d3d192e434494c683177c7f38c2fb008acaa667e2ff6528b882c7e",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-04.png": "730e0ba33907323c74f8417bafac4e7500d9b969ed75fbd8b7a1c6f593d5d937",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-08.png": "d29d2eddede799cd551e5cc1f7d341d028154fde49b19b7445d335ec83b866fc",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-09.png": "8cdfacb43c336941d3c107b10c80b215d59f46bb1a16f7379b333a88c9f2e090",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-12.png": "8ef1e2ab534a2e333152323257a5d52f196efe9cc908404855b770df3cb3386d",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-13.png": "dcdfed59bef9551136c61800b8f3c6b0d523c0b279313c9acde23541c3d6f464",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-16.png": "0a44c4cecab88ebd0f13a83201d4201fff7295bb415a95ee38264658c1d3c950",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-17.png": "234ce6cdcecaf3f311c377525fed8dd8334575e1aa8ae159ea7724947b8c158b",
+    "artifacts/combat-audit/action-sessions/screenshots/tejedor-desktop-final.png": "88a4585c69d6a6efd1beedf07293d01b06a600451e3a7b8acdcc12418c4c35a2",
+    "artifacts/combat-audit/action-sessions/videos/arcanista-desktop.webm": "5d02a6403b322d737f35bd3ae73f95e4880747dc3fe9924621b4b62760917026",
+    "artifacts/combat-audit/action-sessions/videos/berserker-desktop.webm": "c0421a9a737210cb698bde7e817b6a9dfd5eb12cd4567b4db10f8617d5e8e9d5",
+    "artifacts/combat-audit/action-sessions/videos/explorador-desktop.webm": "41515debfae540aa1b0d572b9e14f9cd451810c45778b18e0ae4c74cc8009a87",
+    "artifacts/combat-audit/action-sessions/videos/guardia-desktop.webm": "5103ed36b1310827769227942afbc99178f36837d9d00767ff220c6be9515ea0",
+    "artifacts/combat-audit/action-sessions/videos/guardia-mobile.webm": "23863bab54a1b9eeed51f645a054d4e6a6feda8c0cbb95b4fc6a35c5da87a00c",
+    "artifacts/combat-audit/action-sessions/videos/sombra-desktop.webm": "bbb7b3859368a41f445ed80c6226ef2835d889ab3f39cf73fb768bd9f8cdd356",
+    "artifacts/combat-audit/action-sessions/videos/tejedor-desktop.webm": "814e52d0408b74655e14c843b46962b5f4c4bcb318dd2645fea9e813fcf1e168"
+  }
+}
