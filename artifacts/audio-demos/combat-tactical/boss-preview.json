@@ -1,0 +1,39 @@
+{
+  "id": "boss-preview",
+  "title": "El ancla despierta",
+  "seconds": 150,
+  "bpm": 96,
+  "root": 50,
+  "kind": "boss",
+  "motif": [
+    0,
+    0,
+    3,
+    5,
+    7,
+    5,
+    3,
+    2,
+    0,
+    3,
+    7,
+    10,
+    9,
+    7,
+    5,
+    3
+  ],
+  "chords": [
+    0,
+    3,
+    5,
+    2,
+    0,
+    7,
+    5,
+    3
+  ],
+  "generator": "scripts/compose-combat-previews.cjs",
+  "rmsDb": -13.536048930208738,
+  "peakDb": -2.158107946190392
+}

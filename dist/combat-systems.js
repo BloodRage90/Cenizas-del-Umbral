@@ -100,7 +100,9 @@
       windowEnd: Number.isFinite(options.windowEnd) ? options.windowEnd : 0.7,
       attempts: 0,
       status: 'pending',
-      reduction: 0
+      reduction: 0,
+      profile: options.profile === 'perfect' ? 'perfect' : 'normal',
+      attackBonus: options.profile === 'perfect' ? 1 : 0
     };
   }
 
@@ -110,9 +112,9 @@
     const progress = elapsed > 1 ? elapsed / block.duration : elapsed;
     const success = progress >= block.windowStart && progress <= block.windowEnd;
     block.status = success ? 'success' : 'fail';
-    block.reduction = success ? clamp(Number(options.reduction) || 0.5, 0.4, 0.6) : 0;
+    block.reduction = success ? clamp(Number(options.reduction) || (block.profile === 'perfect' ? 0.6 : 0.5), 0.4, 0.6) : 0;
     block.piGain = success ? 1 : 0;
-    return { success, reduction: block.reduction, piGain: block.piGain, attempts: block.attempts };
+    return { success, reduction: block.reduction, piGain: block.piGain, attackBonus: success ? block.attackBonus || 0 : 0, attempts: block.attempts };
   }
 
   function partyClasses(party = []) {

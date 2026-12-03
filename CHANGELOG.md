@@ -18,6 +18,12 @@
   `spore` anuncia una nube de área, `web` aplica ralentización/atadura y `charge`
   acerca al enemigo antes de golpear. Cada aviso se resuelve una sola vez y deja
   enfriamiento; la arena publicada conserva sus patrones actuales.
+- La defensa experimental admite perfil normal/perfecto con reducción configurable y
+  bonificación moderada al siguiente ataque, sin cambiar la ventana ni obligarla.
+- Se añadieron las demos originales `boss-preview` y `victory-preview` con MP3/OGG,
+  manifiesto y métricas bajo `artifacts/audio-demos/combat-tactical/`; no se tocó
+  `dist/music/`. Los briefs de poses faltantes quedaron en
+  `docs/ANIMATION-TACTICAL-PROMPTS.md` sin incorporar arte definitivo.
 
 ## 2026-12-03 · Sexta intervención — auditoría integral del combate
 
