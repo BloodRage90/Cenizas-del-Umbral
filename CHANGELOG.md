@@ -8,6 +8,8 @@
 - Registrado el prompt de la intervención y la validación en
   `docs/COMBAT-SIMULATION-VALIDATION.md`.
 - Sin cambios de producción, canon, guardados ni Site.
+- Prototipo opt-in de arena lateral por zonas en `dist/combat-tactical.js`, con
+  alcance y movimiento validados por el motor; la arena publicada sigue intacta.
 
 ## 2026-12-03 · Sexta intervención — auditoría integral del combate
 
