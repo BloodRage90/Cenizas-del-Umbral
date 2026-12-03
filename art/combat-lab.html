@@ -39,7 +39,7 @@
       <div id="turnStrip" class="turn-strip" aria-label="Orden de iniciativa"></div>
       <div id="field" class="field"><div id="zones" class="zones"><div class="zone"><h3>Retaguardia</h3></div><div class="zone"><h3>Centro</h3></div><div class="zone"><h3>Vanguardia</h3></div></div></div>
       <div id="zoneActions" class="zone-actions" aria-label="Posiciones disponibles"></div>
-      <div class="actions" aria-label="Acciones de combate"><button id="attack" disabled>Atacar</button><button id="classAction" disabled>Acción de clase</button><button id="combo" disabled>Técnica con Elara</button><button id="guard" class="secondary" disabled>Defender</button><button id="enemyTurn" class="secondary" disabled>Resolver enemigo</button><button id="quick" class="ghost" disabled>Resolver rápido</button></div>
+      <div class="actions" aria-label="Acciones de combate"><button id="attack" disabled>Atacar</button><button id="classAction" disabled>Acción de clase</button><button id="combo" disabled>Técnica con Elara</button><button id="guard" class="secondary" disabled>Defender</button><button id="endTurn" class="secondary" disabled>Terminar turno</button><button id="enemyTurn" class="secondary" disabled>Resolver enemigo</button><button id="quick" class="ghost" disabled>Resolver rápido</button></div>
       <div id="result" class="result" aria-live="polite">Sin resultados todavía.</div>
       <div id="metrics" class="meta"><div class="metric"><b>Rondas</b><span>—</span></div><div class="metric"><b>Daño recibido</b><span>—</span></div><div class="metric"><b>PI restante</b><span>—</span></div><div class="metric"><b>Acciones</b><span>—</span></div></div>
       <div id="log" class="log" aria-live="polite"><p>El registro aparecerá aquí.</p></div>
@@ -56,6 +56,7 @@
   'use strict';
   const Data = window.CenizasCharacterData;
   const Rules = window.CenizasRules;
+  const Tactical = window.CenizasTactical;
   const $ = (id) => document.getElementById(id);
   const protagonist = $('protagonist'), enemy = $('enemy'), level = $('level'), equipment = $('equipment'), elara = $('elara'), seed = $('seed'), arenaMode = $('arenaMode'), balance = $('balance'), defense = $('defense'), speed = $('speed'), reducedMotion = $('reducedMotion'), music = $('music'), musicPlayer = $('musicPlayer');
   const names = { 'fungal-brute': 'Bruto micelial', 'umbral-spider': 'Araña umbría', 'iron-boar': 'Jabalí de hierro' };
@@ -70,6 +71,7 @@
   let actions = 0;
   let received = 0;
   let defensePending = false;
+  let defenseStartedAt = 0;
   const glyph = { Guerrero: '⚔', Pícaro: '◈', Mago: '✦' };
   const labelZone = { rear: 'Retaguardia', middle: 'Centro', front: 'Vanguardia' };
   function rng(n) { rngState = (rngState * 1664525 + 1013904223) >>> 0; return rngState % n + 1; }
@@ -106,36 +108,37 @@
     battle.s.index = 0;
     battle.begin();
     try { sessionStorage.setItem('cenizas-combat-lab-v1', JSON.stringify({ protagonist: item.id, enemy: enemy.value, arena: arenaMode.value, music: music.value, combat: battle.s })); } catch (_) {}
-    if (experimental) { battle.hero.x = 1; battle.hero.y = 2; battle.enemy.x = 3; battle.enemy.y = 1; }
+    if (experimental) { battle.hero.x = Tactical.ZONES.rear.x; battle.hero.y = 2; if (battle.s.units.find((unit) => unit.id === 'elara')) { const ally = battle.s.units.find((unit) => unit.id === 'elara'); ally.x = Tactical.ZONES.middle.x; ally.y = 3; } battle.enemy.x = Tactical.ZONES.front.x; battle.enemy.y = 1; }
     battle.s.techsLearned = ['provocar'];
     if (elara.value !== 'none') { if (p.class === 'Pícaro') battle.s.techsLearned.push('caceriaSincronizada'); if (p.class === 'Mago') battle.s.techsLearned.push('convergenciaCeniza'); if (p.class === 'Guerrero') battle.s.techsLearned.push('elaraCombo'); }
     setMusic();
     render();
   }
-  function runAction(fn) { if (!battle || battle.s.result || battle.actor?.id !== 'hero') return false; const before = activeParty().hp; const ok = fn(); if (ok) { actions += 1; received += Math.max(0, (activeParty()._labHp || activeParty().hp) - activeParty().hp); activeParty()._labHp = activeParty().hp; } if (before !== activeParty().hp) received += Math.max(0, before - activeParty().hp); render(); return ok; }
-  function classAction() { const p = battle.hero; if (!p) return false; const action = p.action; if (action === 'provocar') return battle.useTech('provocar'); if (action === 'missile') return battle.act('missile'); return battle.act(action); }
+  function runAction(fn) { if (!battle || battle.s.result || !['hero', 'elara'].includes(battle.actor?.id)) return false; const before = activeParty().hp; const ok = fn(); if (ok) { actions += 1; received += Math.max(0, (activeParty()._labHp || activeParty().hp) - activeParty().hp); activeParty()._labHp = activeParty().hp; } if (before !== activeParty().hp) received += Math.max(0, before - activeParty().hp); render(); return ok; }
+  function classAction() { const p = battle.actor; if (!p) return false; if (p.id === 'elara') return battle.act('attack'); const action = p.action; if (action === 'provocar') return battle.useTech('provocar'); if (action === 'missile') return battle.act('missile'); return battle.act(action); }
   function comboAction() { const tech = battle.availableTechs().find((item) => item.experimental || item.id === 'elaraCombo'); return tech ? battle.useTech(tech.id) : false; }
-  function enemyAction() { if (!battle || battle.s.result) return; battle.s.index = battle.s.order.indexOf('enemy'); battle.begin(); battle.enemyTurn(); actions += 1; render(); }
-  function defend() { if (!battle || battle.s.result || battle.actor?.id !== 'hero') return; if (!defensePending) { if (defense.value === 'none') { battle.act('guard'); actions += 1; render(); return; } battle.prepareBlock('hero', { profile: defense.value }); defensePending = true; } else { battle.resolveBlock(Number(speed.value) === 1 ? 600 : 400); defensePending = false; } render(); }
+  function endTurn() { if (!battle || battle.s.result || battle.actor?.team !== 'party') return; battle.end(); actions += 1; render(); }
+  function enemyAction() { if (!battle || battle.s.result || battle.actor?.team !== 'enemy') return; battle.enemyTurn(); actions += 1; render(); }
+   function defend() { if (!battle || battle.s.result || !['hero', 'elara'].includes(battle.actor?.id)) return; if (!defensePending) { if (defense.value === 'none') { battle.act('guard'); actions += 1; render(); return; } battle.prepareBlock(battle.actor.id, { startedAt: performance.now(), clock: 'monotonic' }); defenseStartedAt = performance.now(); defensePending = true; } else { battle.resolveBlock(performance.now() - defenseStartedAt); defensePending = false; } render(); }
   function quick() { if (!battle) return; let guard = 0; while (!battle.s.result && guard++ < 48) { if (battle.actor?.team === 'enemy') battle.enemyTurn(); else if (battle.actor?.id === 'elara') { if (elara.value === 'auto') battle.auto('protect'); else battle.end(); } else if (battle.s.action) { if (battle.hero.action && battle.availableTechs().length && guard === 1) battle.useTech(battle.availableTechs()[0].id); else if (battle.hero.class === 'Mago' && battle.hero.spells > 0) battle.act('missile'); else battle.act('attack'); if (!battle.s.result) battle.end(); } } render(); }
-  function move(zone) { if (!battle || !battle.s.experimentalArena || battle.actor?.id !== 'hero') return; battle.moveZone(zone); render(); }
+  function move(zone) { if (!battle || !battle.s.experimentalArena || !['hero', 'elara'].includes(battle.actor?.id)) return; battle.moveZone(zone); render(); }
   function render() {
     const current = battle?.actor;
     $('variant').textContent = battle ? (battle.enemy.name || enemy.value) : 'sin encuentro';
     $('status').innerHTML = battle ? `<strong>${current?.name || '—'}</strong> · ${battle.s.result || (current?.team === 'enemy' ? 'turno enemigo' : 'tu turno')} · ${battle.s.experimentalArena ? 'arena táctica' : 'arena publicada'}` : 'Inicia un encuentro para comenzar.';
     $('turnStrip').innerHTML = battle ? battle.s.order.map((id) => { const u = findUnit(id); return `<span class="turn ${current?.id === id ? 'current' : ''}">${u?.name || id} · ${Math.max(0, Math.ceil(u?.hp || 0))} PG</span>`; }).join('') : '';
     const zones = [...document.querySelectorAll('.zone')]; zones.forEach((zone, index) => { zone.innerHTML = `<h3>${['Retaguardia', 'Centro', 'Vanguardia'][index]}</h3>`; });
-    if (battle) [battle.hero, ...battle.s.units.filter((unit) => unit.id !== 'hero' && unit.id !== 'enemy'), battle.enemy].forEach((u) => { if (!u) return; const zone = Rules.distance(u, { x: 1, y: 2 }) >= 2 ? 0 : Rules.distance(u, { x: 1, y: 2 }) === 1 ? 1 : 2; const host = zones[u.team === 'enemy' ? Math.min(2, zone) : zone]; const node = document.createElement('div'); node.className = `unit ${u.team === 'enemy' ? 'enemy' : 'hero'}`; node.innerHTML = `<div class="glyph">${u.team === 'enemy' ? '◆' : glyph[u.class] || '✦'}</div><b>${u.name}</b><small>${u.class || 'Amenaza'} · ${Math.max(0, u.hp)}/${u.max} PG</small><div class="hp"><i style="width:${Math.max(0, Math.min(100, u.hp / u.max * 100))}%"></i></div>`; host.append(node); });
+     if (battle) [battle.hero, ...battle.s.units.filter((unit) => unit.id !== 'hero' && unit.id !== 'enemy'), battle.enemy].forEach((u) => { if (!u) return; const zoneId = battle.s.experimentalArena ? Tactical.zoneOf(u) : (Rules.distance(u, { x: 1, y: 2 }) >= 2 ? 'rear' : Rules.distance(u, { x: 1, y: 2 }) === 1 ? 'middle' : 'front'); const host = zones[Tactical.ZONES[zoneId]?.index ?? 1]; const node = document.createElement('div'); node.className = `unit ${u.team === 'enemy' ? 'enemy' : 'hero'}`; node.innerHTML = `<div class="glyph">${u.team === 'enemy' ? '◆' : glyph[u.class] || '✦'}</div><b>${u.name}</b><small>${u.class || 'Amenaza'} · ${Math.max(0, u.hp)}/${u.max} PG</small><div class="hp"><i style="width:${Math.max(0, Math.min(100, u.hp / u.max * 100))}%"></i></div>`; host.append(node); });
     $('zoneActions').innerHTML = battle?.s.experimentalArena && current?.id === 'hero' ? ['rear', 'middle', 'front'].map((id) => `<button class="ghost" data-zone="${id}" ${battle.availablePositions().some((z) => z.id === id) ? '' : 'disabled'}>${labelZone[id]}</button>`).join('') : '';
     document.querySelectorAll('[data-zone]').forEach((button) => button.addEventListener('click', () => move(button.dataset.zone)));
-    const usable = !!battle && !battle.s.result && current?.id === 'hero';
-    $('attack').disabled = !usable; $('classAction').disabled = !usable; $('combo').disabled = !usable || !battle.availableTechs().some((item) => item.experimental || item.id === 'elaraCombo'); $('guard').disabled = !usable; $('enemyTurn').disabled = !battle || battle.s.result; $('quick').disabled = !battle || !!battle.s.result;
-    $('classAction').textContent = battle?.hero?.actionLabel || 'Acción de clase'; $('combo').textContent = battle?.availableTechs().find((item) => item.experimental || item.id === 'elaraCombo')?.name || 'Técnica con Elara'; $('guard').textContent = defensePending ? 'Resolver bloqueo' : 'Defender';
+     const partyTurn = !!battle && !battle.s.result && ['hero', 'elara'].includes(current?.id) && (current?.id !== 'elara' || elara.value === 'manual'); const usable = partyTurn && !!battle.s.action;
+     $('attack').disabled = !usable; $('classAction').disabled = !usable; $('combo').disabled = !usable || !battle.availableTechs().some((item) => item.experimental || item.id === 'elaraCombo'); $('guard').disabled = !usable; $('endTurn').disabled = !partyTurn; $('enemyTurn').disabled = !battle || battle.s.result || current?.team !== 'enemy'; $('quick').disabled = !battle || !!battle.s.result;
+     $('classAction').textContent = current?.id === 'elara' ? 'Elara · atacar' : battle?.hero?.actionLabel || 'Acción de clase'; $('combo').textContent = battle?.availableTechs().find((item) => item.experimental || item.id === 'elaraCombo')?.name || 'Técnica con Elara'; $('guard').textContent = defensePending ? 'Resolver bloqueo' : 'Defender';
     $('result').textContent = battle ? (battle.s.result ? `${battle.s.result === 'victory' ? 'Victoria' : 'Derrota'} · encuentro finalizado` : 'Combate en curso') : 'Sin resultados todavía.';
     const metrics = $('metrics').querySelectorAll('span'); metrics[0].textContent = battle ? battle.s.round : '—'; metrics[1].textContent = `${received} PG`; metrics[2].textContent = battle ? `${battle.s.pi}/${battle.s.piMax}` : '—'; metrics[3].textContent = actions;
     $('log').innerHTML = battle ? battle.s.history.slice(-18).map((line) => `<p>${String(line).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))}</p>`).join('') : '<p>El registro aparecerá aquí.</p>';
   }
-  $('start').addEventListener('click', start); $('reset').addEventListener('click', () => { battle = null; actions = 0; received = 0; defensePending = false; musicPlayer.pause(); musicPlayer.removeAttribute('src'); render(); }); $('attack').addEventListener('click', () => runAction(() => battle.act(battle.hero.class === 'Mago' && battle.hero.spells > 0 ? 'missile' : 'attack'))); $('classAction').addEventListener('click', () => runAction(classAction)); $('combo').addEventListener('click', () => runAction(comboAction)); $('guard').addEventListener('click', defend); $('enemyTurn').addEventListener('click', enemyAction); $('quick').addEventListener('click', quick); render();
+  $('start').addEventListener('click', start); $('reset').addEventListener('click', () => { battle = null; actions = 0; received = 0; defensePending = false; musicPlayer.pause(); musicPlayer.removeAttribute('src'); render(); }); $('attack').addEventListener('click', () => runAction(() => { const actor = battle.actor; return battle.act(actor.class === 'Mago' && actor.spells > 0 ? 'missile' : 'attack'); })); $('classAction').addEventListener('click', () => runAction(classAction)); $('combo').addEventListener('click', () => runAction(comboAction)); $('guard').addEventListener('click', defend); $('endTurn').addEventListener('click', endTurn); $('enemyTurn').addEventListener('click', enemyAction); $('quick').addEventListener('click', quick); render();
 })();
 </script>
 </body>

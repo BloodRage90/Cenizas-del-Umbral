@@ -57,6 +57,8 @@ test('crea personaje, camina desde el puente y llega a un combate por la interfa
   await clickChoice(page,/Proteger a los testigos/);
   await clickChoice(page,/Pedir que permanezcan juntos/);
   await clickChoice(page,'Tirar dados');
+  const diceContinue = page.getByRole('button',{name:'Continuar'});
+  await diceContinue.waitFor({state:'visible',timeout:5000});
   await clickChoice(page,'Continuar');
   await clickChoice(page,/Buscar a Ordan/);
   await expect(page.locator('#place')).toContainText('taller');

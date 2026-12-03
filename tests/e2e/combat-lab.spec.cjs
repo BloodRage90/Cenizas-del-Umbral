@@ -13,7 +13,9 @@ test('el laboratorio inicia la arena táctica y ejecuta acciones del motor real'
   await expect(page.locator('#status')).toContainText('arena táctica');
   await expect(page.locator('#turnStrip')).toContainText('Eiren');
   await page.click('#classAction');
-  await page.click('#attack');
+  for (let turn = 0; turn < 3 && !(await page.locator('#enemyTurn').isEnabled()); turn += 1) {
+    await page.click('#endTurn');
+  }
   await page.click('#enemyTurn');
   await expect(page.locator('#log')).toContainText('entra en escena');
   expect(errors).toEqual([]);
