@@ -3,6 +3,11 @@
 
   /* Small, engine-free combat contracts shared by the campaign and tests. */
   const MAX_PI = 5;
+  const ENEMY_BEHAVIORS = Object.freeze({
+    spore: Object.freeze({ id: 'spore', label: 'Nube de esporas', telegraph: 'El Bruto micelial libera una nube de esporas.', cooldown: 2 }),
+    web: Object.freeze({ id: 'web', label: 'Telaraña umbría', telegraph: 'La Araña umbría tensa una telaraña alrededor del objetivo.', cooldown: 2 }),
+    charge: Object.freeze({ id: 'charge', label: 'Embestida', telegraph: 'El Jabalí de hierro retrocede y prepara una embestida.', cooldown: 2 })
+  });
   const TECHS = Object.freeze({
     filoUmbrio: Object.freeze({
       id: 'filoUmbrio',
@@ -160,7 +165,7 @@
     danzaDelVelo: { id: 'danzaDelVelo', protagonist: 'Vesper', status: 'documented' },
     resonanciaArcana: { id: 'resonanciaArcana', protagonist: 'Nimra', status: 'documented' },
   });
-  const api = { MAX_PI, TECHS, ELARA_PROTOTYPES, classVerbs, raceVerbs, resources, beginBlock, resolveBlock, partyClasses, techParticipants, canUseTech, racialSecret };
+  const api = { MAX_PI, TECHS, ELARA_PROTOTYPES, ENEMY_BEHAVIORS, classVerbs, raceVerbs, resources, beginBlock, resolveBlock, partyClasses, techParticipants, canUseTech, racialSecret };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CenizasCombatSystems = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -14,6 +14,10 @@
   consumir PI; se añadieron `Cacería sincronizada` y `Convergencia de ceniza` como
   técnicas experimentales ejecutables. Las otras tres técnicas de Elara quedan
   documentadas como prototipos pendientes, sin activar el canon.
+- La configuración experimental consume ahora tres comportamientos por `behavior`:
+  `spore` anuncia una nube de área, `web` aplica ralentización/atadura y `charge`
+  acerca al enemigo antes de golpear. Cada aviso se resuelve una sola vez y deja
+  enfriamiento; la arena publicada conserva sus patrones actuales.
 
 ## 2026-12-03 · Sexta intervención — auditoría integral del combate
 
