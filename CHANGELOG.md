@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 · Séptima intervención (experimental)
+
+- Añadida la metodología v2 del simulador de combate: iniciativa real, once
+  estrategias separadas, niveles de defensa activa y métricas de rechazos,
+  recursos, percentiles y timeouts.
+- Registrado el prompt de la intervención y la validación en
+  `docs/COMBAT-SIMULATION-VALIDATION.md`.
+- Sin cambios de producción, canon, guardados ni Site.
+
 ## 2026-12-03 · Sexta intervención — auditoría integral del combate
 
 - Se documentó el estado real del combate por turnos en `docs/COMBAT-SYSTEM-AUDIT.md`,

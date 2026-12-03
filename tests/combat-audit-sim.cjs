@@ -5,12 +5,16 @@ const sim = require('../scripts/combat-balance-sim.cjs');
 
 assert.equal(sim.builds.length, 6, 'la simulación cubre los seis protagonistas fijos');
 assert.equal(sim.encounters.length, 3, 'la simulación cubre dificultad inicial, intermedia y avanzada');
-assert.equal(sim.strategies.length, 8, 'la matriz conserva las ocho estrategias auditadas');
+assert(sim.strategies.length >= 11, 'la matriz separa las estrategias solicitadas');
+assert.equal(new Set(sim.strategies.map((strategy) => strategy.id)).size, sim.strategies.length, 'las estrategias no se duplican');
+assert.deepEqual(sim.defenseSkillLevels, [0, 0.25, 0.5, 0.75, 1], 'la defensa se valida por nivel de habilidad');
 
 const run = sim.runOne(sim.builds[0], sim.encounters[0], 'defense', 42);
 assert.equal(typeof run.victory, 'boolean');
 assert(run.rounds > 0 && run.rounds <= 40);
 assert(run.defenseAttempts >= run.defenseSuccesses);
+assert.equal(typeof run.actionsRejected, 'number');
+assert.equal(typeof run.durationMs, 'number');
 assert.equal(run.protagonist, 'guardia');
 
 const summary = sim.summarize([run, { ...run, seed: 43, victory: false, result: 'defeat' }]);
