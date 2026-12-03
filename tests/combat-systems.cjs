@@ -6,7 +6,7 @@ assert.equal(Systems.MAX_PI, 5, 'PI tiene un máximo de cinco');
 assert.equal(Systems.resolveBlock(null, 0).ignored, true, 'bloqueo inexistente no rompe el turno');
 const perfect = Systems.beginBlock('hero', { startedAt: 1000, duration: 1200 });
 assert.equal(Systems.resolveBlock(perfect, 600).success, true, 'la ventana central permite bloquear');
-assert.equal(perfect.reduction, 0.5);
+assert.equal(perfect.reduction, 0.6, 'la ventana perfecta reduce más daño que la normal');
 assert.equal(Systems.resolveBlock(perfect, 600).ignored, true, 'resolve no se ejecuta dos veces');
 const missed = Systems.beginBlock('hero', { startedAt: 1000, duration: 1200 });
 assert.equal(Systems.resolveBlock(missed, 100).success, false, 'fuera de ventana falla');
@@ -100,7 +100,7 @@ capped.prepareBlock('hero', { startedAt: 1000, duration: 1200 });
 assert.equal(capped.resolveBlock(600).success, true);
 assert.equal(capped.s.blockStreak, 1);
 const reduced = capped.incoming(capped.hero, 10);
-assert.equal(reduced, 5, 'bloqueo perfecto reduce el daño a la mitad');
+assert.equal(reduced, 4, 'bloqueo perfecto reduce el daño un 60%');
 
 const migrated = R.migrate({ ...R.fresh(), level: 9, hp: 'invalid', pi: 99 });
 assert.equal(migrated.state.level, 5, 'nivel inválido se corrige por campo');

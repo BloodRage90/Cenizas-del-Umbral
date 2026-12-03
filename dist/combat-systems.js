@@ -4,7 +4,7 @@
   /* Small, engine-free combat contracts shared by the campaign and tests. */
   const MAX_PI = 5;
   const ENEMY_BEHAVIORS = Object.freeze({
-    spore: Object.freeze({ id: 'spore', label: 'Nube de esporas', telegraph: 'El Bruto micelial libera una nube de esporas.', cooldown: 2 }),
+    spore: Object.freeze({ id: 'spore', label: 'Nube de esporas', telegraph: 'El Bruto micelial contamina su zona: puedes apartarte antes de que estalle.', cooldown: 2, positional: true }),
     web: Object.freeze({ id: 'web', label: 'Telaraña umbría', telegraph: 'La Araña umbría tensa una telaraña alrededor del objetivo.', cooldown: 2 }),
     charge: Object.freeze({ id: 'charge', label: 'Embestida', telegraph: 'El Jabalí de hierro retrocede y prepara una embestida.', cooldown: 2 })
   });
@@ -101,8 +101,10 @@
       attempts: 0,
       status: 'pending',
       reduction: 0,
-      profile: options.profile === 'perfect' ? 'perfect' : 'normal',
-      attackBonus: options.profile === 'perfect' ? 1 : 0
+      profile: 'timed',
+      perfectStart: Number.isFinite(options.perfectStart) ? options.perfectStart : 0.48,
+      perfectEnd: Number.isFinite(options.perfectEnd) ? options.perfectEnd : 0.62,
+      attackBonus: 1
     };
   }
 
@@ -111,10 +113,12 @@
     block.attempts = (block.attempts || 0) + 1;
     const progress = elapsed > 1 ? elapsed / block.duration : elapsed;
     const success = progress >= block.windowStart && progress <= block.windowEnd;
+    const perfect = success && progress >= block.perfectStart && progress <= block.perfectEnd;
     block.status = success ? 'success' : 'fail';
-    block.reduction = success ? clamp(Number(options.reduction) || (block.profile === 'perfect' ? 0.6 : 0.5), 0.4, 0.6) : 0;
+    block.quality = perfect ? 'perfect' : success ? 'normal' : 'fail';
+    block.reduction = perfect ? 0.6 : success ? 0.5 : 0;
     block.piGain = success ? 1 : 0;
-    return { success, reduction: block.reduction, piGain: block.piGain, attackBonus: success ? block.attackBonus || 0 : 0, attempts: block.attempts };
+    return { success, quality: block.quality, reduction: block.reduction, piGain: block.piGain, attackBonus: perfect ? block.attackBonus || 0 : 0, attempts: block.attempts };
   }
 
   function partyClasses(party = []) {
