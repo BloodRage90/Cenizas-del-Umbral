@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-03 · Sexta intervención — auditoría integral del combate
+
+- Se documentó el estado real del combate por turnos en `docs/COMBAT-SYSTEM-AUDIT.md`,
+  incluyendo alcance, defensa activa, técnicas, IA, Elara, guardados y audio.
+- Se ejecutó una matriz determinista de 14.400 combates (6 protagonistas × 3 encuentros ×
+  8 estrategias × 100 semillas) usando `dist/combat.js`, con resultados resumidos en
+  `artifacts/combat-audit/balance-summary.{json,csv}` y trazas completas separadas.
+- Se grabaron ocho sesiones reales de Chromium (seis protagonistas, Elara automática y
+  defensa activa contra el Guardián) con capturas PNG y vídeos WebM reproducibles.
+- Se registraron las diferencias de identidad de clase, los patrones de enemigos aún no
+  consumidos por la IA, los huecos de animación y la dirección de sonido, sin alterar
+  historia, reglas ni guardados.
+- Se añadió una propuesta de rediseño controlado con decisiones pendientes de aprobación;
+  esta rama no publica el Site ni modifica `main`.
+
 ## 2026-12-02 · Quinta intervención — corrección de orientación y evidencia jugable
 
 - Se centralizó la orientación física de las hojas en `dist/hero-atlas.json`: cada

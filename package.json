@@ -7,6 +7,7 @@
     "test": "node scripts/run-tests.cjs && node tests/regressions.cjs && node tests/static-report.cjs && node scripts/rsi-audit.cjs",
     "test:unit": "node scripts/run-tests.cjs",
     "test:static": "node tests/static-report.cjs",
+    "package:combat-audit": "node scripts/package-combat-audit.cjs",
     "art:provisional": "node scripts/build-hero-atlases.cjs --provisional",
     "art:integrate": "node scripts/build-hero-atlases.cjs --integrate",
     "test:art": "node tests/hero-art-provisional.cjs",
