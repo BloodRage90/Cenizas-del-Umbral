@@ -10,12 +10,15 @@ const forceEnemy = (battle) => {
 {
   const battle = new Combat.Battle('echo', hero, {}, (sides) => sides);
   battle.setVariant('fungal-brute');
+  battle.setArenaMode(true);
   battle.setExperimentalTactics(true);
+  battle.hero.x = 3;
+  battle.enemy.x = 3;
   battle.s.opening = false;
   battle.s.order = ['enemy', 'hero'];
   forceEnemy(battle);
   battle.enemyTurn();
-  assert.deepEqual(battle.s.warning, { type: 'behavior', action: 'spore' });
+  assert.deepEqual(battle.s.warning, { type: 'behavior', action: 'spore', zone: 'front', targetId: 'hero' });
   const before = battle.hero.hp;
   forceEnemy(battle);
   battle.enemyTurn();
@@ -26,6 +29,7 @@ const forceEnemy = (battle) => {
 {
   const battle = new Combat.Battle('echo', hero, {}, (sides) => sides);
   battle.setVariant('umbral-spider');
+  battle.setArenaMode(true);
   battle.setExperimentalTactics(true);
   battle.s.opening = false;
   battle.s.order = ['enemy', 'hero'];
@@ -41,6 +45,7 @@ const forceEnemy = (battle) => {
 {
   const battle = new Combat.Battle('echo', hero, {}, (sides) => sides);
   battle.setVariant('iron-boar');
+  battle.setArenaMode(true);
   battle.setExperimentalTactics(true);
   battle.s.opening = false;
   battle.s.order = ['enemy', 'hero'];
@@ -52,7 +57,7 @@ const forceEnemy = (battle) => {
   forceEnemy(battle);
   battle.enemyTurn();
   assert(battle.hero.hp < before, 'la embestida resuelve un impacto después de anunciarse');
-  assert.equal(battle.enemy.x, 1, 'la embestida acerca al enemigo antes de golpear');
+  assert.equal(battle.enemy.x, 2, 'la embestida acerca al enemigo a la zona contigua antes de golpear');
 }
 
 assert.deepEqual(Object.keys(Combat.systems.ENEMY_BEHAVIORS).sort(), ['charge', 'spore', 'web']);

@@ -33,7 +33,7 @@ assert.equal((chapter.match(/function bindBattleTargets/g)||[]).length,1,'solo e
 assert(!chapter.includes('bindBattleBoard')&&!html.includes('id="board"')&&!html.includes('id="combat-arrows"'),'el combate no conserva tablero ni control de movimiento');
 assert(chapter.includes('noBoard=true')&&combat.includes('this.s.noBoard'),'el motor resuelve el combate sin casillas cuando se juega en la arena lateral');
 assert(html.includes('id="turn-order"')&&visuals.includes("turn-chip"),'la arena muestra el orden de turnos sin tablero');
-assert(combat.includes('moveToward(actor,target){if(this.s.noBoard)return;'),'la IA enemiga no mueve unidades durante el combate lateral');
+assert(combat.includes('this.s.experimentalArena&&this.tactical')&&combat.includes('if(this.s.noBoard)return;'),'la IA usa zonas en la arena táctica y conserva el modo lateral sin tablero');
 const enemyFiles=['ash-warden','rootbound-sentinel','bell-moth','river-wisp','ember-wolf','thorn-goblin','marsh-hag','rune-beetle','drowned-knight','candle-imp','glass-serpent','fungal-brute','clockwork-raven','mirror-shade','ash-drake','iron-boar','willow-spirit','redcap-miner','frost-revenant','umbral-spider'];
 assert.equal(enemyFiles.length,20,'hay 20 variantes de enemigos');
 for(const name of enemyFiles){assert(fs.existsSync(path.join(root,'dist','enemies',name+'.png')),`existe el sprite enemigo ${name}`);assert(visuals.includes(`'${name}':'enemies/${name}.png'`),`el sprite enemigo ${name} está conectado al renderer`);assert(chapter.includes(`variant:'${name}'`),`el encuentro ${name} está conectado a la campaña`);}
