@@ -21,6 +21,14 @@ Para reproducir la suite completa se utilizaron copias temporales locales, fuera
 
 Las copias temporales no son parte del respaldo de la rama y deben eliminarse antes de cerrar el paquete final.
 
+## Cierre de la auditoría
+
+Tras retirar esas copias, las pruebas heredadas de audio y del paquete histórico se
+adaptaron para validar la política de exclusión en lugar de exigir binarios fuera del
+historial. El checkout limpio queda en **87/87 pruebas Node**, **ESLint 0 errores y 0
+advertencias** y **Playwright 48/48** (12 de escritorio + 36 en los tres viewports
+móviles). El paquete vigente es `artifacts/cenizas-combat-audit-2026-12-03.zip`.
+
 ## Alcance de esta fase
 
 Esta primera fase solo establece la base, archiva el prompt y crea la estructura documental. No cambia reglas de combate, balance, historia ni arte. Las siguientes fases deben comprometer únicamente evidencia y correcciones funcionales reproducidas.

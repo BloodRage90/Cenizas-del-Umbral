@@ -14,6 +14,8 @@
   historia, reglas ni guardados.
 - Se añadió una propuesta de rediseño controlado con decisiones pendientes de aprobación;
   esta rama no publica el Site ni modifica `main`.
+- Se ajustaron las pruebas de audio y del paquete histórico para reconocer la exclusión
+  intencional de masters/MIDI y exigir el paquete nuevo; la suite limpia queda en 87/87.
 
 ## 2026-12-02 · Quinta intervención — corrección de orientación y evidencia jugable
 

@@ -16,17 +16,22 @@ assert.match(blocker, /cmake.*no está instalado/);
 assert.match(blocker, /sfizz-render.*comando no encontrado/);
 
 for (const id of ['valdara-new', 'combat-new', 'monastery-new']) {
-  const files = [
-    `artifacts/audio-demos/midi/${id}.mid`,
-    `artifacts/audio-demos/masters/${id}.wav`,
+  const lightFiles = [
     `artifacts/audio-demos/compressed/${id}.mp3`,
     `artifacts/audio-demos/compressed/${id}.ogg`,
     `artifacts/audio-demos/source/${id}.json`,
     `artifacts/audio-demos/source/${id}-metrics.json`,
   ];
-  for (const file of files) {
+  for (const file of lightFiles) {
     assert.ok(fs.statSync(path.resolve(file)).size > 100, `${file} debe contener datos`);
   }
+  const heavyFiles = [`artifacts/audio-demos/midi/${id}.mid`, `artifacts/audio-demos/masters/${id}.wav`];
+  const heavyPresent = heavyFiles.filter((file) => fs.existsSync(path.resolve(file)));
+  assert(
+    heavyPresent.length === 0 || heavyPresent.length === heavyFiles.length,
+    `${id}: no se permite un conjunto parcial de masters/MIDI`,
+  );
+  for (const file of heavyPresent) assert.ok(fs.statSync(path.resolve(file)).size > 100, `${file} debe contener datos`);
   const metrics = JSON.parse(
     fs.readFileSync(`artifacts/audio-demos/source/${id}-metrics.json`, 'utf8'),
   );
