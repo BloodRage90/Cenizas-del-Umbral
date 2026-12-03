@@ -14,6 +14,8 @@ const Data = require('../dist/character-data.js');
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'artifacts', 'combat-audit');
 const SEEDS = Number(process.env.COMBAT_AUDIT_SEEDS || 100);
+const METHODOLOGY_VERSION = 3;
+const FACTORIAL_SEEDS = Number(process.env.COMBAT_AUDIT_FACTOR_SEEDS || Math.min(SEEDS, 20));
 const MAX_ROUNDS = 40;
 const MAX_ACTIONS = 240;
 
@@ -169,7 +171,7 @@ function heroAction(battle, build, strategy, memory, metrics) {
   }
   if (strategy === 'position' && battle.s.experimentalArena && battle.s.movement > 0) {
     const target = battle.enemy;
-    if (battle.tactical?.zoneOf(actor) === 'front' && battle.tactical?.zoneOf(target) === 'back') {
+    if (battle.tactical?.zoneOf(actor) === 'front' && battle.tactical?.zoneOf(target) === 'rear') {
       if (battle.moveZone('middle')) return true;
     }
   }
@@ -201,7 +203,7 @@ function elaraAction(battle, strategy, metrics) {
 }
 
 function maybeDefense(battle, strategy, seed, options, metrics) {
-  if (!['defense', 'elara-auto'].includes(strategy) || !threatPending(battle)) return;
+  if (!(options.defenseEnabled || ['defense', 'elara-auto'].includes(strategy)) || !threatPending(battle)) return;
   const skill = Number.isFinite(options.defenseSkill) ? Math.max(0, Math.min(1, options.defenseSkill)) : 0.5;
   metrics.defenseAttempts += 1;
   battle.prepareBlock('hero', { startedAt: 0, duration: 1200 });
@@ -231,11 +233,17 @@ function runOne(build, encounter, strategy, seed, options = {}) {
     }
     const beforeEnemy = battle.enemy.hp;
     const beforeParty = totalPartyHp(battle);
+    const beforePosition = { x: actor.x, y: actor.y };
     const ok = actor.id === 'hero'
       ? heroAction(battle, build, strategy, memory, metrics)
       : elaraAction(battle, strategy, metrics);
     damageDealt += Math.max(0, beforeEnemy - battle.enemy.hp);
     damageReceived += Math.max(0, beforeParty - totalPartyHp(battle));
+    const movedOnly = ok && actor.x !== beforePosition.x || ok && actor.y !== beforePosition.y;
+    if (!battle.s.result && movedOnly && battle.s.action && battle.s.movement > 0) {
+      metrics.movementActions = (metrics.movementActions || 0) + 1;
+      continue;
+    }
     if (!battle.s.result) {
       /* A rejected action is recorded, then the actor yields the turn. This
        * prevents a malformed strategy from spinning forever. Successful
@@ -278,6 +286,7 @@ function runOne(build, encounter, strategy, seed, options = {}) {
     rolls: battle.rolls.length,
     durationMs: Number(elapsedMs.toFixed(3)),
     simulationMs: Number(elapsedMs.toFixed(3)),
+    movementActions: metrics.movementActions || 0,
     note: strategy === 'position' ? 'Arena experimental con zonas discretas; la arena publicada permanece sin tablero.' : '',
   };
 }
@@ -336,6 +345,110 @@ function summarize(rows) {
   }));
 }
 
+const FACTORS = Object.freeze({
+  arena: ['published', 'tactical'],
+  enemyBehaviors: ['off', 'on'],
+  activeDefense: ['off', 'on'],
+  techniques: ['off', 'on'],
+  progression: ['lab', 'campaign'],
+});
+
+function factorKey(factors) {
+  return Object.entries(factors).map(([key, value]) => `${key}=${value}`).join('|');
+}
+
+function factorCombinations(entries = Object.entries(FACTORS), index = 0, current = {}, output = []) {
+  if (index >= entries.length) {
+    output.push({ ...current });
+    return output;
+  }
+  const [name, values] = entries[index];
+  for (const value of values) factorCombinations(entries, index + 1, { ...current, [name]: value }, output);
+  return output;
+}
+
+function factorialOptions(factors) {
+  return {
+    scenario: factors.progression,
+    experimentalArena: factors.arena === 'tactical',
+    experimentalTactics: factors.enemyBehaviors === 'on',
+    defenseEnabled: factors.activeDefense === 'on',
+  };
+}
+
+function summarizeFactorial(rows) {
+  const grouped = new Map();
+  for (const row of rows) {
+    const factors = row.factors || {};
+    const key = [row.protagonist, row.encounter, factorKey(factors)].join('|');
+    const bucket = grouped.get(key) || { rows: [], factors };
+    bucket.rows.push(row);
+    grouped.set(key, bucket);
+  }
+  return [...grouped.values()].map(({ rows: group, factors }) => ({ ...summarize(group)[0], ...factors }));
+}
+
+function runFactorial() {
+  const rows = [];
+  const combinations = factorCombinations();
+  const selected = encounters.filter((encounter) => ['tutorial-echo', 'fungal-brute'].includes(encounter.id));
+  for (const factors of combinations) {
+    const strategy = factors.techniques === 'on' ? 'combo' : 'basic';
+    for (const build of builds) for (const encounter of selected) for (let seed = 1; seed <= FACTORIAL_SEEDS; seed += 1) {
+      const row = runOne(build, encounter, strategy, seed, { ...factorialOptions(factors), defenseSkill: 0.5 });
+      rows.push({ ...row, factors });
+    }
+  }
+  return { rows, summary: summarizeFactorial(rows), combinations: combinations.length };
+}
+
+function runCampaign() {
+  const rows = [];
+  const selected = encounters.filter((encounter) => ['tutorial-echo', 'fungal-brute'].includes(encounter.id));
+  const campaignStrategies = ['basic', 'class', 'elara-auto'];
+  for (const build of builds) for (const encounter of selected) for (const strategy of campaignStrategies) {
+    for (let seed = 1; seed <= FACTORIAL_SEEDS; seed += 1)
+      rows.push(runOne(build, encounter, strategy, seed, { scenario: 'campaign', defenseSkill: 0.5 }));
+  }
+  return { rows, summary: summarize(rows) };
+}
+
+function ablation(factorialSummary) {
+  const baselineValues = Object.fromEntries(Object.entries(FACTORS).map(([name, values]) => [name, values[0]]));
+  const baseline = new Map();
+  const rows = [];
+  for (const row of factorialSummary) {
+    const identity = `${row.protagonist}|${row.encounter}`;
+    const isBaseline = Object.entries(baselineValues).every(([name, value]) => row[name] === value);
+    if (isBaseline) baseline.set(identity, row);
+  }
+  for (const factor of Object.keys(FACTORS)) {
+    const enabled = FACTORS[factor][1];
+    for (const row of factorialSummary) {
+      const identity = `${row.protagonist}|${row.encounter}`;
+      const isSingleChange = row[factor] === enabled && Object.entries(baselineValues).every(([name, value]) => name === factor || row[name] === value);
+      const reference = baseline.get(identity);
+      if (!isSingleChange || !reference) continue;
+      rows.push({
+        protagonist: row.protagonist,
+        encounter: row.encounter,
+        factor,
+        baseline: baselineValues[factor],
+        enabled,
+        baselineWinRate: reference.winRate,
+        enabledWinRate: row.winRate,
+        deltaWinRate: Number((row.winRate - reference.winRate).toFixed(3)),
+        baselineAverageRounds: reference.averageRounds,
+        enabledAverageRounds: row.averageRounds,
+        deltaAverageRounds: Number((row.averageRounds - reference.averageRounds).toFixed(2)),
+        deltaDamageReceived: Number((row.averageDamageReceived - reference.averageDamageReceived).toFixed(2)),
+        deltaActionsRejected: Number((row.averageActionsRejected - reference.averageActionsRejected).toFixed(2)),
+      });
+    }
+  }
+  return rows;
+}
+
 function csv(rows) {
   const fields = Object.keys(rows[0] || {});
   const quote = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
@@ -351,22 +464,38 @@ function main() {
     }
   }
   const summary = summarize(rows);
+  const factorial = runFactorial();
+  const campaign = runCampaign();
+  const ablationRows = ablation(factorial.summary);
   const metadata = {
     generatedAt: new Date().toISOString(),
-    methodologyVersion: 2,
+    methodologyVersion: METHODOLOGY_VERSION,
     seedsPerCombination: SEEDS,
+    factorialSeedsPerCombination: FACTORIAL_SEEDS,
     maxRounds: MAX_ROUNDS,
     strategies: strategies.map(({ id, label }) => ({ id, label })),
     defenseSkillLevels,
     scenarios: ['lab', 'campaign'],
-    rows,
   };
   fs.mkdirSync(OUTPUT, { recursive: true });
-  fs.writeFileSync(path.join(OUTPUT, 'balance-runs.json'), JSON.stringify(metadata, null, 2));
-  fs.writeFileSync(path.join(OUTPUT, 'balance-summary.json'), JSON.stringify({ ...metadata, rows: summary }, null, 2));
+  const sampleSize = Math.min(600, rows.length);
+  const runManifest = {
+    ...metadata,
+    rawRowCounts: { baseline: rows.length, campaign: campaign.rows.length, factorial: factorial.rows.length },
+    omittedRows: { baseline: rows.length - sampleSize, campaign: Math.max(0, campaign.rows.length - 120), factorial: Math.max(0, factorial.rows.length - 320) },
+    rows: rows.slice(0, sampleSize),
+    campaignRows: campaign.rows.slice(0, 120),
+    factorialRows: factorial.rows.slice(0, 320),
+    note: 'Muestra trazable incluida para mantener el repositorio ligero; las trazas completas se regeneran con este script y las mismas semillas.',
+  };
+  const summaryDoc = { ...metadata, rows: summary, campaign: campaign.summary, factorial: factorial.summary, ablation: ablationRows };
+  fs.writeFileSync(path.join(OUTPUT, 'balance-runs.json'), JSON.stringify(runManifest, null, 2));
+  fs.writeFileSync(path.join(OUTPUT, 'balance-summary.json'), JSON.stringify(summaryDoc, null, 2));
   fs.writeFileSync(path.join(OUTPUT, 'balance-summary.csv'), csv(summary));
-  console.log(`Wrote ${rows.length} deterministic combat runs and ${summary.length} summaries to ${path.relative(ROOT, OUTPUT)}.`);
+  fs.writeFileSync(path.join(OUTPUT, 'balance-factorial.csv'), csv(factorial.summary));
+  fs.writeFileSync(path.join(OUTPUT, 'balance-ablation.csv'), csv(ablationRows));
+  console.log(`Wrote ${rows.length} baseline runs, ${factorial.rows.length} factorial runs and ${campaign.rows.length} campaign runs to ${path.relative(ROOT, OUTPUT)}.`);
 }
 
 if (require.main === module) main();
-module.exports = { builds, encounters, strategies, defenseSkillLevels, makeBattle, runOne, summarize, percentile };
+module.exports = { builds, encounters, strategies, defenseSkillLevels, METHODOLOGY_VERSION, FACTORS, makeBattle, runOne, summarize, summarizeFactorial, factorCombinations, runFactorial, runCampaign, ablation, percentile };
