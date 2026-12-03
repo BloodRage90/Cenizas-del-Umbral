@@ -8,6 +8,7 @@
       id: 'filoUmbrio',
       name: 'Filo Umbrío',
       requires: ['Pícaro', 'Guerrero'],
+      participants: ['Pícaro', 'Guerrero'],
       cost: 2,
       multiplier: 1.5,
       description: 'El Pícaro abre una grieta: el próximo golpe del Guerrero suma +2 daño y −2 CA durante el ciclo.'
@@ -16,6 +17,7 @@
       id: 'llamaArcana',
       name: 'Llama Arcana',
       requires: ['Mago', 'Guerrero'],
+      participants: ['Mago', 'Guerrero'],
       cost: 3,
       multiplier: 1.6,
       description: 'El Mago imbuye el arma: el próximo golpe del Guerrero añade 1d4 de fuego.'
@@ -24,6 +26,7 @@
       id: 'sombraDoble',
       name: 'Sombra Doble',
       requires: ['Pícaro', 'Mago'],
+      participants: ['Pícaro', 'Mago'],
       cost: 2,
       multiplier: 1.5,
       description: 'El Mago ralentiza y el Pícaro garantiza el ataque furtivo.'
@@ -32,6 +35,7 @@
       id: 'provocar',
       name: 'Provocar',
       requires: ['Guerrero'],
+      participants: ['Guerrero'],
       cost: 1,
       multiplier: 1,
       description: 'El Guerrero quiebra la defensa del objetivo: −2 CA hasta el siguiente ciclo.'
@@ -40,9 +44,32 @@
       id: 'elaraCombo',
       name: 'Juramento gemelo',
       requires: ['elara', 'Guerrero'],
+      participants: ['elara', 'Guerrero'],
       cost: 2,
       multiplier: 1.25,
       description: 'Elara fija al objetivo y el Guardia remata en el mismo pulso.'
+    }),
+    caceriaSincronizada: Object.freeze({
+      id: 'caceriaSincronizada',
+      name: 'Cacería sincronizada',
+      requires: ['elara', 'Pícaro'],
+      participants: ['elara', 'Pícaro'],
+      cost: 2,
+      multiplier: 1.35,
+      experimental: true,
+      implemented: true,
+      description: 'Elara fija la presa y el Explorador prepara una apertura: el próximo impacto suma +2 daño.'
+    }),
+    convergenciaCeniza: Object.freeze({
+      id: 'convergenciaCeniza',
+      name: 'Convergencia de ceniza',
+      requires: ['elara', 'Mago'],
+      participants: ['elara', 'Mago'],
+      cost: 2,
+      multiplier: 1.4,
+      experimental: true,
+      implemented: true,
+      description: 'Elara sostiene el objetivo mientras el Tejedor concentra una ráfaga arcana.'
     })
   });
 
@@ -92,9 +119,30 @@
     }
     return classes;
   }
-  function canUseTech(id, party = [], pi = 0) {
+  function techParticipants(id, party = []) {
+    const tech = TECHS[id];
+    if (!tech) return [];
+    const candidates = party.filter((unit) => unit && unit.hp > 0);
+    const requirements = tech.participants || tech.requires || [];
+    const result = [];
+    function visit(index, used) {
+      if (index >= requirements.length) return true;
+      const required = requirements[index];
+      const found = candidates.find((unit) => !used.has(unit.id || unit) && (required === 'elara' ? unit.id === 'elara' : unit.class === required));
+      if (!found) return false;
+      used.add(found.id || found);
+      result.push(found);
+      if (visit(index + 1, used)) return true;
+      result.pop();
+      used.delete(found.id || found);
+      return false;
+    }
+    return visit(0, new Set()) ? result.slice() : [];
+  }
+  function canUseTech(id, party = [], pi = 0, options = {}) {
     const tech = TECHS[id];
     if (!tech || pi < tech.cost) return false;
+    if (options.strict) return techParticipants(id, party).length === (tech.participants || tech.requires || []).length;
     const classes = partyClasses(party);
     return tech.requires.every(name => classes.has(name));
   }
@@ -104,7 +152,15 @@
     return { id: `${place}:${race}`, race, place, verb: data.verb, promise: data.promise, dialogue: data.dialogue };
   }
 
-  const api = { MAX_PI, TECHS, classVerbs, raceVerbs, resources, beginBlock, resolveBlock, partyClasses, canUseTech, racialSecret };
+  const ELARA_PROTOTYPES = Object.freeze({
+    juramentoGemelo: { id: 'juramentoGemelo', protagonist: 'Cael', status: 'existing', techId: 'elaraCombo' },
+    caceriaSincronizada: { id: 'caceriaSincronizada', protagonist: 'Eiren', status: 'implemented', techId: 'caceriaSincronizada' },
+    convergenciaCeniza: { id: 'convergenciaCeniza', protagonist: 'Soren', status: 'implemented', techId: 'convergenciaCeniza' },
+    embestidaResonante: { id: 'embestidaResonante', protagonist: 'Kaira', status: 'documented' },
+    danzaDelVelo: { id: 'danzaDelVelo', protagonist: 'Vesper', status: 'documented' },
+    resonanciaArcana: { id: 'resonanciaArcana', protagonist: 'Nimra', status: 'documented' },
+  });
+  const api = { MAX_PI, TECHS, ELARA_PROTOTYPES, classVerbs, raceVerbs, resources, beginBlock, resolveBlock, partyClasses, techParticipants, canUseTech, racialSecret };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CenizasCombatSystems = api;
 })(typeof window !== 'undefined' ? window : globalThis);

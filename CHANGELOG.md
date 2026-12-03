@@ -10,6 +10,10 @@
 - Sin cambios de producción, canon, guardados ni Site.
 - Prototipo opt-in de arena lateral por zonas en `dist/combat-tactical.js`, con
   alcance y movimiento validados por el motor; la arena publicada sigue intacta.
+- Los combos ahora validan participantes concretos vivos (incluida Elara) antes de
+  consumir PI; se añadieron `Cacería sincronizada` y `Convergencia de ceniza` como
+  técnicas experimentales ejecutables. Las otras tres técnicas de Elara quedan
+  documentadas como prototipos pendientes, sin activar el canon.
 
 ## 2026-12-03 · Sexta intervención — auditoría integral del combate
 
