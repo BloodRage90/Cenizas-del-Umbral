@@ -23,7 +23,7 @@ test('el laboratorio mantiene las demos de audio y el guardado aislado', async (
   await page.goto('/art/combat-lab.html');
   await page.selectOption('#music', 'boss');
   await page.click('#start');
-  const key = await page.evaluate(() => sessionStorage.getItem('cenizas-combat-lab-v1'));
+  const key = await page.evaluate(() => globalThis.sessionStorage.getItem('cenizas-combat-lab-v1'));
   expect(key).toContain('"music":"boss"');
   expect(await page.locator('#musicPlayer').getAttribute('src')).toContain('boss-preview.mp3');
 });

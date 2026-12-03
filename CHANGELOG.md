@@ -24,6 +24,12 @@
   manifiesto y métricas bajo `artifacts/audio-demos/combat-tactical/`; no se tocó
   `dist/music/`. Los briefs de poses faltantes quedaron en
   `docs/ANIMATION-TACTICAL-PROMPTS.md` sin incorporar arte definitivo.
+- Se generó una comparación publicada/experimental con 7.200 combates (100 semillas
+  por combinación) y una muestra de seis protagonistas en
+  `docs/COMBAT-BALANCE-COMPARISON.md`.
+- Se capturaron seis sesiones reales del laboratorio (los seis protagonistas, Elara
+  manual/automática, telegráficos, victoria y derrota) con WebM, PNG y manifiesto en
+  `artifacts/combat-audit/tactical-lab/`.
 
 ## 2026-12-03 · Sexta intervención — auditoría integral del combate
 

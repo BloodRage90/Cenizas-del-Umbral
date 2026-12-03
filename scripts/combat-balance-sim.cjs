@@ -93,7 +93,7 @@ function makeBattle(build, encounter, seed, options = {}) {
     pi: scenario === 'campaign' ? 1 : Rules.systems.MAX_PI,
     potions: scenario === 'campaign' ? 1 : 2,
     spells: profile.spells,
-    experimentalArena: options.strategy === 'position' || options.experimentalArena === true,
+    experimentalArena: options.experimentalArena ?? options.strategy === 'position',
   };
   const battle = new Rules.Battle(encounter.kind, profile, save, rngFactory(seed));
   /* The published arena remains side-on/no-board. Position is explicitly

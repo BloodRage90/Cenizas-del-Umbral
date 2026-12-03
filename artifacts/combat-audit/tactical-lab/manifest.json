@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-12-03T15:07:18.913Z",
+  "viewport": "1280x720",
+  "arena": "experimental",
+  "sessions": [
+    {
+      "protagonist": "Cael",
+      "id": "guardia",
+      "elara": "manual",
+      "result": "Victoria · encuentro finalizado",
+      "logTail": "da 2Cael: d20 12 +5 = 17 contra CA 12Impacto: el ataque supera la defensa.Bruto micelial es vulnerable a slash: daño aumentado.Bruto micelial recibe 9 de daño.Turno de Elara · ronda 2Turno de Bruto micelial · ronda 2Cael recibe 1 PG de esporas.Elara recibe 1 PG de esporas.La nube de esporas se disipa.Turno de Cael · ronda 3Cael: d20 12 +5 = 17 contra CA 12Impacto: el ataque supera la defensa.Bruto micelial es vulnerable a slash: daño aumentado.Bruto micelial recibe 15 de daño.Encuentro resuelto.",
+      "errors": [],
+      "files": [
+        "artifacts\\combat-audit\\tactical-lab\\01-guardia-manual.webm",
+        "artifacts\\combat-audit\\tactical-lab\\01-guardia-manual-inicio.png",
+        "artifacts\\combat-audit\\tactical-lab\\01-guardia-manual-resultado.png"
+      ]
+    },
+    {
+      "protagonist": "Eiren",
+      "id": "explorador",
+      "elara": "manual",
+      "result": "Victoria · encuentro finalizado",
+      "logTail": "8 contra CA 16Impacto: el ataque supera la defensa.Araña umbría recibe 7 de daño.Turno de Elara · ronda 13Turno de Araña umbría · ronda 13La Araña umbría tensa una telaraña alrededor del objetivo.Turno de Eiren · ronda 14Eiren: d20 11 +1 = 12 contra CA 16Fallo.Turno de Elara · ronda 14Turno de Araña umbría · ronda 14Eiren queda atrapado en una telaraña.Turno de Eiren · ronda 15Eiren: d20 18 +1 = 19 contra CA 16Impacto: el ataque supera la defensa.Araña umbría recibe 6 de daño.Encuentro resuelto.",
+      "errors": [],
+      "files": [
+        "artifacts\\combat-audit\\tactical-lab\\02-explorador-manual.webm",
+        "artifacts\\combat-audit\\tactical-lab\\02-explorador-manual-inicio.png",
+        "artifacts\\combat-audit\\tactical-lab\\02-explorador-manual-resultado.png"
+      ]
+    },
+    {
+      "protagonist": "Soren",
+      "id": "tejedor",
+      "elara": "manual",
+      "result": "Derrota · encuentro finalizado",
+      "logTail": "rno de Elara · ronda 12Turno de Bruto micelial · ronda 12Bruto micelial: d20 8 +4 = 12 contra CA 12Impacto: el ataque supera la defensa.Soren recibe 5 de daño.Turno de Soren · ronda 13Turno de Elara · ronda 13Turno de Bruto micelial · ronda 13El Bruto micelial libera una nube de esporas.Turno de Soren · ronda 14Turno de Elara · ronda 14Turno de Bruto micelial · ronda 14Soren recibe 1 PG de esporas.Elara recibe 1 PG de esporas.La nube de esporas se disipa.Has caído. Puedes volver al punto seguro.",
+      "errors": [],
+      "files": [
+        "artifacts\\combat-audit\\tactical-lab\\03-tejedor-manual.webm",
+        "artifacts\\combat-audit\\tactical-lab\\03-tejedor-manual-inicio.png",
+        "artifacts\\combat-audit\\tactical-lab\\03-tejedor-manual-resultado.png"
+      ]
+    },
+    {
+      "protagonist": "Kaira",
+      "id": "berserker",
+      "elara": "manual",
+      "result": "Victoria · encuentro finalizado",
+      "logTail": " +1 = 10Turno de Elara · ronda 1Araña umbría entra en escena.Turno de Kaira · ronda 1PI −1 (4/5).Kaira provoca a Araña umbría: −2 CA hasta el siguiente ciclo.Turno de Elara · ronda 1Turno de Araña umbría · ronda 1La Araña umbría tensa una telaraña alrededor del objetivo.Araña umbría recupera su defensa.Turno de Kaira · ronda 2Kaira: d20 12 +7 = 19 contra CA 16Impacto: el ataque supera la defensa.Araña umbría es vulnerable a slash: daño aumentado.Araña umbría recibe 15 de daño.Encuentro resuelto.",
+      "errors": [],
+      "files": [
+        "artifacts\\combat-audit\\tactical-lab\\04-berserker-manual.webm",
+        "artifacts\\combat-audit\\tactical-lab\\04-berserker-manual-inicio.png",
+        "artifacts\\combat-audit\\tactical-lab\\04-berserker-manual-resultado.png"
+      ]
+    },
+    {
+      "protagonist": "Vesper",
+      "id": "sombra",
+      "elara": "manual",
+      "result": "Derrota · encuentro finalizado",
+      "logTail": "sporas se disipa.Turno de Vesper · ronda 7Vesper: d20 11 +1 = 12 contra CA 12Impacto: el ataque supera la defensa.Bruto micelial recibe 2 de daño.Turno de Elara · ronda 7Turno de Bruto micelial · ronda 7Bruto micelial anuncia: ataque.Turno de Vesper · ronda 8Vesper: d20 8 +1 = 9 contra CA 12Fallo.Turno de Elara · ronda 8Turno de Bruto micelial · ronda 8Bruto micelial: d20 15 +4 = 19 contra CA 17Impacto: el ataque supera la defensa.Vesper recibe 6 de daño.Has caído. Puedes volver al punto seguro.",
+      "errors": [],
+      "files": [
+        "artifacts\\combat-audit\\tactical-lab\\05-sombra-manual.webm",
+        "artifacts\\combat-audit\\tactical-lab\\05-sombra-manual-inicio.png",
+        "artifacts\\combat-audit\\tactical-lab\\05-sombra-manual-resultado.png"
+      ]
+    },
+    {
+      "protagonist": "Nimra",
+      "id": "arcanista",
+      "elara": "auto",
+      "result": "Victoria · encuentro finalizado",
+      "logTail": "efensa.Turno de Nimra · ronda 2Araña umbría resiste arcane: daño reducido.PI +1 · acción elemental (5/5).Proyectil mágico: 1d4+1 = 1. Impacta sin tirada de ataque.Turno de Elara · ronda 2Elara: d20 17 +4 = 21 contra CA 16Impacto: el ataque supera la defensa.Araña umbría recibe 6 de daño.Turno de Araña umbría · ronda 2Elara queda atrapado en una telaraña.Turno de Nimra · ronda 3Araña umbría resiste arcane: daño reducido.Proyectil mágico: 1d4+1 = 2. Impacta sin tirada de ataque.Encuentro resuelto.",
+      "errors": [],
+      "files": [
+        "artifacts\\combat-audit\\tactical-lab\\06-arcanista-auto.webm",
+        "artifacts\\combat-audit\\tactical-lab\\06-arcanista-auto-inicio.png",
+        "artifacts\\combat-audit\\tactical-lab\\06-arcanista-auto-resultado.png"
+      ]
+    }
+  ]
+}
