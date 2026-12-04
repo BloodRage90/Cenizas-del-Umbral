@@ -11,7 +11,8 @@ try{
  }
  const c=JSON.parse(localStorage.getItem('cenizas-character-v1'));if(c&&Array.isArray(c.base))character=c;
 }catch{migrationNotice='No se pudo leer el guardado; esta sesión empieza desde un punto seguro.';}
- state.experimentalArena=state.experimentalArena===true||tacticalParam==='tactical';
+ if(tacticalParam==='tactical')state.experimentalArena=true;
+ if(tacticalParam==='published')state.experimentalArena=false;
  if(!state.flags.economySeeded){if(state.gold===0)state.gold=12;state.flags.economySeeded=true;}
 let heroProfile=window.CenizasEquipment.profile(R,character,state);
 const parsedHP=Number(state.hp),parsedSpells=Number(state.spells);state.hp=state.hp===null?heroProfile.max:Number.isFinite(parsedHP)?Math.max(0,Math.min(heroProfile.max,Math.floor(parsedHP))):heroProfile.max;state.spells=state.spells===null?heroProfile.spells:Number.isFinite(parsedSpells)?Math.max(0,Math.min(heroProfile.spells,Math.floor(parsedSpells))):heroProfile.spells;

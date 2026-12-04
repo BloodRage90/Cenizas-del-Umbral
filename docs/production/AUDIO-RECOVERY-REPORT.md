@@ -3,7 +3,7 @@
 Se revisó el inventario local y la rama de locomoción antes de editar. El
 repositorio contiene los temas comprimidos de zona y dist/music/intro.mp3, pero
 la herramienta FluidSynth y una ruta de SoundFont no están disponibles en este
-entorno (FLUIDESYNTH_BIN_UNSET, SOUNDFONT_PATH_UNSET). No se descargan bancos ni
+entorno (FLUIDSYNTH_BIN_UNSET, SOUNDFONT_PATH_UNSET). No se descargan bancos ni
 se incorporan credenciales o masters pesados.
 
 Resultado:
