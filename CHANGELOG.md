@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-04 · Novena intervención — auditoría narrativa y hoja de producción
+
+- Se consultaron las secciones 11 vigentes del guion y el bestiario y se separó
+  el canon implementado de las propuestas pendientes.
+- Se documentaron J01, J04, J02, J05, J06, J03 y J07, incluyendo el giro humano
+  de Elara sin posesión, sus gates de aprobación y la regla de desarrollo
+  progresivo por capítulo.
+- Se añadieron el catálogo C01–C20, storyboards C01–C10, presupuesto de campaña
+  de 30 horas, misiones, progresión, arte, animación y audio.
+- No se activaron nuevos jefes, diálogos, recompensas, guardados ni cinemáticas
+  en `dist/`. La propuesta permanece pendiente de aprobación definitiva.
+- El render de demos orquestales sigue bloqueado por la ausencia de
+  `SOUNDFONT_PATH` y `FLUIDSYNTH_BIN`; no se sustituyó la música de producción.
+- Se añadió una prueba documental para impedir que el roadmap pierda los siete
+  jefes, C01–C10 o el control de no posesión.
+- Esta rama no modifica `main`, no publica el Site y conserva la compatibilidad
+  de guardados.
+
 ## 2026-12-03 · Octava intervención — integración de combate experimental
 
 - Se consolidó la geometría `rear/middle/front`, el alcance, la ocupación y el
