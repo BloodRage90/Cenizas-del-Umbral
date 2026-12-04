@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const storage=new Map();
+const localStorage={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)};
+const context={window:{},localStorage,innerWidth:844,innerHeight:390,Math,Date,JSON};
+vm.createContext(context);vm.runInContext(fs.readFileSync('dist/telemetry.js','utf8'),context);
+const t=context.window.CenizasTelemetry;
+t.clear();t.startSession();t.missionStart('V-01');t.cinematic('C01','start');t.combat('custodian','start');
+const parsed=JSON.parse(t.exportJSON());
+assert.equal(parsed.events.length,4);
+assert.equal(t.summary().counts['cinematic'],1);
+assert.equal(parsed.events.some(event=>JSON.stringify(event).includes('name')),false);
+assert.equal(storage.has('cenizas-telemetry-v1'),true);
+console.log('PASS: telemetry remains local, bounded and free of player identity fields.');

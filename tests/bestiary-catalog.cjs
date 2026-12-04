@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('dist/bestiary-catalog.js','utf8'),context);
+const bestiary=context.window.CenizasBestiary;
+assert.equal(bestiary.total,57);
+assert.equal(JSON.stringify(bestiary.categories),JSON.stringify({regular:40,boss:7,miniboss:9,antagonist:1}));
+assert.equal(new Set(bestiary.all.map(entry=>entry.id)).size,57);
+assert.equal(bestiary.bosses.find(entry=>entry.id==='J01').encounterId,'custodian');
+assert.equal(bestiary.bosses.find(entry=>entry.id==='J04').active,false);
+assert.equal(bestiary.bosses.find(entry=>entry.id==='J07').asset,'placeholder');
+assert.equal(bestiary.byId('A01').name,'Sereth, priora de la Última Vigilia');
+console.log('PASS: 57-entry bestiary matrix distinguishes active assets from inert proposals.');

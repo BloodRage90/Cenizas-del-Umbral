@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('dist/mission-data.js','utf8'),context);
+const data=context.window.CenizasMissionData;
+assert.equal(data.mainHours,30);
+assert.equal(data.macroArcs.length,9);
+assert.equal(data.macroArcs.reduce((sum,arc)=>sum+arc.durationHours,0),30);
+assert.equal(data.missions.filter(m=>m.parent==='MQ-00').length,3);
+assert.equal(data.missions.filter(m=>m.parent==='MQ-01').length,10);
+assert.equal(data.cinematicBeats.find(c=>c.id==='C01').seconds[0],60);
+assert.equal(data.cinematicBeats.find(c=>c.id==='C02').seconds[1],120);
+const state={flags:{custodian:true}};
+assert.equal(data.progress(state).active,'MQ-01');
+assert.equal(data.reconcile(state).mainHours,30);
+console.log('PASS: mission catalog keeps the 30-hour main route and detailed prologue/Valdara records.');
