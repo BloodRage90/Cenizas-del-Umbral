@@ -11,13 +11,13 @@ Los estados `runtime` describen el recorrido que existe hoy; `roadmap` y
 |---|---|---|---|---|---|
 | C01 | La cera y el silencio | Ver carta, sello, río, puente y llegada a Valdara | Juego nuevo → creador | `flags.intro` y skip sin recompensa duplicada | Runtime, 75 s objetivo |
 | P-01 | Una carta sin remitente | Conservar carta y diario durante C01 | C01 → creador | `flags.intro`, objeto narrativo en la secuencia | Runtime representado por C01; no se inventa una segunda escena |
-| P-02 | El camino de las señales | Leer señales y escoger el sendero seguro | Creador → puente de Valdara | `flags.pathReached` en el catálogo, pendiente de conectar al mapa | Preparado en catálogo; playable pendiente |
+| P-02 | El camino de las señales | Leer señales y escoger el sendero seguro | Creador → puente de Valdara | `flags.pathReached` en el catálogo; `book1.p02` en el puente | Runtime: la señal táctil actualiza el diario y el objetivo |
 | P-03 | La guardia del puente | Mostrar la carta y conversar con Elara | Puente → plaza | `flags.intro`/`flags.elara`, etapa del puente | Runtime en `game.js`, diálogo con dos respuestas |
 | V-01 | La plaza de los nombres | Hablar con Maela, registrar el primer testimonio y abrir las rutas | Plaza → taller/depósito | `flags.maelaMet`, `branch`, `flags.branchDone` | Runtime en `chapter.js`, cierre comprobable |
 
-P-02 está descrito en el catálogo y en el backlog de contenido, pero no se
-disfraza de mapa nuevo: el recorrido actual salta del creador al puente y
-necesita una escena de camino aprobada para quedar funcional.
+P-02 queda resuelto dentro del puente existente: la señal visible del camino es
+la interacción jugable y persistente. No se inventa un mapa nuevo ni se cambia
+la ruta física; al leerla, el diario pasa a P-03 y el objetivo prioriza a Elara.
 
 ## Entrega B · investigación y descenso (125 min de diseño)
 

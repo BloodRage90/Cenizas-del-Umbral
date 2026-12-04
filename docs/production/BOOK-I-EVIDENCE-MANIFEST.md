@@ -6,7 +6,7 @@ Fecha de trabajo: 2026-12-04. Rama: `feature/valdara-content-polish`.
 
 | Verificación | Resultado |
 |---|---|
-| `node --test tests/*.cjs` | 102/102 verdes (incluye contrato J01) |
+| `node --test tests/*.cjs` | 104/104 verdes (incluye contrato J01 y la ruta de Entrega A) |
 | `pnpm test:e2e` | 56/56 verdes en desktop, 844×390, 667×375 y 390×844 |
 | `pnpm lint` | Pendiente de la fase de limpieza de estilo; no se presenta como verificado |
 | `pnpm format:check` | Pendiente de la fase de normalización; no se presenta como verificado |

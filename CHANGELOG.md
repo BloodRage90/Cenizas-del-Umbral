@@ -17,7 +17,9 @@
   envía información personal ni se confunde presupuesto con duración efectiva.
 - Se entregaron briefs de arte de la posta, camino, mirador, puente, plaza,
   botica y NPC menores, además de un manifiesto de evidencia honesto.
-- Node: 102/102. Playwright: 56/56 en desktop, 844×390, 667×375 y 390×844.
+- Node: 104/104. Playwright: 56/56 en desktop, 844×390, 667×375 y 390×844.
+- La Entrega A conserva P-01/P-02/P-03 en `cenizas-valdara-v1`: la señal del camino y la conversación con Elara actualizan el diario y el objetivo sin romper partidas antiguas.
+- La telemetría local añade intervalos `beginTiming`/`endTiming` no solapados, con consentimiento y origen (`human`, `automated` o `design`).
   La rama de trabajo no modifica `main` ni publica el Site. El render final de
   audio y el arte nuevo permanecen pendientes de producción/aprobación.
 
