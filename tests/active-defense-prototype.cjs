@@ -13,6 +13,11 @@ assert.equal(perfectResult.attackBonus, 1);
 assert.equal(Systems.resolveBlock(perfect, 600).ignored, true, 'la protección contra doble pulsación se conserva');
 assert.equal(normal.profile, 'timed', 'la calidad perfecta no se selecciona antes de la amenaza');
 
+const monotonic = Systems.beginBlock('hero', { clock: 'monotonic', startedAt: 100, duration: 1000 });
+assert.equal(monotonic.clock, 'monotonic', 'la defensa de producción declara reloj monotónico');
+assert.equal(Systems.resolveBlock(monotonic, 500).success, true, 'el progreso monotónico se interpreta en milisegundos');
+assert.equal(Systems.resolveBlock(monotonic, 500).ignored, true, 'una segunda resolución no vuelve a aplicar efectos');
+
 const profile = Combat.profile({ ...Combat.defaults, class: 'Guerrero', subclass: 'Guardia' });
 const battle = new Combat.Battle('echo', profile, {}, () => 10);
 battle.prepareBlock('hero', { startedAt: 1000, duration: 1200, profile: 'perfect' });

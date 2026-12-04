@@ -26,6 +26,10 @@ assert(combat.includes('subclassRules')&&combat.includes('raceData'),'las reglas
 assert(systems.includes('const MAX_PI = 5')&&systems.includes('filoUmbrio')&&systems.includes('llamaArcana')&&systems.includes('sombraDoble'),'el sistema de PI y técnicas está presente');
 assert(html.includes('combat-systems.js')&&html.indexOf('combat-systems.js')<html.indexOf('combat.js'),'el módulo de técnicas se carga antes del motor en el navegador');
 assert(combat.includes('prepareBlock')&&combat.includes('incoming')&&chapter.includes('waitForBlock'),'el bloqueo activo espera la entrada antes de resolver el golpe');
+assert(systems.includes("clock === 'monotonic'")&&systems.includes('monotonicNow'),'el bloqueo declara y obtiene un reloj monotónico');
+assert(!systems.includes('Date.now()')&&!combat.includes('Date.now()'),'el contrato de defensa no mezcla Date.now con performance.now');
+assert(chapter.includes('prepareSideBattle(battle,{restoring:true})'),'la restauración separa arena nueva de combate guardado');
+assert(chapter.includes("s.block?.status==='pending'")&&chapter.includes('La arena se elige antes de iniciar el encuentro'),'el selector de arena queda bloqueado durante la resolución');
 assert(fs.existsSync(path.join(root,'STORY_AUDIT.md')),'la auditoría narrativa acompaña los cambios');
 assert(chapter.includes('CD.raceData')&&chapter.includes('skillNames')&&!chapter.includes('mods={Elfo:'),'chapter.js usa el módulo compartido para bonificadores raciales');
 assert(characterData.includes('const skillNames')&&characterData.includes('skillNames,'),'los nombres de habilidad viven en el módulo compartido');

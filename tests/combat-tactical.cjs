@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const Tactical = require('../dist/combat-tactical.js');
 const Rules = require('../dist/combat.js');
+const Systems = require('../dist/combat-systems.js');
 
 const state = {
   units: [
@@ -39,4 +40,16 @@ assert.equal(battle.act('attack'), true);
 const published = new Rules.Battle('echo', hero, { party: [] }, () => 10);
 assert.equal(published.s.experimentalArena, false);
 assert.equal(published.tactical, null);
+
+const saved = JSON.parse(JSON.stringify(battle.s));
+saved.units.find((unit) => unit.id === 'hero').x = 2;
+saved.units.find((unit) => unit.id === 'hero').y = 4;
+saved.index = saved.order.indexOf('hero');
+saved.block = Systems.beginBlock('hero', { clock: 'monotonic', startedAt: 123, duration: 1200 });
+const restored = new Rules.Battle('echo', hero, { combat: saved, party: [] }, () => 10);
+const restoredHero = restored.s.units.find((unit) => unit.id === 'hero');
+assert.deepEqual({ x: restoredHero.x, y: restoredHero.y }, { x: 2, y: 4 }, 'recargar no reinicia la posición guardada');
+assert.equal(restored.s.experimentalArena, true);
+assert.equal(restored.s.block.status, 'pending', 'la amenaza pendiente se conserva al recargar');
+assert.equal(restored.s.block.clock, 'monotonic');
 console.log('PASS: arena táctica experimental por zonas, alcance y economía de movimiento; producción intacta.');
