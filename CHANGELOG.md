@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-04 · Undécima intervención — adaptación del Libro I
+
+- Se reconcilió el catálogo de 57 criaturas con los nombres canónicos del
+  bestiario y se mantuvieron separados los estados implementado/propuesta/
+  placeholder.
+- Se formalizaron P-01–P-03, V-01–V-08, C01, C-J01 y C02 en una matriz de
+  adaptación con prerrequisitos, persistencia, entregas A/B/C y presupuesto de
+  diseño. P-02 queda explícitamente preparado, pero pendiente de una escena de
+  camino real; no se declara como contenido producido.
+- C01 no muestra al protagonista antes de elegir identidad. J01 ahora inicia
+  con 16/31 PG, CA 13, iniciativa −1, puño +2 y daño 1d4+1, con contrato QA
+  exportado. C02 queda pendiente hasta volver a la plaza y aceptar la reunión
+  con Elara; no se dispara automáticamente al ganar.
+- Se añadió telemetría local con consentimiento, borrado y tiempos; nunca se
+  envía información personal ni se confunde presupuesto con duración efectiva.
+- Se entregaron briefs de arte de la posta, camino, mirador, puente, plaza,
+  botica y NPC menores, además de un manifiesto de evidencia honesto.
+- Node: 102/102. Playwright: 56/56 en desktop, 844×390, 667×375 y 390×844.
+  La rama de trabajo no modifica `main` ni publica el Site. El render final de
+  audio y el arte nuevo permanecen pendientes de producción/aprobación.
+
 ## 2026-12-04 · Décima intervención — prólogo y slice de Valdara
 
 - Se conectó C01 «La cera y el silencio» al botón «Juego nuevo». Usa el vídeo

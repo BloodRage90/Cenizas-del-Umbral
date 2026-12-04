@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=name=>fs.readFileSync(path.join(root,name),'utf8');
+const matrix=read('docs/production/BOOK-I-ADAPTATION-MATRIX.md');
+for(const id of ['P-01','P-02','P-03','V-01','V-02','V-03','V-04','V-05','V-06','V-07','V-08','C01','C-J01','C02'])assert(matrix.includes(id),`la matriz incluye ${id}`);
+assert(matrix.includes('P-02 está descrito')&&matrix.includes('playable pendiente'),'la matriz no declara P-02 producido');
+assert(matrix.includes('V-02A/V-02B son opcionales y excluyentes'),'las ramas opcionales no bloquean la ruta');
+const evidence=read('docs/production/BOOK-I-EVIDENCE-MANIFEST.md');
+assert(evidence.includes('102/102')&&evidence.includes('56/56'),'el manifiesto conserva los resultados actuales');
+const art=read('docs/production/BOOK-I-ART-BRIEF.md');
+assert(art.includes('no hay asset final nuevo')&&/No se\s+acepta recolorear el protagonista/.test(art),'el brief no inventa arte final');
+console.log('PASS: Book I adaptation matrix, evidence and art brief are explicit about runtime and pending work.');
