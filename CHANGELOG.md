@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-04 · Décima intervención — prólogo y slice de Valdara
+
+- Se conectó C01 «La cera y el silencio» al botón «Juego nuevo». Usa el vídeo
+  existente, fondos pixel aprobados, subtítulos WebVTT, pausa, continuar,
+  saltar, teclado/táctil y reducción de movimiento antes de abrir el creador.
+- La victoria de J01 presenta C02 «Al otro lado de la puerta», guarda su estado
+  y abre la ruta al bosque sin activar J04.
+- Se añadieron catálogos ejecutables de 46 registros de misión y 57 fichas de
+  bestiario, con estados activos/propuesta/placeholder y dependencias estables.
+- La arena usa una fuente única: los encuentros nuevos leen
+  state.experimentalArena y los guardados conservan su modo serializado.
+- Se añadió telemetría local sin red ni datos personales y documentación de
+  duración principal exacta de 30 horas, audio bloqueado y decisiones pendientes.
+- Node: 101/101 pruebas verdes al cierre de esta fase. Playwright queda pendiente
+  de ejecutar en el servidor libre de publicación; no se toca main ni el Site.
+
 ## 2026-12-04 · Novena intervención — auditoría narrativa y hoja de producción
 
 - Se consultaron las secciones 11 vigentes del guion y el bestiario y se separó
