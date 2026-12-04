@@ -1,13 +1,21 @@
-# Presupuesto por capítulo
+# Presupuesto por segmento principal (30 h)
 
-| Capítulo | Entrada → salida | Historia | Exploración | Combate/jefe | Cinématica |
-|---|---|---:|---:|---:|---:|
-| Prólogo | carta → plaza | 0.35 h | 0.25 h | 0.15 h | 0.25 h |
-| I Valdara | plaza → compuerta | 1.3 h | 1.5 h | 0.7 h | 0.5 h |
-| II Bosque | compuerta → monasterio | 1.3 h | 1.8 h | 0.8 h | 0.6 h |
-| III Monasterio | claustro → montaña | 1.5 h | 1.4 h | 0.7 h | 0.4 h |
-| IV Montaña | paso → Umbral | 1.2 h | 1.3 h | 0.8 h | 0.4 h |
-| V Umbral | atriles → Coro | 1.4 h | 1.4 h | 0.9 h | 0.5 h |
-| VI Final | ancla → epílogo | 1.2 h | 0.6 h | 1.2 h | 0.7 h |
+La campaña ampliada separa nueve segmentos principales. El total mide historia,
+exploración, encuentros y cierres; no cuenta misiones opcionales ni reintentos.
 
-Las horas de side quests y revisita se contabilizan en `CAMPAIGN-30H-DESIGN.md`.
+| Segmento | Entrada → salida | Horas objetivo | Jefe/cierre |
+|---|---|---:|---|
+| Prólogo | carta → plaza | 1.0 h | C01 |
+| Valdara | plaza → compuerta | 4.0 h | J01 / C02 |
+| Bosque | compuerta → monasterio | 5.0 h | J04 / C03 (propuesta) |
+| Monasterio | claustro → montaña | 5.0 h | J02 / C04 |
+| Montaña | paso → Umbral | 4.0 h | J05 / C05 (propuesta) |
+| Umbral | atriles → antesala | 5.0 h | J06 / C06 (propuesta) |
+| Final del Coro | antesala → plataforma segura | 3.0 h | J03 / C07 |
+| Último juramento | plataforma → epílogo | 2.0 h | J07 / C08 (propuesta) |
+| Epílogo | descenso → créditos | 1.0 h | C09–C10 |
+| **Total principal** |  | **30.0 h** |  |
+
+Las misiones opcionales, rutas alternativas y accesibilidad amplían la sesión sin
+alterar la duración principal. Estas cifras son objetivos de diseño, no una
+medición de la build actual.

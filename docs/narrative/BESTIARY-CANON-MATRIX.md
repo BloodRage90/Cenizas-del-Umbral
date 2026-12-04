@@ -11,3 +11,19 @@
 | J07 | Elara, el Último Juramento | cámara posterior al Coro | guardia, juramento y decisión | propuesta; sin ID activo |
 
 Las cifras provisionales de HP/CA de la sección 11 se guardan en `docs/production/BOSS-PRODUCTION-ROADMAP.md`; no son balance final.
+
+## Matriz completa de producción
+
+El catálogo ejecutable dist/bestiary-catalog.js mantiene 57 IDs sin activar
+propuestas por accidente:
+
+| Categoría | IDs | Cantidad | Estado |
+|---|---|---:|---|
+| Enemigos habituales y variantes | E01–E40 | 40 | E01–E10 activos; resto propuesta/placeholder |
+| Jefes principales | J01–J07 | 7 | J01–J03 activos; J04–J07 propuesta |
+| Minijefes | MB01–MB09 | 9 | MB01–MB04 activos; resto propuesta |
+| Antagonista independiente | A01 Sereth | 1 | narrativa, no encuentro activo |
+
+El catálogo expone canActivate(id) para que QA pueda verificar que una ficha
+provisional no entra en una partida antigua. No se reutiliza el sprite del
+protagonista para NPC o jefe.
