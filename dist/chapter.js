@@ -795,16 +795,32 @@ const renderBattleLabels=renderBattle;
 renderBattle=function(){renderBattleLabels();const controls=$('combat-actions');controls?.setAttribute('role','toolbar');controls?.setAttribute('aria-label','Acciones de combate');if(battle&&!battle.s.result){const w=$('warning');if(w&&!w.textContent.includes('prepara'))w.textContent=battle.s.kind==='ash'?'Apaga los dos soportes y acciona la palanca para exponer al Guardián; después puedes derrotarlo a golpes.':battle.s.kind==='echo'?'Ataca al Eco o cierra la válvula para dejarlo expuesto.':w.textContent;}};
 const renderBattleAtb=renderBattle;
 renderBattle=function(){renderBattleAtb();if(!battle)return;const s=battle.s,waiting=s.atbMode==='active'&&!s.atb?.currentId,controls=$('combat-actions');document.body.dataset.atbMode=s.atbMode||'turn';document.body.dataset.atbWaiting=String(waiting);if(waiting){$('turn-state')?.replaceChildren(document.createTextNode('CARGANDO ATB'));const prompt=$('battle-prompt');if(prompt&&!s.result)prompt.textContent='La barra de tiempo se llena; el siguiente listo actuará.';controls?.querySelectorAll('button,select').forEach(control=>{control.disabled=true;});}}
-/* Decima intervención: the C02 transition is gated by the real J01 result.
- * J04–J07 remain catalog-only and cannot be started by this adapter. */
+/* Undécima intervención: J01 only arms the transition. C02 is deliberately
+ * shown after the player returns to the plaza and completes the reunion with
+ * Elara, never immediately after the victory screen. J04–J07 remain
+ * catalog-only and cannot be started by this adapter. */
 const finishBattleBeforeC02=finishBattle;
 finishBattle=async function(){
  const kind=battle?.s?.kind,result=battle?.s?.result;
  await finishBattleBeforeC02();
- if(kind==='custodian'&&result==='victory'&&!state.flags.c02Seen&&window.CenizasPrologue?.playC02){
-  close('story');state.flags.c02Seen=true;state.flags.forestUnlocked=true;save();
-  await window.CenizasPrologue.playC02({character,onComplete:()=>{window.CenizasTelemetry?.missionComplete?.('V-05');state.flags.forestUnlocked=true;save();say('Elara','Conserva tu copia. Yo llevaré la mía. Si el bosque oculta el siguiente nombre, iremos a buscarlo juntas.',[['Partir al bosque',()=>travel('bosque')],['Quedarnos en Valdara',()=>{}]]);}});
+ if(kind==='custodian'&&result==='victory'&&!state.flags.c02Seen){
+  state.flags.c02Pending=true;state.flags.forestUnlocked=false;save();
+  toast('Registro recuperado. Vuelve a la plaza y habla con Elara para continuar.');
  }
+};
+const reunionBeforeC02=reunion;
+reunion=async function(){
+ await reunionBeforeC02();
+ if(!state.flags.c02Pending||state.flags.c02Seen||!window.CenizasPrologue?.playC02)return;
+ const continueToForest=async()=>{
+  close('story');state.flags.c02Seen=true;state.flags.c02Pending=false;state.flags.forestUnlocked=true;save();
+  await window.CenizasPrologue.playC02({character,onComplete:()=>{window.CenizasTelemetry?.missionComplete?.('V-05');state.flags.forestUnlocked=true;save();say('Elara','Conserva tu copia. Yo llevaré la mía. Si el bosque oculta el siguiente nombre, iremos a buscarlo juntas.',[['Partir al bosque',()=>travel('bosque')],['Quedarnos en Valdara',()=>{}]]);}});
+ };
+ close('story');
+ say('Elara','Antes de partir, dejemos constancia de lo que encontramos. ¿Quieres ver cómo la plaza recibe la copia?',[
+  ['Ver la secuencia de la plaza',continueToForest],
+  ['Quedarme en Valdara',()=>{}]
+ ]);
 };
 const startBattleBeforeTelemetry=startBattle;
 startBattle=function(kind,encounter=null,chosen=false,practice=false){
