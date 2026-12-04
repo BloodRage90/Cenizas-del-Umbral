@@ -9,8 +9,10 @@
 | Misiones | dist/mission-data.js | cubierta |
 | Telemetría | dist/telemetry.js | cubierta |
 | Duración 30 h | docs/production/CAMPAIGN-30H-DESIGN.md | reconciliada |
-| Pruebas | tests/mission-data.cjs, bestiary-catalog.cjs, telemetry.cjs, prologue-cinema.cjs, arena-source-of-truth.cjs | verde |
+| Pruebas Node | tests/mission-data.cjs, bestiary-catalog.cjs, telemetry.cjs, prologue-cinema.cjs, arena-source-of-truth.cjs | 101/101 verde |
+| Playwright | 56 casos en 1280×720, 844×390, 667×375, 390×844 | 56/56 verde |
 | Audio final | docs/production/AUDIO-RECOVERY-REPORT.md | bloqueado por entorno |
 
-Las capturas y el video de recorrido se generan en la pasada Playwright de
-publicación; no se inventan resultados que no se hayan ejecutado.
+Las capturas de las cuatro resoluciones se generan en la pasada Playwright y se
+revisan como salida de QA local. El video completo queda opt-in mediante
+PLAYWRIGHT_VIDEO=on para no inflar el repositorio con binarios por defecto.

@@ -13,8 +13,8 @@
   state.experimentalArena y los guardados conservan su modo serializado.
 - Se añadió telemetría local sin red ni datos personales y documentación de
   duración principal exacta de 30 horas, audio bloqueado y decisiones pendientes.
-- Node: 101/101 pruebas verdes al cierre de esta fase. Playwright queda pendiente
-  de ejecutar en el servidor libre de publicación; no se toca main ni el Site.
+- Node: 101/101 pruebas verdes. Playwright: 56/56 en las cuatro resoluciones
+  configuradas, incluido el flujo Juego nuevo → plaza; no se toca main ni el Site.
 
 ## 2026-12-04 · Novena intervención — auditoría narrativa y hoja de producción
 

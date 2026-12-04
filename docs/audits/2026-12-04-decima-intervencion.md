@@ -23,6 +23,12 @@ navegador de publicación antes de declarar el slice aprobado.
 ## Evidencia automatizada
 
 Los contratos de misión, bestiario, telemetría, C01 y arena están cubiertos por
-tests unitarios. La suite histórica conserva 96 pruebas; la intervención añade
-cinco. El resultado de Playwright se registra por separado porque el servidor
-estático del entorno puede quedar ocupado por una sesión anterior.
+101/101 pruebas Node. Playwright terminó con 56/56 casos en 1280×720, 844×390,
+667×375 y 390×844; los casos de entrada y campaña no reportaron errores de
+consola. El recorrido Juego nuevo → plaza jugable quedó entre 22,6 y 25,3 s en
+los cuatro proyectos probados, por debajo de la meta de 45 s.
+
+El comando de Playwright regenera las capturas de evidencia en
+artifacts/ux/after. Esas capturas se conservan como salida de QA local y no se
+incluyen automáticamente en la rama para evitar reemplazar evidencia anterior
+sin revisión visual.
