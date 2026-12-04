@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const source=fs.readFileSync('dist/game.js','utf8');
+assert.match(source,/book1=\{p01:false,p02:false,p03:false,v01:false\}/,'el puente inicializa el progreso de Libro I');
+assert.match(source,/book1:\{\.\.\.book1\}/,'el progreso de Libro I se conserva en el guardado histórico');
+assert.match(source,/book1=\{p01:true,p02:false,p03:false,v01:false\}/,'Juego nuevo completa P-01 después de C01');
+assert.match(source,/book1\.p02=true/,'la señal del camino completa P-02 al tocarla');
+assert.match(source,/book1\.p03=true/,'la conversación con Elara completa P-03');
+assert.match(source,/function quest\(\)\{const done=book1\.v01/,'el puente no marca V-01 antes de llegar a la plaza');
+assert.match(source,/P-01 · Conservar la carta y el diario/,'el diario expone los objetivos canónicos');
+for(const title of ['La carta sin remitente','El camino de las señales','La guardia del puente','La plaza de los nombres'])assert(source.includes(title),`el HUD muestra ${title}`);
+console.log('PASS: el puente conserva y muestra el progreso jugable de la Entrega A.');

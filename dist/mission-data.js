@@ -26,7 +26,7 @@
     record('P-01','Una carta sin remitente','MQ-00',['Observar el sello caliente','Conservar la carta y el diario'],[], 'intro',['Carta sellada','Diario del viajero'],{dependsOn:[],status:'runtime'}),
     record('P-02','El camino de las señales','MQ-00',['Leer las señales del camino','Elegir la ruta segura junto al río'],['intro'],'pathReached',['Herramienta de ruta'],{dependsOn:['P-01'],status:'runtime'}),
     record('P-03','La guardia del puente','MQ-00',['Mostrar la carta a Elara','Preguntar por Darien y la campana'],['pathReached'],'bridgeReached',['Acceso a Valdara'],{dependsOn:['P-02'],status:'runtime'}),
-    record('V-01','La plaza de los nombres','MQ-01',['Hablar con Maela','Conservar una copia de los avisos'],['bridgeReached'],'elara',['Pista sobre Darien'],{dependsOn:['P-03'],status:'runtime'}),
+    record('V-01','La plaza de los nombres','MQ-01',['Hablar con Maela','Conservar una copia de los avisos'],['bridgeReached'],'maelaMet',['Pista sobre Darien'],{dependsOn:['P-03'],status:'runtime'}),
     record('V-02','El peso de un testimonio','MQ-01',['Proteger a los testigos o seguir los documentos','Dejar una pista verificable'],['elara'],'branchDone',['Testimonio de los vecinos'],{dependsOn:['V-01'],branch:{id:'V-02A/V-02B',choices:['proteger-testigos','seguir-documentos']},status:'runtime'}),
     record('V-03','El taller del silencio','MQ-01',['Investigar el taller de Ordan','Aislar el eco del conducto'],['branchDone'],'workshop',['Residuo de ceniza fría'],{dependsOn:['V-02'],status:'runtime'}),
     record('V-04','Las cuerdas que bajan','MQ-01',['Leer el registro bajo el río','Cerrar las dos ruedas de la compuerta'],['workshop'],'custodian',['Registro de traslados','Abrazadera de compuerta'],{dependsOn:['V-03'],status:'runtime'}),
