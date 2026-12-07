@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-07 · Intervención 12 — línea base V3.1 y producción reproducible
+
+- Se creó feature/narrative-v31-production-baseline desde
+  fc017225fc30da1f1fb64b09ab9968be34a2fe2c, sin tocar main ni el Site.
+- Se fijaron Node 22/pnpm 11.25.0 y se añadieron Dev Container y GitHub Actions
+  con FFmpeg, FFprobe, FluidSynth, SoundFont GM, ZIP y Chromium de Playwright.
+- Los empaquetadores ahora producen ZIP válido en Windows y Linux; la prueba
+  inspecciona el directorio central ZIP sin interpretar el archivo como TAR.
+- El preview de CI incorpora una insignia visible de rama/commit y se documenta
+  como entorno de pruebas separado, sin publicación oficial.
+- Se añadió trazabilidad V3.1, backlog por fases 0–9, coordinación de agentes y
+  pipeline musical reproducible. La narración no inventada queda separada de los
+  paquetes editoriales aún bloqueados.
+- Los campos book1.p01/p02/p03 enlazan la Entrega A de Libro I sin romper las
+  claves históricas cenizas-character-v1 y cenizas-campaign-v2.
+- Pendiente: ejecutar y verificar la acción remota, render orquestal real con
+  SoundFont licenciado y autorizar cualquier preview online o publicación del Site.
+
 ## 2026-12-04 · Undécima intervención — adaptación del Libro I
 
 - Se reconcilió el catálogo de 57 criaturas con los nombres canónicos del
@@ -302,8 +320,7 @@
   libera el proceso al terminar, evitando el error EADDRINUSE de sesiones
   anteriores.
 - Verificación de esta fase: `node --test tests/*.cjs` → 73/73; `pnpm
-  test:e2e` → 40/40 en los cuatro viewports configurados.
-
+test:e2e` → 40/40 en los cuatro viewports configurados.
 
 ## 2026-11-27 · Sprites visibles en el creador
 

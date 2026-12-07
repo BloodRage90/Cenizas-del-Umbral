@@ -18,14 +18,14 @@
   const record=(id,title,parent,objectives,prerequisites,completionFlag,rewards,extra={})=>({
     id,title,parent,zone:byParent(parent),objectives,prerequisites,completionFlag,
     events:{start:'mission:'+id+':start',complete:'mission:'+id+':complete'},
-    rewards,rewardsText:rewards,consequences:extra.consequences||[],dependsOn:extra.dependsOn||[],
+    rewards,rewardsText:rewards,consequences:extra.consequences||[],dependsOn:extra.dependsOn||[],bridgeFlag:extra.bridgeFlag||null,
     optional:Boolean(extra.optional),branch:extra.branch||null,status:extra.status||'runtime',
     legacyIds:extra.legacyIds||[]
   });
   const missions=[
-    record('P-01','Una carta sin remitente','MQ-00',['Observar el sello caliente','Conservar la carta y el diario'],[], 'intro',['Carta sellada','Diario del viajero'],{dependsOn:[],status:'runtime'}),
-    record('P-02','El camino de las señales','MQ-00',['Leer las señales del camino','Elegir la ruta segura junto al río'],['intro'],'pathReached',['Herramienta de ruta'],{dependsOn:['P-01'],status:'runtime'}),
-    record('P-03','La guardia del puente','MQ-00',['Mostrar la carta a Elara','Preguntar por Darien y la campana'],['pathReached'],'bridgeReached',['Acceso a Valdara'],{dependsOn:['P-02'],status:'runtime'}),
+    record('P-01','Una carta sin remitente','MQ-00',['Observar el sello caliente','Conservar la carta y el diario'],[], 'intro',['Carta sellada','Diario del viajero'],{dependsOn:[],bridgeFlag:'p01',status:'runtime'}),
+    record('P-02','El camino de las señales','MQ-00',['Leer las señales del camino','Elegir la ruta segura junto al río'],['intro'],'pathReached',['Herramienta de ruta'],{dependsOn:['P-01'],bridgeFlag:'p02',status:'runtime'}),
+    record('P-03','La guardia del puente','MQ-00',['Mostrar la carta a Elara','Preguntar por Darien y la campana'],['pathReached'],'bridgeReached',['Acceso a Valdara'],{dependsOn:['P-02'],bridgeFlag:'p03',status:'runtime'}),
     record('V-01','La plaza de los nombres','MQ-01',['Hablar con Maela','Conservar una copia de los avisos'],['bridgeReached'],'maelaMet',['Pista sobre Darien'],{dependsOn:['P-03'],status:'runtime'}),
     record('V-02','El peso de un testimonio','MQ-01',['Proteger a los testigos o seguir los documentos','Dejar una pista verificable'],['elara'],'branchDone',['Testimonio de los vecinos'],{dependsOn:['V-01'],branch:{id:'V-02A/V-02B',choices:['proteger-testigos','seguir-documentos']},status:'runtime'}),
     record('V-03','El taller del silencio','MQ-01',['Investigar el taller de Ordan','Aislar el eco del conducto'],['branchDone'],'workshop',['Residuo de ceniza fría'],{dependsOn:['V-02'],status:'runtime'}),
@@ -52,8 +52,8 @@
   ];
   function readPath(value,path){return path.split('.').reduce((node,key)=>node&&node[key],value);}
   function completed(state,mission){
-    const flags=state?.flags||{};const direct=readPath(flags,mission.completionFlag);
-    return Boolean(direct||mission.completionFlag==='workshop.ready'&&flags.workshop||mission.completionFlag==='bridgeReached'&&flags.intro);
+    const flags=state?.flags||{},direct=readPath(flags,mission.completionFlag),bridge=mission.bridgeFlag&&readPath(state,`book1.${mission.bridgeFlag}`);
+    return Boolean(direct||bridge||mission.completionFlag==='workshop.ready'&&flags.workshop||mission.completionFlag==='bridgeReached'&&flags.intro);
   }
   function progress(state){
     const flags=state?.flags||{};
