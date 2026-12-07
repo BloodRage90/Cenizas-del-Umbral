@@ -45,9 +45,12 @@ se cuentan como mejoras jugables o artísticas.
 
 - Automatizadas: suite Node, estática, empaquetado, lint, formato y Playwright
   se ejecutan desde el workflow nuevo. La ejecución remota
-  [47822576058](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47822576058)
+  [47824848583](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47824848583)
   terminó en verde: 104/104 pruebas Node y 56/56 escenarios E2E en los cuatro
-  viewports; el artifact aislado se cargó correctamente.
+  viewports; el artifact aislado
+  [cenizas-preview-6db17fd](https://api.github.com/repos/BloodRage90/Cenizas-del-Umbral/actions/artifacts/16060369656)
+  se cargó correctamente. El preflight de identidad también quedó en verde en
+  [47824848625](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47824848625).
 - Aisladas: el preview de CI se descarga como artifact y muestra branch/commit.
 - Manuales pendientes: recorrido continuo Valdara→J01, prueba en teléfono real,
   aprobación de arte/audio y verificación editorial de los seis libros.
