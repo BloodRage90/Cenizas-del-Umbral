@@ -15,15 +15,14 @@
   paquetes editoriales aún bloqueados.
 - Los campos book1.p01/p02/p03 enlazan la Entrega A de Libro I sin romper las
   claves históricas cenizas-character-v1 y cenizas-campaign-v2.
-- La validación remota [47824848583](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47824848583)
-  quedó en verde (104/104 Node, 56/56 E2E y artifact aislado); el preflight de
-  identidad [47824848625](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47824848625)
-  también pasó. Se corrigió el overflow móvil del laboratorio, se hizo
-  resistente la llegada a la plaza y se añadió FFmpeg/FFprobe también al
-  preflight de identidad. CI ya renderiza `combat-new` de forma reproducible
-  sin reemplazar la música de producción. Quedan pendientes la aprobación
-  artística del render temporal y autorizar cualquier preview online o
-  publicación del Site.
+- La validación remota final [47833712921](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47833712921)
+  quedó en verde (104/104 Node, 56/56 E2E y artifact aislado
+  [cenizas-preview-0caeec3](https://api.github.com/repos/BloodRage90/Cenizas-del-Umbral/actions/artifacts/16065328140));
+  el preflight de identidad [47833712879](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47833712879)
+  también pasó. Se corrigió la carrera de la prueba de llegada a la plaza sin
+  ocultar fallos reales. CI ya renderiza `combat-new` de forma reproducible sin
+  reemplazar la música de producción. Quedan pendientes la aprobación artística
+  del render temporal y autorizar cualquier preview online o publicación del Site.
 
 ## 2026-12-04 · Undécima intervención — adaptación del Libro I
 

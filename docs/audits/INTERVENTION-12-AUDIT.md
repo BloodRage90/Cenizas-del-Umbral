@@ -44,16 +44,18 @@ se cuentan como mejoras jugables o artísticas.
 ## Estado de evidencias
 
 - Automatizadas: suite Node, estática, empaquetado, lint, formato y Playwright
-  se ejecutan desde el workflow nuevo. La ejecución remota
-  [47824848583](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47824848583)
+  se ejecutan desde el workflow nuevo. La ejecución remota final
+  [47833712921](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47833712921)
   terminó en verde: 104/104 pruebas Node y 56/56 escenarios E2E en los cuatro
   viewports; el artifact aislado
-  [cenizas-preview-6db17fd](https://api.github.com/repos/BloodRage90/Cenizas-del-Umbral/actions/artifacts/16060369656)
+  [cenizas-preview-0caeec3](https://api.github.com/repos/BloodRage90/Cenizas-del-Umbral/actions/artifacts/16065328140)
   se cargó correctamente. El preflight de identidad también quedó en verde en
-  [47824848625](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47824848625).
+  [47833712879](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47833712879).
 - Aisladas: el preview de CI se descarga como artifact y muestra branch/commit.
 - Manuales pendientes: recorrido continuo Valdara→J01, prueba en teléfono real,
   aprobación de arte/audio y verificación editorial de los seis libros.
 - Corregido después de la primera ejecución: el laboratorio de combate móvil
   ya no desborda horizontalmente y la llegada a la plaza reintenta de forma
-  segura si el escenario todavía está ocupado. El Site oficial no se modifica.
+  segura si el escenario todavía está ocupado. La prueba E2E ahora tolera que
+  la cinemática termine entre la detección y el clic de «Saltar», sin convertir
+  esa carrera en un reintento ciego. El Site oficial no se modifica.
