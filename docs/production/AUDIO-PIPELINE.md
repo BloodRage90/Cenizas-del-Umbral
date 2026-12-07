@@ -23,6 +23,9 @@ No se suben bancos, stems ni masters pesados al historial.
 
 ## Estado de esta intervención
 
-El entorno CI ya instala FluidSynth, FluidR3Mono_GM.sf3, FFmpeg y FFprobe. El
-render orquestal real debe observarse en la ejecución remota de Actions; en esta
-rama no se afirma una aprobación artística ni se sustituye la música existente.
+El entorno CI instala FluidSynth, un SoundFont GM del paquete del runner,
+FFmpeg y FFprobe. Antes de la suite se ejecuta `node
+scripts/compose-orchestral-demos.cjs combat-new` con esas rutas, por lo que cada
+ejecución remota produce y mide un render real temporal (MIDI → WAV → master →
+MP3/OGG). El render no sustituye `dist/music/`: la aprobación artística y la
+selección de una biblioteca orquestal final siguen requiriendo escucha humana.

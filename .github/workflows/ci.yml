@@ -36,6 +36,14 @@ jobs:
         run: pnpm run build:info
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
+      - name: Render one reproducible orchestral demo
+        shell: bash
+        run: |
+          soundfont="$(find /usr/share/sounds -type f \( -iname '*.sf2' -o -iname '*.sf3' \) | head -n 1)"
+          test -n "$soundfont"
+          export SOUNDFONT_PATH="$soundfont"
+          export FLUIDSYNTH_BIN="$(command -v fluidsynth)"
+          node scripts/compose-orchestral-demos.cjs combat-new
       - name: Unit, regression, asset and media tests
         run: node --test tests/*.cjs
       - name: Package and static checks

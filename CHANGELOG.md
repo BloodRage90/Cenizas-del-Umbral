@@ -20,9 +20,10 @@
   identidad [47824848625](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47824848625)
   también pasó. Se corrigió el overflow móvil del laboratorio, se hizo
   resistente la llegada a la plaza y se añadió FFmpeg/FFprobe también al
-  preflight de identidad. Quedan pendientes el render orquestal real con
-  SoundFont licenciado y autorizar cualquier preview online o publicación del
-  Site.
+  preflight de identidad. CI ya renderiza `combat-new` de forma reproducible
+  sin reemplazar la música de producción. Quedan pendientes la aprobación
+  artística del render temporal y autorizar cualquier preview online o
+  publicación del Site.
 
 ## 2026-12-04 · Undécima intervención — adaptación del Libro I
 

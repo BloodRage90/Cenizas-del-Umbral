@@ -24,7 +24,9 @@ el artifact temporal cenizas-preview-SHA. E2E tiene un segundo intento explícit
 para aislar flakes transitorios del navegador; un fallo reproducible mantiene el
 job rojo. El workflow identity-review.yml instala el mismo conjunto multimedia
 antes de ejecutar el preflight completo de publicación, de modo que FFprobe no
-depende de la imagen base del runner. El artifact no es el Site oficial.
+depende de la imagen base del runner. CI renderiza además un demo orquestal
+temporal con el SoundFont del paquete antes de comprobar las métricas de audio.
+El artifact no es el Site oficial.
 
 ## Recuperación desde un clone limpio
 
