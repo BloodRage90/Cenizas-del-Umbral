@@ -44,9 +44,13 @@ se cuentan como mejoras jugables o artísticas.
 ## Estado de evidencias
 
 - Automatizadas: suite Node, estática, empaquetado, lint, formato y Playwright
-  se ejecutan desde el workflow nuevo.
+  se ejecutan desde el workflow nuevo. La ejecución remota
+  [47822576058](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47822576058)
+  terminó en verde: 104/104 pruebas Node y 56/56 escenarios E2E en los cuatro
+  viewports; el artifact aislado se cargó correctamente.
 - Aisladas: el preview de CI se descarga como artifact y muestra branch/commit.
 - Manuales pendientes: recorrido continuo Valdara→J01, prueba en teléfono real,
   aprobación de arte/audio y verificación editorial de los seis libros.
-- Bloqueos externos: ejecución real de Actions aún debe ser observada tras el
-  push; el Site oficial no se modifica.
+- Corregido después de la primera ejecución: el laboratorio de combate móvil
+  ya no desborda horizontalmente y la llegada a la plaza reintenta de forma
+  segura si el escenario todavía está ocupado. El Site oficial no se modifica.

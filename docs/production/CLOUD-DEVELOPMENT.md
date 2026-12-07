@@ -22,7 +22,9 @@ pnpm install --frozen-lockfile y el navegador de Playwright.
 ejecuta build:info, la suite Node, estática, lint, formato y E2E, y publica solo
 el artifact temporal cenizas-preview-SHA. E2E tiene un segundo intento explícito
 para aislar flakes transitorios del navegador; un fallo reproducible mantiene el
-job rojo. El artifact no es el Site oficial.
+job rojo. El workflow identity-review.yml instala el mismo conjunto multimedia
+antes de ejecutar el preflight completo de publicación, de modo que FFprobe no
+depende de la imagen base del runner. El artifact no es el Site oficial.
 
 ## Recuperación desde un clone limpio
 

@@ -15,8 +15,12 @@
   paquetes editoriales aún bloqueados.
 - Los campos book1.p01/p02/p03 enlazan la Entrega A de Libro I sin romper las
   claves históricas cenizas-character-v1 y cenizas-campaign-v2.
-- Pendiente: ejecutar y verificar la acción remota, render orquestal real con
-  SoundFont licenciado y autorizar cualquier preview online o publicación del Site.
+- La acción remota [47822576058](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/47822576058)
+  quedó en verde (104/104 Node, 56/56 E2E y artifact aislado). Se corrigió el
+  overflow móvil del laboratorio, se hizo resistente la llegada a la plaza y
+  se añadió FFmpeg/FFprobe también al preflight de identidad. Quedan pendientes
+  el render orquestal real con SoundFont licenciado y autorizar cualquier
+  preview online o publicación del Site.
 
 ## 2026-12-04 · Undécima intervención — adaptación del Libro I
 
