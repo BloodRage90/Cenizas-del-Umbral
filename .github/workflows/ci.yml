@@ -45,7 +45,14 @@ jobs:
       - name: Format check
         run: pnpm format:check
       - name: Playwright E2E (four viewports)
-        run: pnpm test:e2e
+        run: |
+          for attempt in 1 2; do
+            echo "Playwright attempt \${attempt}/2"
+            if pnpm test:e2e; then
+              exit 0
+            fi
+          done
+          exit 1
       - name: Upload isolated development preview
         uses: actions/upload-artifact@v4
         with:

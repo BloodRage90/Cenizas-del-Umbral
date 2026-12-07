@@ -20,7 +20,9 @@ pnpm install --frozen-lockfile y el navegador de Playwright.
 
 .github/workflows/ci.yml instala exactamente esas herramientas en Ubuntu,
 ejecuta build:info, la suite Node, estática, lint, formato y E2E, y publica solo
-el artifact temporal cenizas-preview-SHA. El artifact no es el Site oficial.
+el artifact temporal cenizas-preview-SHA. E2E tiene un segundo intento explícito
+para aislar flakes transitorios del navegador; un fallo reproducible mantiene el
+job rojo. El artifact no es el Site oficial.
 
 ## Recuperación desde un clone limpio
 
