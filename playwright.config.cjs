@@ -26,7 +26,9 @@ module.exports = defineConfig({
   webServer: {
     command: 'node scripts/serve.cjs',
     url: `http://127.0.0.1:${port}/index.html`,
-    reuseExistingServer: !process.env.CI,
+    // run-e2e.cjs owns the ephemeral server in local and CI runs. Direct
+    // Playwright invocations still start one when the port is unused.
+    reuseExistingServer: true,
     timeout: 15_000,
   },
   projects: [
