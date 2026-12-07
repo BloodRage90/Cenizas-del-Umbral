@@ -709,8 +709,14 @@ runStage=async function(steps){
  skip.onclick=()=>{skipped=true;advance?.();};
 };
 const legacyPlazaArrival=plazaArrival;
+let plazaArrivalRetries=0;
 plazaArrival=async function(){
  if(state.place!=='plaza')return;
+ if(encounterBusy||battle){
+  if(plazaArrivalRetries++<12)setTimeout(()=>{if(state.place==='plaza'&&!battle)plazaArrival();},250);
+  return;
+ }
+ plazaArrivalRetries=0;
  try{
   if(!state.flags.bellPlaza){state.flags.bellPlaza=true;state.flags.bellSounds=(state.flags.bellSounds||0)+1;note('Una campana breve responde desde la plaza: el Umbral ha reconocido tu llegada.');}
   await runStage([

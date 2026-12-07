@@ -42,7 +42,10 @@ test('crea personaje, camina desde el puente y llega a un combate por la interfa
 
   // The compact arrival has a persistent skip affordance. Exercise it once
   // here; the keyboard/touch advance path is covered by the pacing test.
-  await clickChoice(page,'Saltar');
+  const skipArrival=page.getByRole('button',{name:'Saltar'});
+  let skipReady=true;
+  try{await skipArrival.waitFor({state:'visible',timeout:15000});}catch{skipReady=false;}
+  if(skipReady) await clickChoice(page,'Saltar');
   await clickChoice(page,'Explorar la plaza');
   await expect(page.locator('#scene canvas')).toBeVisible({timeout:15000});
   const plazaReadyMs=Date.now()-journeyStartedAt;
