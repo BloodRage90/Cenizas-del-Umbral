@@ -332,3 +332,4 @@ body.show-combat-settings #battle .battle-mode{display:flex}
 .pi-orb{position:absolute;z-index:16;color:#b6f1d7;font:700 26px/1 Georgia,serif;text-shadow:0 0 12px #84e8c1,0 0 24px #f5d77a;pointer-events:none;will-change:transform,opacity}
 @media(max-width:650px){#battle .enemy-locks{top:-34%;max-width:190%}.pi-orb{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.pi-orb{animation:none!important}}
+#build-badge{position:fixed;z-index:120;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));padding:3px 7px;border:1px solid #bca369;border-radius:4px;background:#142321d9;color:#f3e5bf;font:10px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:.86}
