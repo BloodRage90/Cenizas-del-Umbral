@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { createZip, removeArchive } = require('./archive.cjs');
 
 const root = path.resolve(__dirname, '..');
 const archive = path.join(root, 'artifacts', 'cenizas-audit-2026-12-02.zip');
@@ -31,7 +32,7 @@ function copyDirectory(relative, destination = relative, filter = () => true) {
   }
 }
 
-if (fs.existsSync(archive)) fs.unlinkSync(archive);
+removeArchive(archive);
 
 copyDirectory(
   'artifacts/locomotion-review',
@@ -103,9 +104,7 @@ const manifest = [
 fs.writeFileSync(path.join(packageRoot, 'AUDIT-MANIFEST.md'), `${manifest}\n`);
 
 try {
-  execFileSync('tar', ['-a', '-c', '-f', archive, '-C', staging, path.basename(packageRoot)], {
-    stdio: 'ignore',
-  });
+  createZip({ staging, packageRoot: path.basename(packageRoot), archive });
 } finally {
   fs.rmSync(staging, { recursive: true, force: true });
 }

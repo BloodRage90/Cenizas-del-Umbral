@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { createZip, removeArchive } = require('./archive.cjs');
 
 const root = path.resolve(__dirname, '..');
 const archive = path.join(root, 'artifacts', 'cenizas-combat-audit-2026-12-03.zip');
@@ -32,11 +33,9 @@ function copyDirectory(relative, destination = relative, filter = () => true) {
   }
 }
 
-if (fs.existsSync(archive)) fs.unlinkSync(archive);
+removeArchive(archive);
 
-copyDirectory('artifacts/combat-audit', 'combat', (file) =>
-  /\.(json|csv|png|webm)$/i.test(file),
-);
+copyDirectory('artifacts/combat-audit', 'combat', (file) => /\.(json|csv|png|webm)$/i.test(file));
 for (const file of [
   'docs/COMBAT-SYSTEM-AUDIT.md',
   'docs/COMBAT-BALANCE-BASELINE.md',
@@ -53,7 +52,8 @@ for (const file of [
   'scripts/capture-combat-audit.cjs',
   'tests/combat-audit-sim.cjs',
   'CHANGELOG.md',
-]) copy(file, path.join('docs-and-scripts', path.basename(file)));
+])
+  copy(file, path.join('docs-and-scripts', path.basename(file)));
 
 const manifest = [
   '# Paquete de auditoría de combate',
@@ -74,11 +74,11 @@ const manifest = [
 fs.writeFileSync(path.join(packageRoot, 'AUDIT-MANIFEST.md'), `${manifest}\n`);
 
 try {
-  execFileSync('tar', ['-a', '-c', '-f', archive, '-C', staging, path.basename(packageRoot)], {
-    stdio: 'ignore',
-  });
+  createZip({ staging, packageRoot: path.basename(packageRoot), archive });
 } finally {
   fs.rmSync(staging, { recursive: true, force: true });
 }
 
-console.log(`PASS: paquete de auditoría creado en ${path.relative(root, archive).replaceAll('\\', '/')}.`);
+console.log(
+  `PASS: paquete de auditoría creado en ${path.relative(root, archive).replaceAll('\\', '/')}.`,
+);
