@@ -4,12 +4,22 @@ async function clickChoice(page,name){
   const button=page.getByRole('button',{name});
   await expect(button).toBeVisible({timeout:15000});
   for(let attempt=0;attempt<120;attempt++){
-    if(await button.isEnabled()){
-      try{await button.click({timeout:1000});return;}catch{/* the combat turn can refresh the button between checks */}
-    }
+    if(await button.count()===0)break;
+    try{if(await button.isEnabled({timeout:500})){await button.click({timeout:1000});return;}}catch{/* the story stage can finish between checks */}
     await page.waitForTimeout(100);
   }
   throw new Error(`El botón «${name}» no se habilitó a tiempo.`);
+}
+
+async function tryClickChoice(page,name){
+  const button=page.getByRole('button',{name});
+  try{await button.waitFor({state:'visible',timeout:15000});}catch{return false;}
+  for(let attempt=0;attempt<120;attempt++){
+    if(await button.count()===0)return false;
+    try{if(await button.isEnabled({timeout:500})){await button.click({timeout:1000});return true;}}catch{/* the story stage can finish between checks */}
+    await page.waitForTimeout(100);
+  }
+  return false;
 }
 
 test('crea personaje, camina desde el puente y llega a un combate por la interfaz',async({page},testInfo)=>{
@@ -42,10 +52,7 @@ test('crea personaje, camina desde el puente y llega a un combate por la interfa
 
   // The compact arrival has a persistent skip affordance. Exercise it once
   // here; the keyboard/touch advance path is covered by the pacing test.
-  const skipArrival=page.getByRole('button',{name:'Saltar'});
-  let skipReady=true;
-  try{await skipArrival.waitFor({state:'visible',timeout:15000});}catch{skipReady=false;}
-  if(skipReady) await clickChoice(page,'Saltar');
+  await tryClickChoice(page,'Saltar');
   await clickChoice(page,'Explorar la plaza');
   await expect(page.locator('#scene canvas')).toBeVisible({timeout:15000});
   const plazaReadyMs=Date.now()-journeyStartedAt;
