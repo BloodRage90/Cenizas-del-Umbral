@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-09 · Auditoría de recuperación y consolidación
+
+- Se verificó el estado de `main`, la línea base SNES, `feature/dot-recovery-c120`
+  y los respaldos privados sin fusionarlos.
+- Se reconstruyó en aislamiento el bundle `a472cf3`: hashes válidos, seis
+  commits alcanzables y ocho archivos fuente recuperables.
+- Se documentó que la validación CI de `1dadd04` fue cancelada durante la descarga
+  de `fluid-soundfont-gm` por el límite de 30 minutos; no se presentó como verde.
+- Se mantuvo el fallo móvil de C03 como bloqueo de aceptación sin relajar sus
+  expectativas y se dejó pendiente la recuperación del candidato que lo ejecuta.
+- Se añadió el informe completo en `docs/audits/2026-12-09-recuperacion-integral.md`.
+
 ## 2026-12-09 · Recuperación Dot C120
 
 - Se comparó la producción privada registrada en el panel maestro con
