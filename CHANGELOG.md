@@ -13,6 +13,10 @@
   presentan como integrados.
 - El respaldo de Dot tiene un fallo móvil de posición en C03 según su propio
   log; se conserva como bloqueo de aceptación.
+- La rama de integración quedó respaldada en GitHub con CI verde: preflight
+  [48338406226](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48338406226),
+  validación [48338406101](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48338406101)
+  y artefacto aislado [cenizas-preview-c7fbfc7](https://api.github.com/repos/BloodRage90/Cenizas-del-Umbral/actions/artifacts/16301859844).
 
 ## 2026-12-07 · Intervención 12 — línea base V3.1 y producción reproducible
 

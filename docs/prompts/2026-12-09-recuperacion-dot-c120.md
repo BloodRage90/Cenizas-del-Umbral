@@ -21,5 +21,6 @@ no se integran sin un bundle completo que incluya su base verificable.
 
 ## Estado
 
-Integrado en `feature/dot-recovery-c120`; pendiente de respaldo remoto y de la
-decisión del propietario sobre la integración posterior.
+Integrado en `feature/dot-recovery-c120`; respaldo remoto verificado en
+`c7fbfc7`. La integración posterior a la rama narrativa queda a decisión del
+propietario.

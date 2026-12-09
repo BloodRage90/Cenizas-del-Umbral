@@ -43,6 +43,10 @@ de campaña.
 - Node: 105/105.
 - Playwright: 56/56 en 1280×720, 844×390, 667×375 y 390×844.
 - Preflight de release: 105/105 y matriz visual 144/144.
+- CI remoto: preflight [48338406226](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48338406226)
+  y validación reproducible [48338406101](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48338406101),
+  ambos en verde. El artefacto aislado es
+  [cenizas-preview-c7fbfc7](https://api.github.com/repos/BloodRage90/Cenizas-del-Umbral/actions/artifacts/16301859844).
 - Guardados: sin cambios de esquema ni eliminación de claves históricas.
 
 ## Pendientes de integración
@@ -51,5 +55,5 @@ de campaña.
    si se desea auditar los 158 commits y los cambios de Libro II–VI.
 2. Reproducir y resolver el fallo de posición de C03 en móvil antes de aceptar
    esa parte de la producción privada.
-3. Ejecutar CI remoto en esta rama y solicitar autorización explícita antes de
-   fusionar o publicar.
+3. Solicitar autorización explícita antes de fusionar o publicar; CI remoto ya
+   está verificado y no sustituye la revisión del propietario.
