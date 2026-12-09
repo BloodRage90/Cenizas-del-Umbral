@@ -8,6 +8,9 @@
   los diálogos con varias opciones respetan el botón enfocado o pulsado y el
   fondo ya no decide por accidente.
 - Se añadió una regresión ejecutable para las decisiones múltiples y únicas.
+- El E2E de llegada ahora espera explícitamente a que cada opción quede habilitada;
+  esto evita falsos negativos durante la transición de la cinemática al diálogo sin
+  relajar la comprobación de visibilidad ni modificar la campaña.
 - El bundle privado declara 158 commits sobre `a472cf3`, ausente en el repositorio
   actual; el historial y los cambios de Libro II–VI quedan pendientes, no se
   presentan como integrados.

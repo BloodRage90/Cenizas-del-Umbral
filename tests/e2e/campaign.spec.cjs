@@ -3,23 +3,18 @@ const {test,expect}=require('@playwright/test');
 async function clickChoice(page,name){
   const button=page.getByRole('button',{name});
   await expect(button).toBeVisible({timeout:15000});
-  for(let attempt=0;attempt<120;attempt++){
-    if(await button.count()===0)break;
-    try{if(await button.isEnabled({timeout:500})){await button.click({timeout:1000});return;}}catch{/* the story stage can finish between checks */}
-    await page.waitForTimeout(100);
-  }
-  throw new Error(`El botón «${name}» no se habilitó a tiempo.`);
+  await expect(button).toBeEnabled({timeout:30000});
+  await button.click({timeout:5000});
 }
 
 async function tryClickChoice(page,name){
   const button=page.getByRole('button',{name});
   try{await button.waitFor({state:'visible',timeout:15000});}catch{return false;}
-  for(let attempt=0;attempt<120;attempt++){
-    if(await button.count()===0)return false;
-    try{if(await button.isEnabled({timeout:500})){await button.click({timeout:1000});return true;}}catch{/* the story stage can finish between checks */}
-    await page.waitForTimeout(100);
-  }
-  return false;
+  try{
+    await expect(button).toBeEnabled({timeout:30000});
+    await button.click({timeout:5000});
+    return true;
+  }catch{return false;}
 }
 
 test('crea personaje, camina desde el puente y llega a un combate por la interfaz',async({page},testInfo)=>{

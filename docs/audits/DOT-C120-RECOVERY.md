@@ -47,6 +47,11 @@ de campaña.
   y validación reproducible [48338406101](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48338406101),
   ambos en verde. El artefacto aislado es
   [cenizas-preview-c7fbfc7](https://api.github.com/repos/BloodRage90/Cenizas-del-Umbral/actions/artifacts/16301859844).
+- La ejecución posterior del commit documental `2eec974` expuso una carrera de espera
+  en `tests/e2e/campaign.spec.cjs`: el diálogo de llegada podía seguir deshabilitado
+  mientras terminaba la transición. La prueba ahora espera explícitamente a que el
+  control esté habilitado (sin cambiar la lógica de campaña) y conserva el recorrido
+  local completo como cobertura.
 - Guardados: sin cambios de esquema ni eliminación de claves históricas.
 
 ## Pendientes de integración
