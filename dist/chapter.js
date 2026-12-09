@@ -767,7 +767,15 @@ say=function(who,text,options=[['Continuar',()=>{}]]){
   const alreadyGreeted=state.flags.identityGreetings[speaker]||speaker==='Elara'&&state.flags.identityGreeting;
   if(contextualSpeakers.has(speaker)&&!alreadyGreeted){const rv=CD.raceVerbs?.[character?.race]||{},cv=CD.classVerbs?.[character?.class]||{};if(rv.dialogue||cv.example){enriched+=`\n\n${rv.dialogue||''} ${cv.example||''}`.trim();state.flags.identityGreetings[speaker]=true;if(speaker==='Elara')state.flags.identityGreeting=true;save();}}
  priorSay(who,enriched,options);
- const dialog=$('story');if(dialog){dialog.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();dialog.querySelector('#choices button')?.click();}};dialog.onclick=e=>{if(e.target===dialog)dialog.querySelector('#choices button')?.click();};}
+ const dialog=$('story');
+ const advance=options.length===1?()=>dialog.querySelector('#choices button')?.click():null;
+ // Multiple choices must only activate the actual focused or clicked button.
+ dialog.onkeydown=advance?e=>{
+  if((e.key==='Enter'||e.key===' ')&&!e.defaultPrevented&&!e.repeat&&!e.target.closest('button,a,input,select,textarea,[contenteditable]')){
+   e.preventDefault();advance();
+  }
+ }:null;
+ dialog.onclick=advance?e=>{if(e.target===dialog)advance();}:null;
 };
 const oldApplyHeroSprite=CampaignScene.prototype.applyHeroSprite;
 CampaignScene.prototype.applyHeroSprite=function(c){oldApplyHeroSprite.call(this,c);/* Traits are baked into the same variant texture used by the creator. Keep exploration free of detached geometry. */this.heroFeatures?.clear().setVisible(false);this.heroMark?.clear().setVisible(false);};

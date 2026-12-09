@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-09 · Recuperación Dot C120
+
+- Se comparó la producción privada registrada en el panel maestro con
+  `feature/narrative-v31-production-baseline` sin sobrescribir la rama estable.
+- Se recuperó únicamente el parche C120, porque aplica limpio sobre `a947eb9`:
+  los diálogos con varias opciones respetan el botón enfocado o pulsado y el
+  fondo ya no decide por accidente.
+- Se añadió una regresión ejecutable para las decisiones múltiples y únicas.
+- El bundle privado declara 158 commits sobre `a472cf3`, ausente en el repositorio
+  actual; el historial y los cambios de Libro II–VI quedan pendientes, no se
+  presentan como integrados.
+- El respaldo de Dot tiene un fallo móvil de posición en C03 según su propio
+  log; se conserva como bloqueo de aceptación.
+
 ## 2026-12-07 · Intervención 12 — línea base V3.1 y producción reproducible
 
 - Se creó feature/narrative-v31-production-baseline desde
