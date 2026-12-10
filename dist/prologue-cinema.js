@@ -111,7 +111,7 @@
     next.onclick=nextBeat;skip.textContent=id==='C01'?'Continuar al creador':'Saltar escena';skip.onclick=()=>finish(false);pause.onclick=togglePause;volume.oninput=()=>{const level=Number(volume.value);window.CenizasMusic?.volume?.(level);};dialog.querySelector('[data-close-c01]').onclick=()=>finish(false);
     const onKey=e=>{if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&!(id!=='C01'&&e.key!=='ArrowRight'&&e.target.tagName==='BUTTON')){e.preventDefault();if(!next.disabled)nextBeat();}};window.addEventListener('keydown',onKey);
     const finishCleanup=finish;dialog.addEventListener('close',()=>{window.removeEventListener('keydown',onKey);if(!finished)finishCleanup(false);});dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
-    dialog.showModal();(id==='C01'?skip:next).focus();window.CenizasTelemetry?.cinematic(id,'start');if(id==='C01')window.CenizasMusic?.enable?.();window.CenizasMusic?.set(id==='C01'?'intro':id==='C03'?'bosque':'plaza',false);render();
+    dialog.showModal();(id==='C01'?skip:next).focus();window.CenizasTelemetry?.cinematic(id,'start');if(id==='C01')window.CenizasMusic?.enable?.();if(id!=='C03')window.CenizasMusic?.set(id==='C01'?'intro':'plaza',false);render();
     /* Non-video beats use authored camera motion only; actor sprites stay still
      * until approved animation assets exist. A click/keyboard still advances. */
     timer=setInterval(()=>{

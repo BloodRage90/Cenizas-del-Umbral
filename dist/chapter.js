@@ -643,7 +643,7 @@ async function playC03(replay=false){
    onComplete:watched=>{if(!replay)finishC03(watched);}
   });
  }catch(error){console.error('C03',error);toast('No se pudo reproducir la escena. Puedes reintentar u omitirla.');}
- finally{encounterBusy=false;if(!replay&&c03Pending())offerC03();else (replay?$('journal'):$('interact')).focus();}
+ finally{encounterBusy=false;if(!replay&&c03Pending())offerC03();else (replay||$('interact').disabled?$('journal'):$('interact')).focus();}
 }
 function offerC03(){
  if(!c03Pending()||battle||encounterBusy||modal()||!characterReady())return;

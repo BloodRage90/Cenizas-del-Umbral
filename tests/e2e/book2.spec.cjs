@@ -249,7 +249,8 @@ test('C03 corrige la posición histórica y permite caminar del Nudo al Monaster
         c03: { version: 1, status: 'pending', beat: 2 },
       },
     },
-    { forest: true },
+    // The separate willow encounter is already cleared in this segment fixture.
+    { forest: true, willowSpirit: true },
   );
   await expect(choice(page, 'Reanudar C03')).toBeVisible();
   expect((await readSave(page)).position).toEqual({ x: 900, y: 635 });
@@ -272,5 +273,16 @@ test('C03 corrige la posición histórica y permite caminar del Nudo al Monaster
   expect(save.position).toEqual({ x: 800, y: 930 });
   expect(save.book2.c03.status).toBe('skipped');
   expect(save.items.filter((item) => item === 'Amuleto del foco')).toHaveLength(1);
-  await expect(page.locator('#cinematic-c03')).toHaveCount(0);
+  const cinema = page.locator('#cinematic-c03');
+  await expect(cinema).toHaveCount(0);
+  await page.locator('#journal').click();
+  await choice(page, 'Volver a ver C03 · Las voces no saben responder').click();
+  await expect(cinema.getByRole('heading')).toHaveText('Las voces no saben responder');
+  await cinema.getByRole('button', { name: 'Saltar escena' }).click();
+  await expect(page.locator('#journal')).toBeFocused();
+  expect(await readSave(page)).toMatchObject({
+    place: 'monasterio',
+    position: { x: 800, y: 930 },
+    book2: save.book2,
+  });
 });

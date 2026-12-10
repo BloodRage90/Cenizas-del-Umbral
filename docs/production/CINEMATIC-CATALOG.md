@@ -6,7 +6,7 @@ Las diez primeras filas proceden de la sección 11. Las siguientes son ampliacio
 |---|---|---|---:|---|---|
 | C01 | La cera y el silencio | prólogo → Valdara | 60–90 s | premisa y carta | propuesta |
 | C02 | Al otro lado de la puerta | J01 → Bosque | 90–120 s | consecuencia de compuerta | propuesta |
-| C03 | Las voces no saben responder | J04 → Monasterio | 60–90 s | primer indicio de Elara | propuesta |
+| C03 | Las voces no saben responder | J04 → sendero del mirador | 75 s | primer indicio de Elara | candidata jugable |
 | C04 | El precio de obedecer | J02 → Montaña | 120–180 s | debate de obediencia | propuesta |
 | C05 | El peso de los nombres | J05 → Umbral | 60–120 s | nombres y registros | propuesta |
 | C06 | Nadie ocupa el lugar de nadie | J06 → final | 90–120 s | separación y lista | propuesta |
