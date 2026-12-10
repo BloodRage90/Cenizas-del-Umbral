@@ -1,4 +1,4 @@
-/* global window, localStorage, Navigator, URL */
+/* global window, localStorage, Navigator, URL, document, Event */
 const { test, expect } = require('@playwright/test');
 
 test('C03 se puede revisar con recursos locales y un mando estándar simulado', async ({ page }) => {
@@ -11,7 +11,12 @@ test('C03 se puede revisar con recursos locales y un mando estándar simulado', 
       mapping: 'standard',
       buttons: Array.from({ length: 10 }, () => ({ pressed: false })),
     };
-    Object.defineProperty(Navigator.prototype, 'getGamepads', { value: () => [window.reviewPad] });
+    Object.defineProperty(Navigator.prototype, 'getGamepads', {
+      value: () => {
+        if (!window.reviewPad) throw new Error('Gamepad blocked by embedding policy');
+        return [window.reviewPad];
+      },
+    });
   });
   await page.goto('/c03-review.html');
   const saves = () =>
@@ -52,4 +57,22 @@ test('C03 se puede revisar con recursos locales y un mando estándar simulado', 
   await expect(cinema).toHaveCount(0);
   await expect(play).toBeFocused();
   expect(await saves()).toEqual(before);
+
+  await page.evaluate(() => {
+    window.reviewPad = null;
+  });
+  await play.click();
+  await expect(heading).toHaveText('Las voces no saben responder');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(cinema.locator('.c01-scene')).toHaveAttribute('data-paused', 'true');
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(cinema.locator('.c01-scene')).toHaveAttribute('data-paused', 'false');
+  await cinema.getByRole('button', { name: 'Saltar escena' }).click();
+  await expect(cinema).toHaveCount(0);
 });

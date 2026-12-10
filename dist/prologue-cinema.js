@@ -101,8 +101,10 @@
       pause.textContent=paused?'Reanudar':'Pausar';
     }
     function gamepadButtons(){
-      const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.mapping==='standard');
-      return [0,1,9].map(i=>Boolean(pad?.buttons[i]?.pressed));
+      try{
+        const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.mapping==='standard');
+        return [0,1,9].map(i=>Boolean(pad?.buttons[i]?.pressed));
+      }catch{return [false,false,false];}
     }
     let previousButtons=id==='C03'?gamepadButtons():[];
     if(id==='C03')document.addEventListener('visibilitychange',syncSuspension);
