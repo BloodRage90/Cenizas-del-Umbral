@@ -262,7 +262,9 @@ test('C03 corrige la posición histórica y permite caminar del Nudo al Monaster
     [1290, 690],
     [1390, 651],
     [1500, 580],
-    [1485, 518],
+    [1490, 520],
+    [1450, 472],
+    [1400, 435],
   ]);
   await interact(page, 'Mirador del monasterio');
   await choice(page, 'Continuar al monasterio').click();
