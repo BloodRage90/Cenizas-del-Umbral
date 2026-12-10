@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinemáticas · Web DEV</title>
+  <link id="bell-styles" rel="stylesheet" href="chapter.css" media="not all">
+  <link rel="stylesheet" href="../dev.css">
+  <script defer src="character-data.js"></script>
+  <script defer src="hero-visuals.js"></script>
+  <script defer src="prologue-cinema.js"></script>
+  <script defer src="bell-cinema.js"></script>
+  <script defer src="cinematics-dev.js"></script>
+  <script defer src="build-info.js"></script>
+</head>
+<body class="dev-cinema">
+  <main class="wrap single">
+    <a href="../">Volver a la sala</a>
+    <h1>Cinemáticas</h1>
+    <label for="cinema-hero">Protagonista</label>
+    <select id="cinema-hero"></select>
+    <div class="cinema-choices">
+      <button type="button" data-cinema="C01">C01 · Prólogo</button>
+      <button type="button" data-cinema="C02">C02 · Valdara</button>
+      <button type="button" data-cinema="C03">C03 · Las voces no saben responder</button>
+      <button type="button" data-cinema="bell">La campana del paso</button>
+    </div>
+    <p role="status" id="cinema-status"></p>
+  </main>
+</body>
+</html>

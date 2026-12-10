@@ -1,0 +1,77 @@
+name: Web DEV
+
+on:
+  push:
+    branches: [feature/intervencion-16-2-web-dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cenizas-web-dev
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Empaquetar y comprobar Web DEV
+    if: github.ref == 'refs/heads/feature/intervencion-16-2-web-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build-web-dev.cjs "$RUNNER_TEMP/web-dev"
+      - run: node --test --test-reporter=dot tests/web-dev/access.test.cjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --config playwright.web-dev.config.cjs
+        env:
+          WEB_DEV_DIR: ${{ runner.temp }}/web-dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dev-${{ github.sha }}
+          path: ${{ runner.temp }}/web-dev/
+          if-no-files-found: error
+
+  deploy:
+    name: Actualizar vista previa protegida
+    if: github.ref == 'refs/heads/feature/intervencion-16-2-web-dev' && vars.WEB_DEV_DEPLOY_APPROVAL == 'access-verified-16.2'
+    needs: package
+    environment: web-dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      WEB_DEV_PAGES_PROJECT: ${{ vars.WEB_DEV_PAGES_PROJECT }}
+      WEB_DEV_ACCESS_TEAM: ${{ vars.WEB_DEV_ACCESS_TEAM }}
+      WEB_DEV_ACCESS_APP_ID: ${{ vars.WEB_DEV_ACCESS_APP_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dev-${{ github.sha }}
+          path: ${{ runner.temp }}/web-dev
+      - name: Comprobar Access y subir solo a la rama de vista previa dev
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node scripts/verify-web-dev-access.cjs
+          npx --yes wrangler@4.173.0 pages deploy "$RUNNER_TEMP/web-dev" \
+            --project-name "$WEB_DEV_PAGES_PROJECT" --branch dev \
+            --commit-hash "$GITHUB_SHA" --commit-dirty=false
+          for attempt in 1 2 3; do
+            if node scripts/verify-web-dev-access.cjs "$GITHUB_SHA"; then exit 0; fi
+            sleep 5
+          done
+          exit 1

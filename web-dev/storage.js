@@ -1,0 +1,30 @@
+'use strict';
+(() => {
+  const namespace = 'cenizas-web-dev:';
+  const modeKey = namespace + 'mode';
+  const scenarioPrefix = namespace + 'scenario:';
+  const scenario = sessionStorage.getItem(modeKey) === 'scenario';
+  const storage = scenario ? sessionStorage : localStorage;
+  const prefix = scenario ? scenarioPrefix : namespace + 'campaign:';
+
+  window.CenizasDevStorage = Object.freeze({
+    getItem: (key) => storage.getItem(prefix + key),
+    setItem: (key, value) => storage.setItem(prefix + key, value),
+    removeItem: (key) => storage.removeItem(prefix + key),
+  });
+
+  window.CenizasWebDev = Object.freeze({
+    startCampaign() {
+      sessionStorage.removeItem(modeKey);
+    },
+    startScenario(character, state) {
+      for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
+        const key = sessionStorage.key(i);
+        if (key.startsWith(scenarioPrefix)) sessionStorage.removeItem(key);
+      }
+      sessionStorage.setItem(scenarioPrefix + 'cenizas-character-v1', JSON.stringify(character));
+      sessionStorage.setItem(scenarioPrefix + 'cenizas-campaign-v2', JSON.stringify(state));
+      sessionStorage.setItem(modeKey, 'scenario');
+    },
+  });
+})();

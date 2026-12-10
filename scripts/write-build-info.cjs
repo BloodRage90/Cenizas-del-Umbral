@@ -20,5 +20,6 @@ const info = {
   generatedAt: new Date().toISOString(),
   channel: process.env.PREVIEW_CHANNEL || 'local',
 };
-fs.writeFileSync(path.join(root, 'dist', 'build-info.json'), `${JSON.stringify(info, null, 2)}\n`);
+const target = process.env.BUILD_INFO_PATH || path.join(root, 'dist', 'build-info.json');
+fs.writeFileSync(target, `${JSON.stringify(info, null, 2)}\n`);
 console.log(JSON.stringify(info));

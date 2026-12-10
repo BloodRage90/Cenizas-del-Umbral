@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.55 system-ui, sans-serif;
+  color: #f5edd5;
+  background: #0a1713;
+  --sand: #e6c479;
+  --muted: #bfc9bc;
+  --border: #42574b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--sand); }
+.wrap { width: min(100% - 2rem, 1120px); margin-inline: auto; }
+.hero {
+  background:
+    linear-gradient(90deg, #091611f7 0%, #091611c7 42%, #0916112b 100%),
+    linear-gradient(0deg, #0a1713 0%, transparent 45%),
+    url("game/scenes/bosque.webp") center 48% / cover;
+  border-bottom: 1px solid var(--border);
+  padding: clamp(2rem, 7vw, 6rem) 0 clamp(2rem, 5vw, 4rem);
+}
+.eyebrow { color: var(--sand); font-weight: 700; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.05; margin: 0; }
+h1 { font-size: clamp(2.7rem, 8vw, 6.5rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+.version { color: #e1e6d9; font: .86rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; max-width: 52ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.6rem; }
+button, select, .button {
+  min-height: 44px;
+  border-radius: .45rem;
+  border: 1px solid #718274;
+  background: #10251c;
+  color: inherit;
+  padding: .55rem .85rem;
+  font: inherit;
+}
+button, .button { cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; font-weight: 650; }
+button.primary, .button.primary { background: var(--sand); border-color: var(--sand); color: #142019; }
+:focus-visible { outline: 3px solid #fff0b1; outline-offset: 3px; }
+.layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; padding: 1.5rem 0 2.5rem; }
+.card { border: 1px solid var(--border); border-radius: .65rem; padding: clamp(1rem, 2.4vw, 1.6rem); min-width: 0; background: #12241c; }
+.card p { margin: .25rem 0; color: var(--muted); }
+.card p:empty { display: none; }
+form, .sound { display: grid; gap: .65rem; }
+form { margin-top: 1rem; }
+select, audio { width: 100%; min-width: 0; }
+label { font-weight: 650; }
+.labs { display: grid; gap: .65rem; }
+.lab { color: #fff3d8; text-decoration: none; }
+.lab p { color: #e6e8d9; }
+.lab:hover { border-color: var(--sand); }
+.combat { background: linear-gradient(90deg,#11251bed,#11251b9e), url("game/scenes/criptas.webp") center / cover; }
+.walk { background: linear-gradient(90deg,#11251bf2,#11251b9e), url("game/scenes/plaza-forest.webp") center / cover; }
+.cinema { background: linear-gradient(90deg,#11251bf2,#11251b9e), url("game/scenes/montana.webp") center / cover; }
+.sound { grid-column: 1 / -1; }
+.cinema-choices { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1rem 0; }
+.single { padding-block: 2rem; }
+.single h1 { font-size: clamp(2.4rem, 8vw, 4rem); margin-block: 1rem; }
+@media (max-width: 650px) {
+  .layout { grid-template-columns: 1fr; }
+  .hero { background-position: center, center, 58% 48%; }
+}
+.dev-cinema .c01-controls label { display: none; }
