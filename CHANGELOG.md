@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-10 · Intervención 13 · consolidación selectiva SNES
+
+- Se recuperó de forma aislada la cadena `a472cf3` → C120 y se integró solo el
+  comportamiento verificable de J01/C02, sin importar el historial privado.
+- J01 ahora resuelve al cerrar ambas ruedas, es idempotente y repara snapshots
+  antiguos; se añadió regresión unitaria y E2E para C02 y guardados previos.
+- La transición de Valdara normaliza evidencias sin duplicarlas y conserva las
+  claves `cenizas-character-v1` y `cenizas-campaign-v2`.
+- CI conserva sus validaciones y usa caché/reintentos para la instalación de
+  medios, con margen adicional para la primera descarga del SoundFont.
+- Pendientes: C03 móvil y cualquier contenido privado de Libros II–VI; `main` y
+  el Site no se modificaron.
+
 ## 2026-12-09 · Auditoría de recuperación y consolidación
 
 - Se verificó el estado de `main`, la línea base SNES, `feature/dot-recovery-c120`
