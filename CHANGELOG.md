@@ -10,6 +10,9 @@
   claves `cenizas-character-v1` y `cenizas-campaign-v2`.
 - CI conserva sus validaciones y usa caché/reintentos para la instalación de
   medios, con margen adicional para la primera descarga del SoundFont.
+- La rama de consolidación quedó validada por GitHub Actions (`48532558022`):
+  Playwright de cuatro viewports y los pasos de empaquetado finalizaron en
+  verde; CI dejó un preview aislado, sin publicar el Site.
 - Pendientes: C03 móvil y cualquier contenido privado de Libros II–VI; `main` y
   el Site no se modificaron.
 

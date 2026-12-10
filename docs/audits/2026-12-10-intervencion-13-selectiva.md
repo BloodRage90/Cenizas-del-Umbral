@@ -45,6 +45,11 @@ Fecha: 2026-12-10 · rama: `feature/snes-gameplay-consolidation`
   `landscape-667` y `mobile-390`; sin errores de consola en las pruebas de
   entrada.
 - Run remoto previo de la rama recuperada: `48382877261` (verde, SHA
-  `c5f8d786`). El run del nuevo respaldo se registrará después del `push` de
-  `feature/snes-gameplay-consolidation`; no se presenta como verde antes de
-  que GitHub lo confirme.
+  `c5f8d786`).
+- Run remoto de esta rama: `48532558022` (verde, SHA `7fb0b5a`; los 16 pasos
+  del job terminaron correctamente, incluido Playwright de cuatro viewports).
+  [Ver ejecución en GitHub](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48532558022).
+- Preview aislado generado por CI: artefacto
+  `cenizas-preview-7fb0b5ae1585d66e54f6808b75e3f4bf833f09dd`, disponible hasta
+  el 24 de diciembre de 2026, SHA-256
+  `64b6f927bfd344435263792021be3cdcea24050f094f3f9182746adca55eb72d`.
