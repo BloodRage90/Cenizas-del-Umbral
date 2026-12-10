@@ -11,5 +11,5 @@ assert(index.includes('prologue-cinema.js'));
 assert(menu.includes('window.CenizasPrologue?.playC01'));
 assert(chapter.includes('playC02')&&chapter.includes('c02Seen')&&chapter.includes('forestUnlocked'));
 assert(chapter.includes('Vuelve a la plaza')&&chapter.includes('c02Pending'));
-assert(chapter.includes('J04–J07 remain'));
+assert(chapter.includes('J05–J07 remain'));
 console.log('PASS: C01/C02 are playable, captioned, skippable cinematic sequences using existing media.');

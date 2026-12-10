@@ -45,3 +45,11 @@ Estas reglas aplican a Codex, Dot y cualquier agente que contribuya al repositor
   commits, archivos, pruebas reales, estado de CI/preview, pendientes y decisión
   requerida. Dot coordina y revisa; Codex implementa y corrige. Si no hay canal
   directo, transferir mediante GitHub y los documentos de producción.
+
+## Distribución Web y Android
+
+- Mantener un único código fuente en GitHub. El desarrollo y la compilación se realizan desde la nube.
+- La distribución oficial contempla Web HTML5/PWA y una APK de Android mediante Capacitor o una tecnología equivalente compatible con Phaser.
+- Considerar en cada cambio escritorio y móvil, recursos disponibles sin conexión, controles táctiles, teclado y mandos físicos, orientación horizontal, distintas resoluciones, pantalla completa, suspensión y reanudación, y audio compatible con Android.
+- Conservar `cenizas-character-v1`, `cenizas-campaign-v2` y `cenizas-valdara-v1`. Diseñar la exportación e importación de partidas para el intercambio entre Web y APK. Separar el motor de los adaptadores de plataforma y evitar dependencias que dificulten el empaquetado.
+- La APK privada se evalúa después de aceptar funcionalmente los libros I y II. Su generación y los cambios de infraestructura requieren un encargo específico. Google Play, los servicios de pago, `main` y el Site oficial requieren autorización expresa del propietario.

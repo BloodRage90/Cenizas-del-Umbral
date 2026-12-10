@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10 · Intervención 16 · C03 y continuidad del Bosque
+
+- Tras resolver J04 se puede reproducir u omitir «Las voces no saben responder». La recarga recupera el plano pendiente desde el sendero seguro y el diario permite volver a ver la escena.
+- El mirador sigue comunicando con el patio del Monasterio. La ruta está disponible aunque se omita J04.
+- Añadida una revisión directa de C03 con los seis protagonistas y registrados los criterios de distribución Web y Android.
+
 ## 2026-12-10 · Intervención 15 · Conciliación de Valdara y Bosque
 
 - Mara es hermana de Sereth. Su registro acredita la muerte antes de la revelación y los guardados históricos conservan la prueba y la bitácora.

@@ -1,4 +1,4 @@
-/* global localStorage, crypto */
+/* global localStorage, crypto, navigator, window, Event */
 const { test, expect } = require('@playwright/test');
 const R = require('../../dist/combat.js');
 
@@ -98,15 +98,53 @@ async function startJ04(page) {
   await expect(page.locator('#warning')).toContainText('Aísla los focos');
 }
 
-async function claimJ04(page, victory) {
+async function claimJ04(page, victory, watchC03 = false) {
   await action(page, 'Continuar').click();
   await expect(page.locator('#speaker')).toHaveText('El Nudo se deshace');
-  await choice(page, 'Continuar al mirador').click();
+  expect((await readSave(page)).book2.c03).toEqual({ version: 1, status: 'pending', beat: null });
+  if (watchC03) {
+    await choice(page, 'Ver C03 · Las voces no saben responder').click();
+    const cinema = page.locator('#cinematic-c03');
+    const next = cinema.getByRole('button', { name: 'Continuar', exact: true });
+    const narration = cinema.locator('[aria-live=polite]');
+    await expect(narration).toHaveCount(1);
+    await expect(cinema.locator('canvas.c01-actor.hero')).toBeVisible();
+    await expect(cinema.locator('canvas.c01-actor.elara')).toBeVisible();
+    await expect(cinema.locator('canvas.c01-actor.iria')).toHaveCount(0);
+    await cinema.getByRole('button', { name: 'Pausar', exact: true }).click();
+    await expect(cinema.locator('.c01-scene')).toHaveAttribute('data-paused', 'true');
+    await cinema.getByRole('button', { name: 'Reanudar', exact: true }).click();
+    await expect(cinema.locator('.c01-scene')).toHaveAttribute('data-paused', 'false');
+    await page.keyboard.press('ArrowRight');
+    await expect(cinema.getByRole('heading')).toHaveText('Las palabras del claro');
+    expect((await readSave(page)).book2.c03).toMatchObject({ status: 'pending', beat: 1 });
+    await page.reload();
+    await choice(page, 'Reanudar C03').click();
+    await expect(cinema.getByRole('heading')).toHaveText('Las palabras del claro');
+    expect((await readSave(page)).position).toEqual({ x: 900, y: 635 });
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(cinema.getByRole('heading')).toHaveText('Una pregunta pendiente');
+    await page.keyboard.press('Space');
+    await expect(cinema.getByRole('heading')).toHaveText('El camino al monasterio');
+    await next.click();
+  } else {
+    await choice(page, 'Ver C03 · Las voces no saben responder').click();
+    const skip = page.locator('#cinematic-c03').getByRole('button', { name: 'Saltar escena' });
+    if ((await page.evaluate(() => navigator.maxTouchPoints)) > 0) {
+      await skip.tap();
+    } else {
+      await skip.click();
+    }
+  }
   await page.reload();
   await expect(page.locator('#loading')).toBeHidden();
   await expect(page.locator('#interact')).not.toHaveText(/Nudo/);
   const state = await readSave(page);
   expect(state.combat).toBeNull();
+  expect(state.place).toBe('bosque');
+  expect(state.position).toEqual({ x: 900, y: 635 });
+  expect(state.book2.c03).toEqual({ version: 1, status: watchC03 ? 'completed' : 'skipped' });
   expect(state.book2.j04Closure).toMatchObject({ victory, artStatus: 'provisional' });
   expect(state.items.filter((item) => item === 'Amuleto del foco')).toHaveLength(1);
   expect(state.gold).toBe(24);
@@ -127,7 +165,7 @@ test('J04 muestra avisos en silencio y permite aislar los focos tras recargar', 
   await expect(page.locator('#warning')).toHaveText('El Nudo prepara un barrido de raíces.');
   expect((await readSave(page)).combat.j04Foci).toEqual(['ceramica']);
   await action(page, 'Aislar foco de pizarra').click();
-  await claimJ04(page, 'foci');
+  await claimJ04(page, 'foci', true);
 });
 
 test('J04 puede resolverse por daño sin aislar focos', async ({ page }) => {
@@ -155,5 +193,84 @@ test('el sendero al Monasterio permite dejar J04 pendiente', async ({ page }) =>
   await interact(page, 'Mirador del monasterio');
   await choice(page, 'Continuar al monasterio').click();
   await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
-  expect((await readSave(page)).book2.j04Closure).toBeUndefined();
+  const save = await readSave(page);
+  expect(save.book2.j04Closure).toBeUndefined();
+  expect(save.book2.c03).toBeUndefined();
+  expect(save.position).toEqual({ x: 800, y: 930 });
+});
+
+async function position(page) {
+  // Request the same snapshot the game takes on navigation, without changing the save.
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  return (await readSave(page)).position;
+}
+
+async function followPath(page, waypoints) {
+  const box = await page.locator('#joystick').boundingBox();
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const radius = box.width * 0.32;
+  for (const [x, y] of waypoints) {
+    await page.mouse.move(center.x, center.y);
+    await page.mouse.down();
+    try {
+      await expect
+        .poll(
+          async () => {
+            const current = await position(page);
+            const distance = Math.hypot(x - current.x, y - current.y);
+            if (distance <= 8) return true;
+            const scale = radius / Math.max(26, distance);
+            await page.mouse.move(
+              center.x + (x - current.x) * scale,
+              center.y + (y - current.y) * scale,
+            );
+            return false;
+          },
+          { intervals: [80], timeout: 8000 },
+        )
+        .toBe(true);
+    } finally {
+      await page.mouse.up();
+    }
+  }
+}
+
+test('C03 corrige la posición histórica y permite caminar del Nudo al Monasterio', async ({
+  page,
+}) => {
+  await loadCheckpoint(
+    page,
+    {
+      place: 'bosque',
+      position: { x: 778, y: 896 },
+      items: ['Amuleto del foco'],
+      book2: {
+        j04Closure: { version: 1, victory: 'damage' },
+        c03: { version: 1, status: 'pending', beat: 2 },
+      },
+    },
+    { forest: true },
+  );
+  await expect(choice(page, 'Reanudar C03')).toBeVisible();
+  expect((await readSave(page)).position).toEqual({ x: 900, y: 635 });
+  await choice(page, 'Omitir C03 y continuar al mirador').click();
+  await followPath(page, [
+    [1040, 667],
+    [1080, 688],
+    [1160, 726],
+    [1290, 690],
+    [1390, 651],
+    [1500, 580],
+    [1485, 518],
+  ]);
+  await interact(page, 'Mirador del monasterio');
+  await choice(page, 'Continuar al monasterio').click();
+  await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden();
+  const save = await readSave(page);
+  expect(save.position).toEqual({ x: 800, y: 930 });
+  expect(save.book2.c03.status).toBe('skipped');
+  expect(save.items.filter((item) => item === 'Amuleto del foco')).toHaveLength(1);
+  await expect(page.locator('#cinematic-c03')).toHaveCount(0);
 });

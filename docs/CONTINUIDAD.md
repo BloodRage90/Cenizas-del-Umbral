@@ -32,3 +32,11 @@ Estos documentos de Google no se incluyen en el repositorio. Requieren acceso a 
 
 - Guion: https://docs.google.com/document/d/1vl3B80VaJUUHUJt-UmWVYrgq5Nrg7rbGvcPrMKE68lI/edit
 - Bestiario: https://docs.google.com/document/d/1xeHq1GAqP45JTVcYzQp_SKiD9y42r6XfCCSm7vrle7Q/edit
+
+## Distribución
+
+La Web HTML5/PWA y Android comparten el código de GitHub. El desarrollo y la
+compilación se hacen en la nube. Consultar las reglas de distribución de
+[AGENTS.md](../AGENTS.md) antes de incorporar dependencias o cambiar el guardado.
+La evaluación de una compilación Android privada se abre tras la aceptación
+funcional de los libros I y II. La compilación requiere un encargo específico.

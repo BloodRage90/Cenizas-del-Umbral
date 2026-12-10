@@ -41,7 +41,7 @@
     {id:'C01',title:'La cera y el silencio',from:'MQ-00',to:'MQ-01',seconds:[75,75],status:'implemented-runtime',trigger:'new-game',requires:['no-character']},
     {id:'C-J01',title:'La rueda que se detiene',from:'J01',to:'V-05',seconds:[18,25],status:'roadmap',trigger:'j01-victory'},
     {id:'C02',title:'La carta conserva una copia',from:'V-05',to:'MQ-02',seconds:[110,110],status:'implemented-runtime',trigger:'return-to-plaza-and-elara-meeting',notAutomatic:true},
-    {id:'C03',title:'Las voces no saben responder',from:'J04',to:'MQ-03',seconds:[60,90],status:'roadmap'},
+    {id:'C03',title:'Las voces no saben responder',from:'J04',to:'MQ-03',seconds:[60,90],status:'implemented-provisional'},
     {id:'C04',title:'El precio de obedecer',from:'J02',to:'MQ-04',seconds:[120,180],status:'roadmap'},
     {id:'C05',title:'El peso de los nombres',from:'J05',to:'MQ-05',seconds:[60,120],status:'roadmap'},
     {id:'C06',title:'Nadie ocupa el lugar de nadie',from:'J06',to:'MQ-06',seconds:[90,120],status:'roadmap'},

@@ -16,6 +16,12 @@
       {title:'Pruebas para los vivos',eyebrow:'MAELA · LA PLAZA',text:'Elara deja una copia con Maela. Las familias tendrán una prueba aunque nadie vuelva.',asset:'scenes/intro-pixel-plaza.webp',kind:'image',seconds:20,actors:['elara','letter']},
       {title:'Una copia más',eyebrow:'ELARA · PRIMERA PISTA',text:'Elara guarda una segunda copia de quienes autorizaron los traslados. Dice que es diligencia de guardia. La decisión parece razonable.',asset:'scenes/intro-pixel-umbral.webp',kind:'image',seconds:20,actors:['elara','letter']},
       {title:'El bosque espera',eyebrow:'SALIDA DE VALDARA',text:'La puerta al bosque queda abierta. Elara se une a tu camino y el siguiente nombre aparece en el diario.',asset:'scenes/bosque.webp',kind:'image',seconds:20,actors:['hero','elara']}
+    ],
+    C03:[
+      {title:'Las voces no saben responder',eyebrow:'BOSQUE · DESPUÉS DEL NUDO',text:'El sendero firme se aleja de los dos focos. Entre las raíces queda ceniza inmóvil. El diapasón deja de vibrar.',asset:'scenes/bosque.webp',kind:'image',seconds:20,actors:['hero','elara'],shot:'roots'},
+      {title:'Las palabras del claro',eyebrow:'ELARA · A ORILLAS DEL RÍO',text:'La voz repitió palabras que ya había oído. Cuando Elara se aparta del agua, espera un instante y sigue sin responderle.',asset:'scenes/bosque.webp',kind:'image',seconds:20,actors:['hero','elara'],shot:'river'},
+      {title:'Una pregunta pendiente',eyebrow:'BOSQUE · SENDA AL MIRADOR',text:'Elara mira hacia el monasterio. Allí preguntará quién ordenó llevar la carga a sus puertas.',orderText:'Elara coteja las marcas del camino con la orden de entrega y guarda la prueba. Preguntará quién autorizó la carga al hablar con quien la recibió.',iriaText:' Iria anota dónde termina el eco.',asset:'scenes/bosque.webp',kind:'image',seconds:18,actors:['hero','elara','iria'],shot:'trail'},
+      {title:'El camino al monasterio',eyebrow:'MIRADOR · MONASTERIO DE CENIZA',text:'Desde el mirador se distingue el monasterio. El agua queda atrás. Los sonidos que llegan del patio tienen una causa visible.',asset:'scenes/monasterio.webp',kind:'image',seconds:17,actors:[],shot:'patio'}
     ]
   };
   let active=false;
@@ -29,12 +35,13 @@
       '.c01-scene[data-beat="0"] .c01-scene-bg{transform:scale(1.03)}.c01-scene[data-beat="1"] .c01-scene-bg{transform:scale(1.08)}.c01-scene[data-beat="2"] .c01-scene-bg{transform:scale(1.12)}.c01-scene[data-beat="3"] .c01-scene-bg{transform:scale(1.06)}.c01-scene[data-beat="4"] .c01-scene-bg{transform:scale(1.14)}',
       '.c01-copy{display:grid;gap:6px;padding:16px 20px 18px;background:linear-gradient(180deg,#0d261ef5,#071410fa);border-top:1px solid #c9a85d77}.c01-copy small{font:10px/1.3 system-ui,sans-serif;letter-spacing:.2em;color:#e2bd72}.c01-copy h2{margin:0;font:clamp(22px,3vw,34px) Georgia,serif;color:#f8edd4}.c01-copy p{margin:0;max-width:900px;color:#c5d2c5;font:15px/1.45 system-ui,sans-serif;min-height:2.9em}.c01-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.c01-controls button{min-height:44px;padding:9px 15px;border:1px solid #d6b56a;background:#173a2f;color:#f8e8bd;border-radius:9px;font-weight:600}.c01-controls button.primary{background:linear-gradient(180deg,#f4d581,#c18a41);color:#172b22;border-color:#ffe6a4}.c01-controls label{display:flex;align-items:center;gap:7px;color:#b7c9b9;font:12px system-ui,sans-serif;margin-left:auto}.c01-controls input{accent-color:#d8b568}.c01-progress{position:absolute;left:18px;right:18px;bottom:12px;height:3px;border-radius:4px;background:#ffffff26;overflow:hidden}.c01-progress i{display:block;height:100%;width:0;background:#e4c274;transition:width .2s}.c01-captions{position:absolute;left:7%;right:7%;bottom:7%;padding:8px 14px;border-radius:8px;background:#050b09b8;color:#fff6df;text-align:center;font:clamp(14px,2vw,19px)/1.35 Georgia,serif;text-shadow:0 2px 4px #000;min-height:1.4em}.c01-dialog video{width:100%;height:100%;object-fit:cover}.c01-dialog video::cue{background:#050b09dd;color:#fff6df}.c01-dialog .close-c01{position:absolute;right:12px;top:10px;z-index:4;min-width:40px;min-height:40px;border:1px solid #f8eac4aa;border-radius:50%;background:#0b2119cc;color:#fff2cc;font-size:22px}.c01-dialog [hidden]{display:none!important}@keyframes c01-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}',
       '@media(max-width:650px){.c01-dialog{width:calc(100vw - 12px);height:calc(100dvh - 12px);border-radius:12px}.c01-copy{padding:11px 12px 13px}.c01-copy p{font-size:13px;min-height:3.3em}.c01-controls label{margin-left:0}.c01-captions{left:4%;right:4%;bottom:9%;font-size:14px}.c01-actor.hero{left:25%}.c01-actor.elara{right:18%}}',
-      '@media(prefers-reduced-motion:reduce){.c01-scene-bg{transition:none!important;transform:none!important}}'
+      '#cinematic-c03 .c01-scene-bg{animation:c03-pan 8s ease-out both;transform-origin:var(--c03-focus,50% 58%)}#cinematic-c03 .c01-scene[data-shot=roots]{--c03-focus:49% 77%}#cinematic-c03 .c01-scene[data-shot=river]{--c03-focus:23% 60%}#cinematic-c03 .c01-scene[data-shot=trail]{--c03-focus:87% 49%}#cinematic-c03 .c01-scene[data-shot=patio]{--c03-focus:50% 21%}#cinematic-c03 .c01-scene[data-paused=true] .c01-scene-bg{animation-play-state:paused}#cinematic-c03 .c01-actor{bottom:28%}#cinematic-c03 .c01-actor.iria{right:13%;bottom:24%;width:clamp(65px,11vw,136px)}@media(max-width:650px) and (orientation:portrait){#cinematic-c03 .c01-actor{bottom:41%}#cinematic-c03 .c01-actor.iria{right:6%;bottom:39%}}#cinematic-c03 .close-c01{min-width:44px;min-height:44px}@keyframes c03-pan{from{transform:scale(1.19)}to{transform:scale(1.04)}}',
+      '@media(prefers-reduced-motion:reduce){.c01-scene-bg,#cinematic-c03 .c01-scene-bg{animation:none!important;transition:none!important;transform:none!important}}'
     ].join('');document.head.append(css);
   }
   const sourceForActor=(kind,character)=>kind==='elara'?'guard.webp':kind==='hero'?(window.CenizasHeroVisuals?.profile?.(character||{class:'Guerrero'})?.textureKey==='hero-mage'?'identity-mage-pixel.webp':'hero-vigilia.webp'):kind==='letter'?'scenes/intro-pixel-umbral.webp':null;
   function actorImg(kind,character){const src=sourceForActor(kind,character);if(!src)return '';return '<img class="c01-actor '+kind+'" src="'+src+'" alt="'+(kind==='elara'?'Elara':kind==='hero'?'Protagonista':'Registro de nombres')+'">';}
-  async function c02Frames(character){
+  async function approvedFrames(character,withIria){
     const visuals=window.CenizasHeroVisuals;
     await visuals.atlasReady;
     const profile=visuals.profile(character||{});
@@ -43,6 +50,7 @@
       hero:{file:hero.walkFile,grid:hero.walkGrid,row:hero.directions.down.row,column:hero.walkRest},
       elara:{file:'elara-walk.webp',grid:[4,4],row:0,column:1}
     };
+    if(withIria)sources.iria={file:'npc-atlas.webp',grid:[2,2],row:1,column:1};
     return Object.fromEntries(await Promise.all(Object.entries(sources).map(async ([kind,{file,grid,row,column}])=>{
       const image=new Image();
       image.src=file;
@@ -59,35 +67,70 @@
   function createDialog(id){
     style();const dialog=document.createElement('dialog');dialog.id='cinematic-'+id.toLowerCase();dialog.className='c01-dialog';dialog.setAttribute('aria-labelledby',id+'-title');
     dialog.innerHTML='<button type="button" class="close-c01" data-close-c01 aria-label="Cerrar cinemática">×</button><div class="c01-layout"><div class="c01-scene" data-beat="0"><img class="c01-scene-bg" alt="" width="1280" height="720"><div class="c01-actors"></div><div class="c01-vignette"></div><div class="c01-captions" aria-live="polite"></div><div class="c01-progress"><i></i></div></div><div class="c01-copy"><small class="c01-eyebrow"></small><h2 id="'+id+'-title"></h2><p class="c01-text"></p><div class="c01-controls"><button type="button" class="primary" data-next-c01>Continuar</button><button type="button" data-pause-c01>Pausar</button><button type="button" data-skip-c01>Saltar prólogo</button><label><input type="range" min="0" max="1" step=".05" value=".7" data-volume-c01> Música</label></div></div></div>';
-    if(id==='C02'){
+    if(id!=='C01'){
       dialog.querySelector('.c01-captions').remove();
       dialog.querySelector('.c01-text').setAttribute('aria-live','polite');
+      if(id==='C03'&&!window.CenizasMusic)dialog.querySelector('[data-volume-c01]').parentElement.hidden=true;
     }
     document.body.append(dialog);return dialog;
   }
-  async function play(id,{character=null,onComplete=()=>{},root=null}={}){
+  async function play(id,{character=null,onComplete=()=>{},onBeat=()=>{},startAt=0,withIria=false,hasOrder=false,root=null}={}){
     if(active)return false;
     active=true;
     let frames={};
-    try{if(id==='C02')frames=await c02Frames(character);}
+    try{if(id!=='C01')frames=await approvedFrames(character,id==='C03'&&withIria);}
     catch(error){active=false;throw error;}
     const list=beats[id]||beats.C01,dialog=createDialog(id),scene=dialog.querySelector('.c01-scene'),bg=dialog.querySelector('.c01-scene-bg'),actors=dialog.querySelector('.c01-actors'),caption=dialog.querySelector('.c01-captions'),eyebrow=dialog.querySelector('.c01-eyebrow'),title=dialog.querySelector('h2'),text=dialog.querySelector('.c01-text'),next=dialog.querySelector('[data-next-c01]'),pause=dialog.querySelector('[data-pause-c01]'),skip=dialog.querySelector('[data-skip-c01]'),bar=dialog.querySelector('.c01-progress i'),volume=dialog.querySelector('[data-volume-c01]');
-    let index=0,paused=false,finished=false,video=null,timer=0,beatStarted=performance.now(),settle,reject;
+    let index=Number.isInteger(startAt)&&startAt>=0&&startAt<list.length?startAt:0;
+    let paused=false,suspendedAt=null,finished=false,video=null,timer=0,beatStarted=performance.now(),settle,reject;
     const completion=new Promise((resolve,fail)=>{settle=resolve;reject=fail;});const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const legacySkip=root?.querySelector?.('#skip-intro');if(legacySkip)legacySkip.hidden=true;
     if(root){root.hidden=false;root.setAttribute('aria-hidden','false');root.dataset.cinematic=id;}
-    const finish=async(value)=>{if(finished)return;finished=true;clearInterval(timer);video?.pause();window.CenizasTelemetry?.cinematic(id,'complete');if(dialog.open)dialog.close();dialog.remove();if(legacySkip)legacySkip.hidden=false;if(root){root.hidden=true;root.setAttribute('aria-hidden','true');delete root.dataset.cinematic;}active=false;try{await onComplete(value);settle(value);}catch(error){reject(error);}};
-    const render=()=>{beatStarted=performance.now();const beat=list[index];scene.dataset.beat=String(index);eyebrow.textContent=beat.eyebrow;title.textContent=beat.title;text.textContent=beat.text;if(caption)caption.textContent=beat.text;bar.style.width='0%';actors.innerHTML=(beat.actors||[]).filter(kind=>!frames[kind]).map(kind=>actorImg(kind,character)).join('');for(const kind of beat.actors||[]){if(frames[kind])actors.append(frames[kind]);}if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C02'?'':beat.title;next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));};
+    const finish=async(value)=>{if(finished)return;finished=true;clearInterval(timer);document.removeEventListener('visibilitychange',syncSuspension);video?.pause();window.CenizasTelemetry?.cinematic(id,'complete');if(dialog.open)dialog.close();dialog.remove();if(legacySkip)legacySkip.hidden=false;if(root){root.hidden=true;root.setAttribute('aria-hidden','true');delete root.dataset.cinematic;}active=false;try{await onComplete(value);settle(value);}catch(error){reject(error);}};
+    const render=()=>{beatStarted=performance.now();const beat=list[index];scene.dataset.beat=String(index);scene.dataset.shot=beat.shot||'';eyebrow.textContent=beat.eyebrow;title.textContent=beat.title;text.textContent=(hasOrder&&beat.orderText||beat.text)+(withIria&&beat.iriaText||'');if(caption)caption.textContent=beat.text;bar.style.width='0%';actors.innerHTML=(beat.actors||[]).filter(kind=>!frames[kind]).map(kind=>actorImg(kind,character)).join('');for(const kind of beat.actors||[]){if(frames[kind])actors.append(frames[kind]);}if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C01'?beat.title:'';if(id==='C03'&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation='';}next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
     const nextBeat=()=>{if(video&&!video.ended&&!reduced)return;if(index>=list.length-1){finish(true);return;}index++;render();};
-    next.onclick=nextBeat;skip.textContent=id==='C01'?'Continuar al creador':'Saltar escena';skip.onclick=()=>finish(false);pause.onclick=()=>{paused=!paused;if(video)paused?video.pause():video.play().catch(()=>{});pause.textContent=paused?'Reanudar':'Pausar';};volume.oninput=()=>{const level=Number(volume.value);window.CenizasMusic?.volume?.(level);};dialog.querySelector('[data-close-c01]').onclick=()=>finish(false);
-    const onKey=e=>{if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&!(id==='C02'&&e.key!=='ArrowRight'&&e.target.tagName==='BUTTON')){e.preventDefault();if(!next.disabled)nextBeat();}};window.addEventListener('keydown',onKey);
+    function syncSuspension(){
+      const suspended=paused||(id==='C03'&&document.hidden),now=performance.now();
+      if(suspended&&suspendedAt===null)suspendedAt=now;
+      if(!suspended&&suspendedAt!==null){beatStarted+=now-suspendedAt;suspendedAt=null;}
+      scene.dataset.paused=String(suspended);
+    }
+    function togglePause(){
+      paused=!paused;syncSuspension();
+      if(video)paused?video.pause():video.play().catch(()=>{});
+      pause.textContent=paused?'Reanudar':'Pausar';
+    }
+    function gamepadButtons(){
+      const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.mapping==='standard');
+      return [0,1,9].map(i=>Boolean(pad?.buttons[i]?.pressed));
+    }
+    let previousButtons=id==='C03'?gamepadButtons():[];
+    if(id==='C03')document.addEventListener('visibilitychange',syncSuspension);
+    next.onclick=nextBeat;skip.textContent=id==='C01'?'Continuar al creador':'Saltar escena';skip.onclick=()=>finish(false);pause.onclick=togglePause;volume.oninput=()=>{const level=Number(volume.value);window.CenizasMusic?.volume?.(level);};dialog.querySelector('[data-close-c01]').onclick=()=>finish(false);
+    const onKey=e=>{if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&!(id!=='C01'&&e.key!=='ArrowRight'&&e.target.tagName==='BUTTON')){e.preventDefault();if(!next.disabled)nextBeat();}};window.addEventListener('keydown',onKey);
     const finishCleanup=finish;dialog.addEventListener('close',()=>{window.removeEventListener('keydown',onKey);if(!finished)finishCleanup(false);});dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
-    dialog.showModal();(id==='C02'?next:skip).focus();window.CenizasTelemetry?.cinematic(id,'start');if(id==='C01')window.CenizasMusic?.enable?.();window.CenizasMusic?.set(id==='C01'?'intro':'plaza',false);render();
+    dialog.showModal();(id==='C01'?skip:next).focus();window.CenizasTelemetry?.cinematic(id,'start');if(id==='C01')window.CenizasMusic?.enable?.();window.CenizasMusic?.set(id==='C01'?'intro':id==='C03'?'bosque':'plaza',false);render();
     /* Non-video beats use authored camera motion only; actor sprites stay still
      * until approved animation assets exist. A click/keyboard still advances. */
-    timer=setInterval(()=>{if(finished||paused)return;const beat=list[index],elapsed=performance.now()-beatStarted;const duration=Math.max(3500,(beat.seconds||8)*1000);bar.style.width=Math.min(100,elapsed/duration*100)+'%';if(beat.kind!=='video'&&elapsed>duration&&!reduced){next.disabled=false;}},120);
+    timer=setInterval(()=>{
+      if(finished)return;
+      if(id==='C03'){
+        const current=gamepadButtons();
+        const [advance,omit,hold]=current.map((pressed,i)=>pressed&&!previousButtons[i]);
+        previousButtons=current;
+        if(document.hidden)return;
+        if(omit){finish(false);return;}
+        if(hold){togglePause();return;}
+        if(advance){nextBeat();return;}
+      }
+      if(suspendedAt!==null)return;
+      const beat=list[index],elapsed=performance.now()-beatStarted;
+      const duration=Math.max(3500,(beat.seconds||8)*1000);
+      bar.style.width=Math.min(100,elapsed/duration*100)+'%';
+      if(beat.kind!=='video'&&elapsed>=duration&&!reduced){if(id==='C03')nextBeat();else next.disabled=false;}
+    },120);
     return completion;
   }
   function playC01(options={}){const root=$('intro-cinema');return play('C01',{...options,root});}
-  root.CenizasPrologue={beats,play,playC01,playC02:options=>play('C02',options)};
+  root.CenizasPrologue={beats,play,playC01,playC02:options=>play('C02',options),playC03:options=>play('C03',options)};
 })(typeof window!=='undefined'?window:globalThis);

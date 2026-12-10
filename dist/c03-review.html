@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las voces no saben responder · Candidato visual</title>
+<style>
+  * { box-sizing: border-box }
+  :root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif }
+  body { min-height: 100dvh; margin: 0; display: grid; align-items: end; color: #f8ebd1;
+    background: linear-gradient(90deg, #071410ed, #07141022), url('scenes/bosque.webp') center / cover #071410 }
+  main { width: min(100%, 45rem); padding: clamp(1.25rem, 6vw, 5rem) }
+  h1 { font: clamp(2.4rem, 7vw, 4.75rem)/1 Georgia, serif; margin: .3em 0 }
+  form { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap }
+  label { display: grid; gap: .25rem }
+  select, button { min-height: 44px; font: inherit; padding: .4rem .75rem; border-radius: .5rem }
+  form button { background: #e3c278; color: #182319; border: 1px solid #ffeaca; cursor: pointer }
+  :focus-visible { outline: 3px solid #fff1bc; outline-offset: 3px }
+  #build-badge { margin: 0 1.25rem 1rem; color: #e3c278; font-size: .75rem }
+</style>
+<script defer src="character-data.js"></script>
+<script defer src="hero-visuals.js"></script>
+<script defer src="prologue-cinema.js"></script>
+<script defer src="c03-review.js"></script>
+<script defer src="build-info.js"></script>
+</head>
+<body>
+<main>
+  <p>C03 · Candidato visual</p>
+  <h1>Las voces no saben responder</h1>
+  <p>La revisión se reproduce en silencio y no modifica la partida.</p>
+  <form id="c03-review">
+    <label>Protagonista <select id="c03-protagonist"></select></label>
+    <button type="submit">Reproducir C03</button>
+  </form>
+  <p role="status" id="c03-review-status"></p>
+</main>
+</body>
+</html>
