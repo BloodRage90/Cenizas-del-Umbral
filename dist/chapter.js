@@ -16,6 +16,12 @@ function syncValdaraEvidence(progress,atCrypts=false){
  progress.items=Array.isArray(progress.items)?progress.items:[];
  const proofs=['Carta sellada','Broche personal de Elara','Folio de sustitución'];
  if(progress.flags.custodian)proofs.push('Registro de traslados','Diapasón');
+  const proofSet=new Set(proofs),seen=new Set();
+  progress.items=progress.items.filter(item=>{
+   if(!proofSet.has(item))return true;
+   if(seen.has(item))return false;
+   seen.add(item);return true;
+  });
  for(const proof of proofs)if(!progress.items.includes(proof))progress.items.push(proof);
 }
 syncValdaraEvidence(state);
@@ -848,9 +854,9 @@ function offerC02(){
 }
 const finishBattleBeforeC02=finishBattle;
 finishBattle=async function(){
- const kind=battle?.s?.kind,result=battle?.s?.result;
+  const kind=battle?.s?.kind,result=battle?.s?.result,practice=battle?.s?.practice===true;
  await finishBattleBeforeC02();
- if(kind==='custodian'&&result==='victory'&&!state.flags.c02Seen){
+  if(kind==='custodian'&&result==='victory'&&!practice&&!state.flags.c02Seen){
   state.flags.c02Pending=true;state.flags.forestUnlocked=false;save();
   toast('Registro recuperado. Vuelve a la plaza y habla con Elara para continuar.');
  }

@@ -94,7 +94,7 @@ function profile(c=defaults,level=1){
  }
 const places=['plaza','taller','criptas','bosque','lindero','embarcadero','molino','monasterio','archivo','enfermeria','capilla','montana','antesala','umbral'];
 Object.values(enemies).forEach(e=>{e.range=1;});
-function fresh(){return {v:2,place:'plaza',flags:{},branch:null,level:1,hp:null,spells:null,potions:2,gold:12,items:[],log:[],combat:null,party:['elara'],allyHP:{elara:16},elaraHP:16,elaraMode:'manual',tactic:'protect',atbMode:'turn',timingMode:'standard',timingWindow:'standard',position:null,pi:0,piMax:Systems.MAX_PI,blockStreak:0,techsUsed:[],techsLearned:['provocar']};}
+function fresh(){return {v:2,place:'plaza',flags:{},branch:null,level:1,hp:null,spells:null,potions:2,gold:12,items:[],log:[],combat:null,book2:{},party:['elara'],allyHP:{elara:16},elaraHP:16,elaraMode:'manual',tactic:'protect',atbMode:'turn',timingMode:'standard',timingWindow:'standard',position:null,pi:0,piMax:Systems.MAX_PI,blockStreak:0,techsUsed:[],techsLearned:['provocar']};}
 function valid(s){return s&&s.v===2&&places.includes(s.place)&&[1,2,3,4,5].includes(s.level)&&s.flags&&typeof s.flags==='object'&&Array.isArray(s.items)&&Array.isArray(s.log)&&Number.isFinite(s.potions)&&Number.isFinite(s.gold);}
 function migrate(raw){
  const base=fresh(),fields=[];
@@ -121,6 +121,8 @@ function migrate(raw){
  s.timingMode=raw.timingMode==='off'?'off':'standard';
  s.timingWindow=['short','standard','wide'].includes(raw.timingWindow)?raw.timingWindow:'standard';
  s.techsLearned=Array.isArray(raw.techsLearned)?raw.techsLearned.filter(x=>typeof x==='string'&&Systems.TECHS[x]).slice(-30):base.techsLearned.slice();
+  s.book2=raw.book2&&typeof raw.book2==='object'&&!Array.isArray(raw.book2)?{...raw.book2}:{};
+  if(raw.book2!==undefined&&(!raw.book2||typeof raw.book2!=='object'||Array.isArray(raw.book2)))fields.push('book2');
  s.position=raw.position&&Number.isFinite(raw.position.x)&&Number.isFinite(raw.position.y)?{x:raw.position.x,y:raw.position.y}:null;
  if(raw.combat!==null&&raw.combat!==undefined){if(raw.combat&&typeof raw.combat==='object'&&Array.isArray(raw.combat.units)&&typeof raw.combat.kind==='string')s.combat=raw.combat;else{s.combat=null;fields.push('combat');}}else s.combat=null;
  return {state:s,changed:fields.length>0||raw.v!==2,invalidFields:fields};
