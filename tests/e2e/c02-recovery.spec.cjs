@@ -7,13 +7,14 @@ const readSave = (page) =>
   page.evaluate((keyName) => JSON.parse(localStorage.getItem(keyName)), key);
 
 async function load(page, state) {
-  await page.goto('/index.html');
+  // A static resource gives us the game origin before any checkpoint autosaves run.
+  await page.goto('/hero-atlas.json');
   const character = { ...R.defaults, playableId: 'guardia', subclass: 'Guardia', gender: 'Hombre' };
   await page.evaluate(
     ({ keyName, payload, character }) => {
       localStorage.setItem(keyName, JSON.stringify(payload));
       localStorage.setItem('cenizas-character-v1', JSON.stringify(character));
-      localStorage.setItem('cenizas-valdara-v1', JSON.stringify({ stage: 4 }));
+      localStorage.setItem('cenizas-valdara-v1', JSON.stringify({ stage: 3 }));
     },
     { keyName: key, payload: state, character },
   );
@@ -159,6 +160,6 @@ test('el registro antiguo conserva la prueba, el inventario y la bitácora', asy
   await expect(paper).not.toContainText(/hija|hermana/);
   await expect.poll(() => readSave(page)).toMatchObject({ items: state.items, log: state.log });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cenizas-valdara-v1')))).toEqual(
-    { stage: 4 },
+    { stage: 3 },
   );
 });

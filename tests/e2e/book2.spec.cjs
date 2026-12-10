@@ -9,7 +9,8 @@ const action = (page, name) =>
   page.locator('#combat-actions').getByRole('button', { name, exact: true });
 
 async function loadCheckpoint(page, fields, flags) {
-  await page.goto('/index.html');
+  // A static resource gives us the game origin before any checkpoint autosaves run.
+  await page.goto('/hero-atlas.json');
   const character = { ...R.defaults, playableId: 'guardia', subclass: 'Guardia', gender: 'Hombre' };
   const state = {
     ...R.fresh(),
