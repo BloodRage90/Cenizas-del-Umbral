@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const html = fs.readFileSync('dist/chapter.html', 'utf8');
+const chapter = fs.readFileSync('dist/chapter.js', 'utf8');
+const order = ['book2-b01.js', 'book2-b01-echo.js', 'book2-b01-trail.js', 'chapter.js'].map(name => html.indexOf(name));
+assert(order.every(index => index >= 0), 'el capítulo carga los módulos B01');
+assert(order[0] < order[1] && order[1] < order[2] && order[2] < order[3], 'B01 se carga antes de chapter.js');
+for (const id of ['b01Marker', 'b01Rope', 'b01Tie', 'b01Bank', 'b01Echo', 'b01Trail']) assert(chapter.includes(id), 'el capítulo publica el punto '+id);
+assert(chapter.includes("state.place==='lindero'"), 'B01 se limita al Lindero');
+assert(chapter.includes("ECHO.advance(state,'retreat')"), 'el eco se cierra al salir de su campo');
+console.log('PASS: B01 se carga en orden, conserva el mapa público y publica cruce, eco y senda.');
