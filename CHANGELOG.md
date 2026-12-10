@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-10 · Intervención 14 · Valdara y Bosque
+
+- Se abrió `feature/snes-book-i-ii-production` desde la consolidación SNES y
+  se documentó la recuperación selectiva sin importar los 158 commits privados.
+- Se integró B01 (cruce del Lindero, eco local, repliegue y senda alta) sobre
+  el mapa público, conservando guardados y la ruta principal.
+- Se añadió J04 como encuentro opcional provisional: dos focos aislables,
+  barrido telegráfico, resolución por focos o daño, control de Elara y
+  recompensa única. El arte final y el canon siguen pendientes de aprobación.
+- La suite queda en 125/125 pruebas Node y 64/64 Playwright en cuatro viewports.
+- C03 no se integra todavía: el candidato privado depende de `explanada`/
+  `exterior`, ausentes en el mapa público, y su incidencia móvil no es
+  reproducible sin ese contrato. No se relajaron sus expectativas.
+
 ## 2026-12-10 · Intervención 13 · consolidación selectiva SNES
 
 - Se recuperó de forma aislada la cadena `a472cf3` → C120 y se integró solo el
