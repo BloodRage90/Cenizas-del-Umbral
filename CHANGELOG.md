@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10 · Intervención 15 · Conciliación de Valdara y Bosque
+
+- Mara es hermana de Sereth. Su registro acredita la muerte antes de la revelación y los guardados históricos conservan la prueba y la bitácora.
+- C02 muestra un fotograma de cada atlas aprobado y ofrece una narración accesible. La ruta al Bosque se habilita al reproducir u omitir la escena después de la reunión con Elara.
+- B01 publica sus puntos de interacción en el Lindero. J04 permite aislar los focos desde la interfaz y guarda el cierre junto al botín. J04 sigue provisional y C03 queda pendiente.
+- Añadidas pruebas de interfaz para recarga, avisos visibles sin audio, recompensa única y acceso al Monasterio.
+
 ## 2026-12-10 · Intervención 14 · Valdara y Bosque
 
 - Se abrió `feature/snes-book-i-ii-production` desde la consolidación SNES y
