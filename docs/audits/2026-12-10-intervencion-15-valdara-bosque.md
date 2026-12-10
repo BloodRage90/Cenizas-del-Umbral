@@ -17,6 +17,9 @@ El candidato de la intervención 14 apuntaba a `explanada` y `exterior`, dos des
 
 ## Ejecuciones
 
-- Herramientas locales: Node 22.14.0, pnpm 11.25.0, Chromium 156.0.8078.79 y FluidSynth 2.4.4. La instalación de Chromium 159 de Playwright recibió HTTP 403 del CDN. Las pruebas locales utilizan el Chromium del entorno.
+- Se usaron Node 22.14.0, pnpm 11.25.0, Chromium 156.0.8078.79 y FluidSynth 2.4.4. La instalación de Chromium 159 de Playwright recibió HTTP 403 del CDN. Las pruebas locales utilizan el Chromium del entorno.
 - `pnpm install --frozen-lockfile` completado. El render de `combat-new` con FluidR3 GM, FluidSynth y FFmpeg generó 152,471 s a 44,1 kHz, −13,7 LUFS y pico verdadero de −1,5 dBFS. Los resultados del render se guardaron en el área de trabajo temporal.
-- `node --test tests/*.cjs`: 125 aprobadas en la primera ejecución.
+- `node scripts/release-preflight.cjs` aprobó la revisión de identidades y las 125 pruebas. La ejecución independiente de `node --test tests/*.cjs` también aprobó las 125.
+- Pasaron `pnpm test:static`, `pnpm lint`, `pnpm format:check`, `pnpm build:info` y `git diff --check`.
+- `pnpm test:e2e` aprobó **88/88** en 8,5 minutos con Chromium del sistema y el render Canvas de Phaser, forzado localmente con `--disable-webgl`. Los tamaños 1280×720, 844×390, 667×375 y 390×844 aprobaron 22 pruebas cada uno. Se conservan las pruebas de los seis protagonistas.
+- En GitHub, el [preflight](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48559865991) aprobó con el SHA de código y pruebas `edb6fd42130421b7b5f360c27f1bae79ca6061af`. La [validación reproducible del mismo SHA](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/48559866268) incluye el render de CI, el Chromium fijado por Playwright y la vista previa aislada.
