@@ -89,9 +89,11 @@ fs.copyFileSync(buildInfo, path.join(target, 'game', 'build-info.json'));
 const assets = fs
   .readdirSync(target, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile());
-if (assets.length > 20000) throw new Error('Se supera el límite de archivos de Pages.');
+if (assets.length > 20000)
+  throw new Error('Se supera el límite de archivos de Workers Static Assets.');
 const largest = Math.max(
   ...assets.map((entry) => fs.statSync(path.join(entry.parentPath, entry.name)).size),
 );
-if (largest > maxAssetBytes) throw new Error('Se supera el límite por archivo de Pages.');
+if (largest > maxAssetBytes)
+  throw new Error('Se supera el límite por archivo de Workers Static Assets.');
 console.log(`WEB DEV · ${assets.length} archivos · máximo ${largest} bytes · ${target}`);

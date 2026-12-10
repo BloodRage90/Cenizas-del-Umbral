@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 · Intervención 16.3 · Web DEV sin medio de pago
+
+- Web DEV se prepara para Cloudflare Workers Free. El Worker comprueba HTTP
+  Basic antes de servir Static Assets, con credenciales en secretos de
+  Cloudflare y vistas previas desactivadas.
+- GitHub Actions verifica las rutas protegidas y la sala en Chromium. El
+  despliegue requiere activar el Worker desde el panel. Consultar la
+  [guía de Web DEV](docs/production/WEB-DEV.md).
+
 ## 2026-12-10 · Intervención 16 · C03 y continuidad del Bosque
 
 - Tras resolver J04 se puede reproducir u omitir «Las voces no saben responder». La recarga recupera el plano pendiente desde el sendero seguro y el diario permite volver a ver la escena.

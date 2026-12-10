@@ -2,7 +2,10 @@ name: Reproducible game validation
 
 on:
   push:
-    branches: ['**']
+    branches:
+      - '**'
+      # Infrastructure-only branch has its own directed Web DEV workflow.
+      - '!feature/intervencion-16-3-web-dev-workers'
   pull_request:
   workflow_dispatch:
 

@@ -2,6 +2,7 @@ name: Release preflight review
 
 on:
   push:
+    branches-ignore: [feature/intervencion-16-3-web-dev-workers]
     paths:
       - 'dist/**'
       - 'tests/**'
