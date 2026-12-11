@@ -2,7 +2,7 @@ name: Release preflight review
 
 on:
   push:
-    branches-ignore: [feature/intervencion-16-3-web-dev-workers]
+    branches-ignore: [feature/intervencion-16-3-web-dev-workers, art/intervencion-17-1-estandar-pixel]
     paths:
       - 'dist/**'
       - 'tests/**'

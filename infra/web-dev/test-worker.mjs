@@ -12,6 +12,8 @@ const paths = [
   '/game/chapter.html',
   '/labs/combat.html',
   '/game/cinematics-dev.html',
+  '/pixel/index.html',
+  '/pixel/cael.png',
   '/artifacts/audio-demos/alternatives/valdara-mix.mp3',
   '/missing.html',
 ];

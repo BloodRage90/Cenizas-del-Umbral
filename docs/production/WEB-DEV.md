@@ -62,6 +62,13 @@ Usar siempre HTTPS y cerrar la sesión privada al terminar. La protección se
 aplica al despliegue, mientras los archivos versionados siguen sujetos a la
 visibilidad que ya tiene el repositorio en GitHub.
 
+## Comparación artística de Valdara
+
+La tarjeta **Estándar pixel** abre el prototipo de cinco personajes en la
+plaza. Permite alternar arte y filtrado al mismo zoom. El
+[estándar y sus evidencias](ESTANDAR-PIXEL-VALDARA.md) corresponden a la revisión
+artística previa a la incorporación a campaña.
+
 ## Verificación sin alojamiento
 
 ```sh

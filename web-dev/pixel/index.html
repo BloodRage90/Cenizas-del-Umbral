@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Estándar pixel · Web DEV</title>
+  <link rel="stylesheet" href="../dev.css">
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="../game/phaser.min.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <main class="wrap single">
+    <nav><a href="../">Volver a la sala DEV</a></nav>
+    <h1>Personajes de Valdara</h1>
+    <div class="controls">
+      <label>Arte
+        <select id="edition">
+          <option value="after">Prototipo</option>
+          <option value="before">Atlas actuales</option>
+        </select>
+      </label>
+      <label>Filtrado
+        <select id="filter">
+          <option value="snap">Vecino próximo · píxel alineado</option>
+          <option value="nearest">Vecino próximo · libre</option>
+          <option value="linear">Lineal · actual</option>
+        </select>
+      </label>
+      <button id="motion" type="button">Reproducir recorrido</button>
+      <button id="reset" type="button">Volver al inicio</button>
+    </div>
+    <div id="stage" role="img" aria-label="Cael, Elara, Maela, Ordan y Nilo en la plaza de Valdara" data-ready="false"></div>
+    <p id="info" role="status">Cargando la plaza…</p>
+    <div class="pad" aria-label="Mover el grupo">
+      <button data-dir="left" type="button" aria-label="Izquierda">←</button>
+      <button data-dir="up" type="button" aria-label="Arriba">↑</button>
+      <button data-dir="down" type="button" aria-label="Abajo">↓</button>
+      <button data-dir="right" type="button" aria-label="Derecha">→</button>
+    </div>
+    <p>Usa las flechas, los botones o un mando. Pausa el recorrido para comparar la misma posición.</p>
+    <p>De izquierda a derecha: Cael, Elara, Maela, Ordan y Nilo.</p>
+  </main>
+</body>
+</html>

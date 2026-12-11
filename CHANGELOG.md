@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11 · Intervención 17.1 · Prototipo pixel de Valdara
+
+- Web DEV incorpora una comparación interactiva de Cael, Elara, Maela, Ordan
+  y Nilo con arte original, cuatro direcciones y tres modos de filtrado.
+- El [estándar artístico](docs/production/ESTANDAR-PIXEL-VALDARA.md) registra los
+  criterios de dibujo, las capturas y los clips para aprobación del propietario.
+
 ## 2026-12-10 · Intervención 16.3 · Web DEV sin medio de pago
 
 - Web DEV se prepara para Cloudflare Workers Free. El Worker comprueba HTTP

@@ -2,7 +2,7 @@ name: Web DEV
 
 on:
   push:
-    branches: [feature/intervencion-16-3-web-dev-workers]
+    branches: [feature/intervencion-16-3-web-dev-workers, art/intervencion-17-1-estandar-pixel]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   package:
     name: Empaquetar y comprobar Web DEV
-    if: github.ref == 'refs/heads/feature/intervencion-16-3-web-dev-workers'
+    if: github.ref == 'refs/heads/feature/intervencion-16-3-web-dev-workers' || github.ref == 'refs/heads/art/intervencion-17-1-estandar-pixel'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

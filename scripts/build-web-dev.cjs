@@ -79,6 +79,18 @@ for (const [file, destination] of Object.entries({
 })) {
   place('web-dev/' + file, destination, file === 'cinematics.html' ? preloadStorage : undefined);
 }
+for (const file of [
+  'index.html',
+  'lab.css',
+  'lab.js',
+  'cael.png',
+  'elara.png',
+  'maela.png',
+  'ordan.png',
+  'nilo.png',
+]) {
+  place('web-dev/pixel/' + file, 'pixel/' + file);
+}
 const buildInfo = path.join(target, 'build-info.json');
 execFileSync(process.execPath, [path.join(__dirname, 'write-build-info.cjs')], {
   cwd: repo,

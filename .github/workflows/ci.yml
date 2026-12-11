@@ -4,8 +4,9 @@ on:
   push:
     branches:
       - '**'
-      # Infrastructure-only branch has its own directed Web DEV workflow.
+      # These Web DEV branches have their own directed workflow.
       - '!feature/intervencion-16-3-web-dev-workers'
+      - '!art/intervencion-17-1-estandar-pixel'
   pull_request:
   workflow_dispatch:
 

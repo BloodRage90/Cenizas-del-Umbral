@@ -1,0 +1,52 @@
+.single {
+  padding-block: 1rem 2rem;
+}
+.single h1 {
+  font-size: clamp(1.85rem, 5vw, 3rem);
+}
+.controls,
+.pad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+.controls {
+  margin-bottom: 0.75rem;
+}
+.controls label {
+  flex: 1 1 12rem;
+}
+.controls select {
+  display: block;
+}
+#stage {
+  width: 100%;
+  height: clamp(190px, 52vh, 510px);
+  overflow: hidden;
+  background: #27382d;
+  border-radius: 0.4rem;
+}
+#stage canvas {
+  display: block;
+}
+.pad button {
+  min-height: 48px;
+  min-width: 48px;
+  touch-action: none;
+  justify-content: center;
+  user-select: none;
+}
+#info {
+  margin: 0.45rem 0;
+}
+@media (max-height: 450px) {
+  .single nav,
+  .single h1 {
+    display: inline-block;
+    margin: 0 0.75rem 0.5rem 0;
+  }
+  #stage {
+    height: 49vh;
+  }
+}
