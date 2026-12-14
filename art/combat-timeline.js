@@ -94,7 +94,7 @@
       // No async work or checkpoint between battle effects and this receipt.
       const report = this.apply(action);
       action.committed = true;
-      this.state.last = { id, ...report };
+      this.state.last = { id, reaction: action.input, ...report };
       if (report.outcome === 'victory') this.state.wins++;
       return true;
     }

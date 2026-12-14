@@ -1,4 +1,4 @@
-/* global sessionStorage, localStorage, window, Event */
+/* global sessionStorage, localStorage, window, Event, document, MutationObserver, KeyboardEvent */
 const { test, expect } = require('@playwright/test');
 
 const checkpoint = (page) =>
@@ -40,16 +40,29 @@ test('el laboratorio compara reglas e iniciativa y reanuda una acción por tecla
   await expect(controls).toHaveAttribute('data-action', id);
   await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
   expect((await checkpoint(page)).combat).toEqual(before.combat);
-  await page.getByRole('button', { name: 'Reanudar' }).click();
   if (testInfo.project.name === 'desktop') {
-    await expect(controls).toHaveAttribute('data-phase', 'reaction');
-    await page.keyboard.press('Space');
-    await expect(page.locator('#phase')).toContainText('Entrada registrada');
+    await page.evaluate(() => {
+      const stage = document.querySelector('#timeline-controls');
+      new MutationObserver((_, observer) => {
+        if (stage.dataset.phase !== 'reaction') return;
+        observer.disconnect();
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            code: 'Space',
+            key: ' ',
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }).observe(stage, { attributes: true, attributeFilter: ['data-phase'] });
+    });
   }
+  await page.getByRole('button', { name: 'Reanudar' }).click();
   await expect(controls).toHaveAttribute('data-receipt', id);
   await expect(controls).toHaveAttribute('data-phase', 'selection');
   const once = await checkpoint(page);
   expect(once.actions).toBe(1);
+  if (testInfo.project.name === 'desktop') expect(once.clock.last.reaction.kind).toBe('attack');
   await page.reload();
   expect((await checkpoint(page)).combat).toEqual(once.combat);
   expect(await page.evaluate(() => localStorage.getItem('cenizas-campaign-v2'))).toBe('original');

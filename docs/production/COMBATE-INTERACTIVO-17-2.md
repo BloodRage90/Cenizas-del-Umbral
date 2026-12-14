@@ -35,7 +35,9 @@ selección → anticipación/carga → reacción → impacto → resolución →
   `Rules.Battle`. Las marcas usan milisegundos activos, con reacción
   inclusiva 456–840, contacto a 660, precisión 576–744 y resolución en 841.
   La interrupción admite hasta 659. El render de Phaser recibe un estado
-  derivado y conserva su propio ritmo.
+  derivado y conserva su propio ritmo. Un intervalo del navegador superior a
+  120 ms se limita para que un bloqueo de la interfaz no consuma toda la
+  ventana de reacción.
 - El identificador combina UUID de encuentro y secuencia. La resolución
   aplica el resolver síncrono una vez por ID. Un intento inválido restaura el
   estado de reglas y del generador de dados antes de emitir su resultado.

@@ -85,6 +85,8 @@
   let timeline = null;
   let paused = false;
   let anchor = 0;
+  let lastFrame = 0;
+  const maxFrameGap = 120;
   let lastSaved = 0;
   let priorPhase = '';
   let stageHero = '';
@@ -159,7 +161,8 @@
     timeline = engine.value === 'timeline' ? new Timeline(crypto.randomUUID(), settle) : null;
     stageHero = item.id;
     paused = false;
-    anchor = performance.now();
+    lastFrame = performance.now();
+    anchor = lastFrame;
     lastSaved = 0;
     priorPhase = '';
     checkpoint();
@@ -239,7 +242,7 @@
   }
 
   function clockTime() {
-    return paused ? timeline.state.time : Math.floor(performance.now() - anchor);
+    return paused ? timeline.state.time : Math.floor(Math.min(performance.now(), lastFrame + maxFrameGap) - anchor);
   }
 
   function choose(kind, value) {
@@ -303,6 +306,10 @@
   function frame() {
     requestAnimationFrame(frame);
     if (!timeline || paused || document.hidden) return;
+    const now = performance.now();
+    // A long browser stall must not consume an unseen reaction window.
+    anchor += Math.max(0, now - lastFrame - maxFrameGap);
+    lastFrame = now;
     const previousReceipt = timeline.state.last?.id;
     timeline.advance(clockTime());
     if (timeline.state.last?.id !== previousReceipt) checkpoint();
@@ -380,7 +387,8 @@
   $('interrupt').addEventListener('click', () => react('interrupt'));
   $('pause').addEventListener('click', () => {
     if (paused) {
-      anchor = performance.now() - timeline.state.time;
+      lastFrame = performance.now();
+      anchor = lastFrame - timeline.state.time;
       paused = false;
       render();
     } else suspend();
