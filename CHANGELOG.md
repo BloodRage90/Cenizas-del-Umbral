@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 · Intervención 17.2 · Combate interactivo
+
+- El laboratorio Web DEV permite comparar el combate actual con el candidato
+  17.2. El candidato añade reloj lógico, reacción sincronizada, interrupciones
+  y recuperación de la sesión sobre las reglas de Cenizas.
+- [Contrato y evidencias](docs/production/COMBATE-INTERACTIVO-17-2.md).
+
 ## 2026-12-11 · Intervención 17.1 · Prototipo pixel de Valdara
 
 - Web DEV incorpora una comparación interactiva de Cael, Elara, Maela, Ordan

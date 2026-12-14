@@ -62,6 +62,13 @@ Usar siempre HTTPS y cerrar la sesión privada al terminar. La protección se
 aplica al despliegue, mientras los archivos versionados siguen sujetos a la
 visibilidad que ya tiene el repositorio en GitHub.
 
+## Comparación de combate
+
+La tarjeta **Combate** permite elegir el sistema actual o el candidato 17.2
+bajo las mismas condiciones de encuentro. El [contrato del candidato y las
+evidencias](COMBATE-INTERACTIVO-17-2.md) documentan el reloj, la recuperación
+por pestaña y los controles de reacción.
+
 ## Comparación artística de Valdara
 
 La tarjeta **Estándar pixel** abre el prototipo de cinco personajes en la

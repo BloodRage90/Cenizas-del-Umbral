@@ -7,6 +7,7 @@ on:
       # These Web DEV branches have their own directed workflow.
       - '!feature/intervencion-16-3-web-dev-workers'
       - '!art/intervencion-17-1-estandar-pixel'
+      - '!feature/intervencion-17-2-combate-interactivo'
   pull_request:
   workflow_dispatch:
 

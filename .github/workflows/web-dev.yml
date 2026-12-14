@@ -2,7 +2,10 @@ name: Web DEV
 
 on:
   push:
-    branches: [feature/intervencion-16-3-web-dev-workers, art/intervencion-17-1-estandar-pixel]
+    branches:
+      - feature/intervencion-16-3-web-dev-workers
+      - art/intervencion-17-1-estandar-pixel
+      - feature/intervencion-17-2-combate-interactivo
   workflow_dispatch:
 
 permissions:
@@ -15,7 +18,10 @@ concurrency:
 jobs:
   package:
     name: Empaquetar y comprobar Web DEV
-    if: github.ref == 'refs/heads/feature/intervencion-16-3-web-dev-workers' || github.ref == 'refs/heads/art/intervencion-17-1-estandar-pixel'
+    if: >-
+      github.ref == 'refs/heads/feature/intervencion-16-3-web-dev-workers' ||
+      github.ref == 'refs/heads/art/intervencion-17-1-estandar-pixel' ||
+      github.ref == 'refs/heads/feature/intervencion-17-2-combate-interactivo'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,6 +34,7 @@ jobs:
           node-version: 22.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: node --test --test-reporter=dot tests/combat-timeline.cjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Comprobar autenticación y sala desde Workers Static Assets
         env:

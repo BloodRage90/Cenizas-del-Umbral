@@ -11,6 +11,11 @@
     .layout{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:18px;align-items:start;min-width:0}.panel{min-width:0;background:linear-gradient(145deg,rgba(23,53,43,.96),rgba(9,28,23,.96));border:1px solid #547767;border-radius:14px;padding:16px;box-shadow:0 14px 40px #020a0870}.controls{display:grid;gap:12px;min-width:0}.control{display:grid;gap:5px;min-width:0}.control label{font-size:.82rem;color:var(--muted)}select,input,button{font:inherit;border-radius:9px;border:1px solid #648a77;background:#0c211b;color:var(--ink);min-height:44px;padding:9px 11px;min-width:0}select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}button{cursor:pointer;border-color:#b49251;background:#b98a42;color:#10150f;font-weight:700;transition:transform .12s,filter .12s}button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px)}button.secondary{background:#183c31;color:var(--ink);border-color:#6d9d85}button.ghost{background:transparent;color:var(--ink);border-color:#6d9d85}button:disabled{opacity:.46;cursor:not-allowed;transform:none}.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}.check{display:flex;align-items:center;gap:8px;color:var(--muted)}.check input{min-height:20px;width:20px}
     .arena{min-height:400px;display:grid;gap:12px}.arena-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.status{color:var(--muted);font-size:.9rem}.status strong{color:var(--gold)}.turn-strip{display:flex;gap:8px;overflow:auto;padding-bottom:3px}.turn{border:1px solid #456b5b;border-radius:999px;padding:5px 10px;white-space:nowrap;font-size:.85rem;color:var(--muted)}.turn.current{border-color:var(--gold);color:var(--ink);background:#6e542433}.field{position:relative;min-height:230px;border:1px solid #476d5e;border-radius:12px;background:linear-gradient(180deg,#0d2b24,#0b211c);overflow:hidden;padding:26px 16px 16px}.field::before{content:"";position:absolute;inset:24% 5% 20%;border-top:1px solid #6d9d8540;border-bottom:1px solid #6d9d8540;background:linear-gradient(90deg,#14372e44,#1e4c3c22,#14372e44);pointer-events:none}.zones{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:100%}.zone{border:1px dashed #719a8248;border-radius:12px;min-height:175px;padding:8px;display:flex;flex-direction:column;gap:6px}.zone h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9dc6ab;margin:0}.unit{margin-top:auto;margin-bottom:auto;border:1px solid #7ca18b;border-radius:12px;background:#071a16dd;padding:10px;text-align:center;min-height:94px;display:grid;place-items:center;gap:2px}.unit.enemy{border-color:#c8806d}.unit.hero{border-color:var(--gold)}.unit .glyph{font-size:1.65rem}.unit small{color:var(--muted)}.hp{height:7px;border-radius:99px;background:#2a4439;overflow:hidden}.hp i{display:block;height:100%;background:#8fc8b1}.enemy .hp i{background:#ed8b75}.zone-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.zone-actions button{min-height:38px;padding:6px 10px;font-size:.85rem}
     .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;min-width:0}.actions button{min-height:48px}.log{max-height:220px;overflow:auto;border:1px solid #456b5b;border-radius:10px;background:#071a16;padding:10px;white-space:pre-wrap;color:#d9ead2}.log p{margin:0 0 5px}.log p:last-child{color:var(--ink)}.result{border-left:4px solid var(--gold);padding:10px 12px;background:#0c211b;min-height:44px}.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-width:0}.metric{border:1px solid #456b5b;border-radius:9px;padding:8px;background:#0b211c;min-width:0}.metric b{display:block;color:var(--gold);font-size:.8rem}.metric span{font-size:1.2rem}.note{font-size:.83rem;color:var(--muted)}
+    #timeline-stage{height:clamp(125px,23vw,220px);width:100%;background:#0b2119;border:1px solid #476d5e;border-radius:9px;overflow:hidden}
+    #timeline-controls{border:1px solid #658573;border-radius:9px;padding:10px;display:grid;gap:8px}
+    #timeline-controls[hidden],#timeline-stage[hidden],#field[hidden],button[hidden]{display:none}
+    #timeline-controls p{margin:0}#timeline-controls progress{width:100%;height:12px;accent-color:var(--gold)}
+    #timeline-controls .reactions{display:flex;flex-wrap:wrap;gap:8px}
     @media(max-width:900px){.layout{grid-template-columns:1fr}.arena{min-height:auto}.field{min-height:260px}.zone{min-height:200px}}
     @media(max-width:560px){main{padding:12px}.grid2,.meta{grid-template-columns:1fr 1fr}.field{padding:20px 8px 10px}.zones{gap:5px}.zone{min-height:190px;padding:6px 4px}.zone h3{font-size:.68rem}.unit{padding:6px;min-height:82px}.unit .glyph{font-size:1.35rem}.actions{grid-template-columns:1fr 1fr}}
     @media(pointer:coarse){button,select,input{min-height:48px}.zone-actions button{min-height:44px}}
@@ -23,6 +28,8 @@
   <div class="layout">
     <section class="panel controls" aria-labelledby="setup-title">
       <h2 id="setup-title">Configuración</h2>
+      <div class="control"><label for="engine">Sistema de combate</label><select id="engine"><option value="current">Actual</option><option value="timeline">Candidato 17.2</option></select></div>
+      <div class="control"><label for="initiative">Orden de turnos</label><select id="initiative"><option value="lab">Fijo del laboratorio</option><option value="rolled">Iniciativa de campaña</option></select></div>
       <div class="control"><label for="protagonist">Protagonista</label><select id="protagonist"></select></div>
       <div class="control"><label for="enemy">Enemigo</label><select id="enemy"></select></div>
       <div class="grid2"><div class="control"><label for="level">Nivel</label><select id="level"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="control"><label for="equipment">Equipo</label><select id="equipment"><option value="recommended">Recomendado</option><option value="sturdy">Resistente (+1 CA)</option><option value="fragile">Ligero (−1 CA)</option></select></div></div>
@@ -38,6 +45,16 @@
       <div class="arena-head"><div><h2 id="arena-title">Arena</h2><div id="status" class="status">Inicia un encuentro para comenzar.</div></div><div id="variant" class="eyebrow">sin encuentro</div></div>
       <div id="turnStrip" class="turn-strip" aria-label="Orden de iniciativa"></div>
       <div id="field" class="field"><div id="zones" class="zones"><div class="zone"><h3>Retaguardia</h3></div><div class="zone"><h3>Centro</h3></div><div class="zone"><h3>Vanguardia</h3></div></div></div>
+      <div id="timeline-stage" hidden role="img" aria-label="Animación del encuentro" data-assets="../dist/"></div>
+      <div id="timeline-controls" hidden>
+        <p id="phase" role="status"></p>
+        <progress id="reaction-clock" max="841" value="0" aria-label="Tiempo de la acción"></progress>
+        <div class="reactions">
+          <button id="react" type="button" aria-keyshortcuts="Space">Reaccionar · Espacio</button>
+          <button id="interrupt" type="button" aria-keyshortcuts="I">Interrumpir · 1 PI · I</button>
+          <button id="pause" type="button" class="secondary">Pausar</button>
+        </div>
+      </div>
       <div id="zoneActions" class="zone-actions" aria-label="Posiciones disponibles"></div>
       <div class="actions" aria-label="Acciones de combate"><button id="attack" disabled>Atacar</button><button id="classAction" disabled>Acción de clase</button><button id="combo" disabled>Técnica con Elara</button><button id="guard" class="secondary" disabled>Defender</button><button id="endTurn" class="secondary" disabled>Terminar turno</button><button id="enemyTurn" class="secondary" disabled>Resolver enemigo</button><button id="quick" class="ghost" disabled>Resolver rápido</button></div>
       <div id="result" class="result" aria-live="polite">Sin resultados todavía.</div>
@@ -51,12 +68,27 @@
 <script src="../dist/combat-systems.js"></script>
 <script src="../dist/combat-tactical.js"></script>
 <script src="../dist/combat.js"></script>
+<script src="../dist/phaser.min.js"></script>
+<script src="combat-timeline.js"></script>
+<script src="combat-timeline-view.js"></script>
 <script>
 (() => {
   'use strict';
   const Data = window.CenizasCharacterData;
   const Rules = window.CenizasRules;
   const Tactical = window.CenizasTactical;
+  const { Timeline, marks, enemyIntent, applyRules } = window.CenizasCombatTimeline;
+  const sessionKey = 'cenizas-combat-lab-timeline-v1';
+  const engine = document.querySelector('#engine');
+  const initiative = document.querySelector('#initiative');
+  const configIds = ['protagonist', 'enemy', 'level', 'equipment', 'elara', 'seed', 'arenaMode', 'balance', 'defense', 'initiative', 'music', 'reducedMotion'];
+  let timeline = null;
+  let paused = false;
+  let anchor = 0;
+  let lastSaved = 0;
+  let priorPhase = '';
+  let stageHero = '';
+  const labels = { selection: 'Elegir acción', anticipation: 'Anticipación', charge: 'Carga enemiga', reaction: 'Ventana de reacción', impact: 'Impacto', interrupted: 'Interrupción', resolution: 'Resolución', recovery: 'Recuperación', finished: 'Encuentro finalizado' };
   const $ = (id) => document.getElementById(id);
   const protagonist = $('protagonist'), enemy = $('enemy'), level = $('level'), equipment = $('equipment'), elara = $('elara'), seed = $('seed'), arenaMode = $('arenaMode'), balance = $('balance'), defense = $('defense'), speed = $('speed'), reducedMotion = $('reducedMotion'), music = $('music'), musicPlayer = $('musicPlayer');
   const names = { 'fungal-brute': 'Bruto micelial', 'umbral-spider': 'Araña umbría', 'iron-boar': 'Jabalí de hierro' };
@@ -104,41 +136,256 @@
     battle.setArenaMode(experimental);
     battle.setExperimentalTactics(experimental);
     battle.s.noBoard = !experimental;
-    battle.s.order = ['hero'].concat(elara.value === 'none' ? [] : ['elara']).concat(['enemy']);
-    battle.s.index = 0;
-    battle.begin();
+    if (initiative.value === 'lab') {
+      battle.s.order = ['hero'].concat(elara.value === 'none' ? [] : ['elara']).concat(['enemy']);
+      battle.s.index = 0;
+      battle.begin();
+    }
     try { sessionStorage.setItem('cenizas-combat-lab-v1', JSON.stringify({ protagonist: item.id, enemy: enemy.value, arena: arenaMode.value, music: music.value, combat: battle.s })); } catch (_) {}
     if (experimental) { battle.hero.x = Tactical.ZONES.rear.x; battle.hero.y = 2; if (battle.s.units.find((unit) => unit.id === 'elara')) { const ally = battle.s.units.find((unit) => unit.id === 'elara'); ally.x = Tactical.ZONES.middle.x; ally.y = 3; } battle.enemy.x = Tactical.ZONES.front.x; battle.enemy.y = 1; }
     battle.s.techsLearned = ['provocar'];
     if (elara.value !== 'none') { if (p.class === 'Pícaro') battle.s.techsLearned.push('caceriaSincronizada'); if (p.class === 'Mago') battle.s.techsLearned.push('convergenciaCeniza'); if (p.class === 'Guerrero') battle.s.techsLearned.push('elaraCombo'); }
+    timeline = engine.value === 'timeline' ? new Timeline(crypto.randomUUID(), settle) : null;
+    stageHero = item.id;
+    paused = false;
+    anchor = performance.now();
+    lastSaved = 0;
+    priorPhase = '';
+    checkpoint();
     setMusic();
+    if (!timeline) currentElara();
     render();
   }
-  function runAction(fn) { if (!battle || battle.s.result || !['hero', 'elara'].includes(battle.actor?.id)) return false; const before = activeParty().hp; const ok = fn(); if (ok) { actions += 1; received += Math.max(0, (activeParty()._labHp || activeParty().hp) - activeParty().hp); activeParty()._labHp = activeParty().hp; } if (before !== activeParty().hp) received += Math.max(0, before - activeParty().hp); render(); return ok; }
+  function runAction(fn) {
+    if (!battle || battle.s.result || !['hero', 'elara'].includes(battle.actor?.id)) return false;
+    const before = activeParty().hp;
+    const ok = fn();
+    if (ok) actions += 1;
+    received += Math.max(0, before - activeParty().hp);
+    render();
+    return ok;
+  }
   function classAction() { const p = battle.actor; if (!p) return false; if (p.id === 'elara') return battle.act('attack'); const action = p.action; if (action === 'provocar') return battle.useTech('provocar'); if (action === 'missile') return battle.act('missile'); return battle.act(action); }
   function comboAction() { const tech = battle.availableTechs().find((item) => item.experimental || item.id === 'elaraCombo'); return tech ? battle.useTech(tech.id) : false; }
-  function endTurn() { if (!battle || battle.s.result || battle.actor?.team !== 'party') return; battle.end(); actions += 1; render(); }
-  function enemyAction() { if (!battle || battle.s.result || battle.actor?.team !== 'enemy') return; battle.enemyTurn(); actions += 1; render(); }
+  function currentElara() {
+    if (elara.value !== 'auto' || battle.s.result || battle.actor?.id !== 'elara') return;
+    battle.auto('protect');
+    actions += 1;
+  }
+  function endTurn() { if (!battle || battle.s.result || battle.actor?.team !== 'party') return; battle.end(); actions += 1; currentElara(); render(); }
+  function enemyAction() { if (!battle || battle.s.result || battle.actor?.team !== 'enemy') return; const before = battle.hero.hp; battle.enemyTurn(); received += Math.max(0, before - battle.hero.hp); actions += 1; currentElara(); render(); }
    function defend() { if (!battle || battle.s.result || !['hero', 'elara'].includes(battle.actor?.id)) return; if (!defensePending) { if (defense.value === 'none') { battle.act('guard'); actions += 1; render(); return; } battle.prepareBlock(battle.actor.id, { startedAt: performance.now(), clock: 'monotonic' }); defenseStartedAt = performance.now(); defensePending = true; } else { battle.resolveBlock(performance.now() - defenseStartedAt); defensePending = false; } render(); }
   function quick() { if (!battle) return; let guard = 0; while (!battle.s.result && guard++ < 48) { if (battle.actor?.team === 'enemy') battle.enemyTurn(); else if (battle.actor?.id === 'elara') { if (elara.value === 'auto') battle.auto('protect'); else battle.end(); } else if (battle.s.action) { if (battle.hero.action && battle.availableTechs().length && guard === 1) battle.useTech(battle.availableTechs()[0].id); else if (battle.hero.class === 'Mago' && battle.hero.spells > 0) battle.act('missile'); else battle.act('attack'); if (!battle.s.result) battle.end(); } } render(); }
   function move(zone) { if (!battle || !battle.s.experimentalArena || !['hero', 'elara'].includes(battle.actor?.id)) return; battle.moveZone(zone); render(); }
   function render() {
     const current = battle?.actor;
+    const selecting = !timeline || (!paused && timeline.phase === 'selection');
+    for (const id of configIds) $(id).disabled = Boolean(timeline && !['reducedMotion', 'music'].includes(id));
     $('variant').textContent = battle ? (battle.enemy.name || enemy.value) : 'sin encuentro';
     $('status').innerHTML = battle ? `<strong>${current?.name || '—'}</strong> · ${battle.s.result || (current?.team === 'enemy' ? 'turno enemigo' : 'tu turno')} · ${battle.s.experimentalArena ? 'arena táctica' : 'arena publicada'}` : 'Inicia un encuentro para comenzar.';
     $('turnStrip').innerHTML = battle ? battle.s.order.map((id) => { const u = findUnit(id); return `<span class="turn ${current?.id === id ? 'current' : ''}">${u?.name || id} · ${Math.max(0, Math.ceil(u?.hp || 0))} PG</span>`; }).join('') : '';
     const zones = [...document.querySelectorAll('.zone')]; zones.forEach((zone, index) => { zone.innerHTML = `<h3>${['Retaguardia', 'Centro', 'Vanguardia'][index]}</h3>`; });
      if (battle) [battle.hero, ...battle.s.units.filter((unit) => unit.id !== 'hero' && unit.id !== 'enemy'), battle.enemy].forEach((u) => { if (!u) return; const zoneId = battle.s.experimentalArena ? Tactical.zoneOf(u) : (Rules.distance(u, { x: 1, y: 2 }) >= 2 ? 'rear' : Rules.distance(u, { x: 1, y: 2 }) === 1 ? 'middle' : 'front'); const host = zones[Tactical.ZONES[zoneId]?.index ?? 1]; const node = document.createElement('div'); node.className = `unit ${u.team === 'enemy' ? 'enemy' : 'hero'}`; node.innerHTML = `<div class="glyph">${u.team === 'enemy' ? '◆' : glyph[u.class] || '✦'}</div><b>${u.name}</b><small>${u.class || 'Amenaza'} · ${Math.max(0, u.hp)}/${u.max} PG</small><div class="hp"><i style="width:${Math.max(0, Math.min(100, u.hp / u.max * 100))}%"></i></div>`; host.append(node); });
-    $('zoneActions').innerHTML = battle?.s.experimentalArena && current?.id === 'hero' ? ['rear', 'middle', 'front'].map((id) => `<button class="ghost" data-zone="${id}" ${battle.availablePositions().some((z) => z.id === id) ? '' : 'disabled'}>${labelZone[id]}</button>`).join('') : '';
-    document.querySelectorAll('[data-zone]').forEach((button) => button.addEventListener('click', () => move(button.dataset.zone)));
-     const partyTurn = !!battle && !battle.s.result && ['hero', 'elara'].includes(current?.id) && (current?.id !== 'elara' || elara.value === 'manual'); const usable = partyTurn && !!battle.s.action;
-     $('attack').disabled = !usable; $('classAction').disabled = !usable; $('combo').disabled = !usable || !battle.availableTechs().some((item) => item.experimental || item.id === 'elaraCombo'); $('guard').disabled = !usable; $('endTurn').disabled = !partyTurn; $('enemyTurn').disabled = !battle || battle.s.result || current?.team !== 'enemy'; $('quick').disabled = !battle || !!battle.s.result;
-     $('classAction').textContent = current?.id === 'elara' ? 'Elara · atacar' : battle?.hero?.actionLabel || 'Acción de clase'; $('combo').textContent = battle?.availableTechs().find((item) => item.experimental || item.id === 'elaraCombo')?.name || 'Técnica con Elara'; $('guard').textContent = defensePending ? 'Resolver bloqueo' : 'Defender';
+    $('zoneActions').innerHTML = selecting && battle?.s.experimentalArena && current?.id === 'hero' ? ['rear', 'middle', 'front'].map((id) => `<button class="ghost" data-zone="${id}" ${battle.availablePositions().some((z) => z.id === id) ? '' : 'disabled'}>${labelZone[id]}</button>`).join('') : '';
+    document.querySelectorAll('[data-zone]').forEach((button) => button.addEventListener('click', () => timeline ? choose('move', button.dataset.zone) : move(button.dataset.zone)));
+     const partyTurn = selecting && !!battle && !battle.s.result && ['hero', 'elara'].includes(current?.id) && (current?.id !== 'elara' || elara.value === 'manual'); const usable = partyTurn && !!battle.s.action;
+     $('attack').disabled = !usable; $('classAction').disabled = !usable; $('combo').disabled = !usable || !battle.availableTechs().some((item) => item.experimental || item.id === 'elaraCombo'); $('guard').disabled = !usable; $('endTurn').disabled = !partyTurn; $('enemyTurn').disabled = !selecting || !battle || battle.s.result || current?.team !== 'enemy'; $('quick').disabled = !battle || !!battle.s.result;
+     $('quick').hidden = engine.value === 'timeline';
+     $('timeline-controls').hidden = !timeline;
+     $('timeline-stage').hidden = !timeline;
+     $('field').hidden = Boolean(timeline && !battle.s.experimentalArena);
+     $('enemyTurn').textContent = timeline ? 'Iniciar turno enemigo' : 'Resolver enemigo';
+     $('classAction').textContent = current?.id === 'elara' ? 'Elara · atacar' : battle?.hero?.actionLabel || 'Acción de clase'; $('combo').textContent = battle?.availableTechs().find((item) => item.experimental || item.id === 'elaraCombo')?.name || 'Técnica con Elara'; $('guard').textContent = timeline ? 'Postura de guardia' : defensePending ? 'Resolver bloqueo' : 'Defender';
     $('result').textContent = battle ? (battle.s.result ? `${battle.s.result === 'victory' ? 'Victoria' : 'Derrota'} · encuentro finalizado` : 'Combate en curso') : 'Sin resultados todavía.';
     const metrics = $('metrics').querySelectorAll('span'); metrics[0].textContent = battle ? battle.s.round : '—'; metrics[1].textContent = `${received} PG`; metrics[2].textContent = battle ? `${battle.s.pi}/${battle.s.piMax}` : '—'; metrics[3].textContent = actions;
+    drawTimeline();
     $('log').innerHTML = battle ? battle.s.history.slice(-18).map((line) => `<p>${String(line).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))}</p>`).join('') : '<p>El registro aparecerá aquí.</p>';
   }
-  $('start').addEventListener('click', start); $('reset').addEventListener('click', () => { battle = null; actions = 0; received = 0; defensePending = false; musicPlayer.pause(); musicPlayer.removeAttribute('src'); render(); }); $('attack').addEventListener('click', () => runAction(() => { const actor = battle.actor; return battle.act(actor.class === 'Mago' && actor.spells > 0 ? 'missile' : 'attack'); })); $('classAction').addEventListener('click', () => runAction(classAction)); $('combo').addEventListener('click', () => runAction(comboAction)); $('guard').addEventListener('click', defend); $('endTurn').addEventListener('click', endTurn); $('enemyTurn').addEventListener('click', enemyAction); $('quick').addEventListener('click', quick); render();
+  function settle(action) {
+    const previous = JSON.parse(JSON.stringify(battle.s));
+    const randomBefore = rngState;
+    const ok = applyRules(battle, action);
+    if (ok) {
+      received += Math.max(0, previous.units.find((unit) => unit.id === 'hero').hp - battle.hero.hp);
+      actions++;
+    } else {
+      battle.s = previous;
+      rngState = randomBefore;
+      battle.log('Acción cancelada: comprueba participantes, recursos y alcance.');
+    }
+    battle.rolls.length = 0;
+    battle.events.length = 0;
+    return { ok, outcome: battle.s.result };
+  }
+
+  function checkpoint() {
+    try {
+      if (!timeline) { sessionStorage.removeItem(sessionKey); return; }
+      const config = Object.fromEntries(configIds.map((id) => [id, $(id).type === 'checkbox' ? $(id).checked : $(id).value]));
+      config.protagonist = stageHero;
+      sessionStorage.setItem(sessionKey, JSON.stringify({ config, combat: battle.s, clock: timeline.state, rngState, actions, received }));
+    } catch (_) {}
+  }
+
+  function clockTime() {
+    return paused ? timeline.state.time : Math.floor(performance.now() - anchor);
+  }
+
+  function choose(kind, value) {
+    if (!timeline || paused || timeline.phase !== 'selection') return;
+    const actor = battle.actor;
+    if (!actor || actor.hp <= 0 || (kind === 'enemy' ? actor.team !== 'enemy' : actor.team !== 'party')) return;
+    if (['act', 'tech'].includes(kind) && !battle.s.action) return;
+    timeline.advance(clockTime());
+    if (kind === 'enemy') {
+      timeline.start(enemyIntent(battle, Rules.distance, defense.value));
+    } else {
+      timeline.start({ kind, value, actor: actor.id, target: battle.enemy.id,
+        reaction: kind === 'act' && ['attack', 'power', 'missile'].includes(value) ? 'attack' : null },
+        kind === 'auto' ? timeline.state.readyAt : undefined);
+    }
+    checkpoint();
+    render();
+  }
+
+  function react(kind) {
+    const action = timeline?.state.pending;
+    if (!action || paused) return;
+    timeline.react(action.id, kind, clockTime());
+    checkpoint();
+    drawTimeline();
+  }
+
+  function suspend() {
+    if (!timeline || paused) return;
+    paused = true;
+    checkpoint();
+    render();
+  }
+
+  function drawTimeline() {
+    if (!timeline || !battle) return;
+    const action = timeline.state.pending;
+    const phase = timeline.phase;
+    const age = action ? timeline.state.time - action.started : 0;
+    const status = paused ? 'Pausado · ' : '';
+    const input = action?.input;
+    const inFlight = phase === 'reaction' || phase === 'impact' || phase === 'anticipation';
+    const text = status + labels[phase] + (input && inFlight ? ' · Entrada registrada' :
+      inFlight && action?.reaction === 'block' ? ' · Bloqueo de ' + (findUnit(action.target)?.name || 'aliado') :
+      inFlight && action?.reaction === 'attack' ? ' · Pulsa en el impacto' : '');
+    if ($('phase').textContent !== text) $('phase').textContent = text;
+    $('timeline-controls').dataset.phase = phase;
+    $('timeline-controls').dataset.action = action?.id || '';
+    $('timeline-controls').dataset.receipt = timeline.state.last?.id || '';
+    $('timeline-controls').dataset.wins = timeline.state.wins;
+    $('pause').textContent = paused ? 'Reanudar' : 'Pausar';
+    $('reaction-clock').value = age;
+    const valid = Boolean(action && !paused && !input && age >= marks.open && age <= marks.close);
+    $('react').disabled = !valid || !action?.reaction;
+    $('react').textContent = action?.reaction === 'block' ? 'Bloquear · Espacio' : 'Precisar · Espacio';
+    $('interrupt').disabled = !valid || !action?.interruptible || age >= marks.contact;
+    window.CenizasCombatView(stageHero, battle, action, age, phase,
+      reducedMotion.checked || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!timeline || paused || document.hidden) return;
+    const previousReceipt = timeline.state.last?.id;
+    timeline.advance(clockTime());
+    if (timeline.state.last?.id !== previousReceipt) checkpoint();
+    if (timeline.phase === 'selection' && battle.actor?.id === 'elara' && elara.value === 'auto') choose('auto');
+    if (timeline.phase !== priorPhase) {
+      priorPhase = timeline.phase;
+      checkpoint();
+      render();
+    } else if (timeline.state.pending && timeline.state.time - lastSaved >= 120) {
+      lastSaved = timeline.state.time;
+      checkpoint();
+    }
+    drawTimeline();
+  }
+
+  function restore() {
+    try {
+      const data = JSON.parse(sessionStorage.getItem(sessionKey));
+      if (!data?.clock?.runId || !data.combat?.units || !Data.playableCharacters.some((hero) => hero.id === data.config?.protagonist)) return;
+      for (const id of configIds) {
+        if ($(id).type === 'checkbox') $(id).checked = Boolean(data.config[id]);
+        else if (data.config[id] !== undefined) $(id).value = data.config[id];
+      }
+      engine.value = 'timeline';
+      stageHero = data.config.protagonist;
+      rngState = data.rngState;
+      actions = data.actions;
+      received = data.received;
+      battle = new Rules.Battle('echo', profile(), { combat: data.combat }, rng);
+      timeline = new Timeline(data.clock.runId, settle, data.clock);
+      paused = true;
+    } catch (_) {
+      timeline = null;
+      battle = null;
+    }
+  }
+
+  function reset() {
+    battle = null;
+    timeline = null;
+    actions = 0;
+    received = 0;
+    defensePending = false;
+    musicPlayer.pause();
+    musicPlayer.removeAttribute('src');
+    checkpoint();
+    render();
+  }
+
+  function attackKind() {
+    const actor = battle?.actor;
+    return actor?.class === 'Mago' && battle.s.spells > 0 ? 'missile' : 'attack';
+  }
+
+  $('start').addEventListener('click', start);
+  $('reset').addEventListener('click', reset);
+  engine.addEventListener('change', reset);
+  $('attack').addEventListener('click', () => timeline ? choose('act', attackKind()) : runAction(() => battle.act(attackKind())));
+  $('classAction').addEventListener('click', () => {
+    if (!timeline) return runAction(classAction);
+    const kind = battle.actor?.id === 'elara' ? 'attack' : battle.actor?.action;
+    if (kind === 'provocar') choose('tech', kind);
+    else choose('act', kind);
+  });
+  $('combo').addEventListener('click', () => {
+    if (!timeline) return runAction(comboAction);
+    const tech = battle.availableTechs().find((item) => item.experimental || item.id === 'elaraCombo');
+    if (tech) choose('tech', tech.id);
+  });
+  $('guard').addEventListener('click', () => timeline ? choose('act', 'guard') : defend());
+  $('endTurn').addEventListener('click', () => timeline ? choose('end') : endTurn());
+  $('enemyTurn').addEventListener('click', () => timeline ? choose('enemy') : enemyAction());
+  $('quick').addEventListener('click', quick);
+  $('react').addEventListener('click', () => react(timeline?.state.pending?.reaction));
+  $('interrupt').addEventListener('click', () => react('interrupt'));
+  $('pause').addEventListener('click', () => {
+    if (paused) {
+      anchor = performance.now() - timeline.state.time;
+      paused = false;
+      render();
+    } else suspend();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('keydown', (event) => {
+    if (!timeline?.state.pending || paused || event.repeat || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+    if (event.code === 'Space' || event.code === 'KeyI') {
+      event.preventDefault();
+      react(event.code === 'KeyI' ? 'interrupt' : timeline.state.pending.reaction);
+    }
+  });
+  restore();
+  render();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
