@@ -16,6 +16,7 @@ test('el laboratorio compara reglas e iniciativa y reanuda una acción por tecla
   const begin = page.getByRole('button', { name: 'Iniciar encuentro' });
   await begin.click();
   const order = await page.locator('#turnStrip .turn').allTextContents();
+  await expect(page.locator('#log')).toContainText('Bruto micelial · iniciativa');
   await page.locator('#engine').selectOption('timeline');
   await begin.click();
   const controls = page.locator('#timeline-controls');

@@ -132,16 +132,27 @@
     const experimental = arenaMode.value === 'experimental';
     const save = { flags: { elara: elara.value !== 'none' }, party: elara.value === 'none' ? [] : ['elara'], experimentalArena: experimental, experimentalTactics: experimental, pi: balance.value === 'lab' ? 5 : 1, potions: balance.value === 'lab' ? 3 : 2, spells: p.spells, elaraMode: elara.value };
     battle = new Rules.Battle('echo', p, save, rng);
+    const dice = battle.rolls.slice();
+    battle.s.history.length = 0;
     battle.setVariant(enemy.value);
     battle.setArenaMode(experimental);
     battle.setExperimentalTactics(experimental);
     battle.s.noBoard = !experimental;
     if (initiative.value === 'lab') {
       battle.s.order = ['hero'].concat(elara.value === 'none' ? [] : ['elara']).concat(['enemy']);
-      battle.s.index = 0;
-      battle.begin();
+    } else {
+      // The lab chooses the enemy variant after construction. Score the
+      // existing d20 results against the final profiles, without drawing again.
+      const scored = battle.s.units.map((unit, index) => {
+        const die = dice[index].value;
+        battle.log(`${unit.name} · iniciativa ${die} + (${unit.init}) = ${die + unit.init}`);
+        return { id: unit.id, score: die + unit.init, modifier: unit.init };
+      });
+      battle.s.order = scored.sort((a, b) => b.score - a.score || b.modifier - a.modifier).map((entry) => entry.id);
     }
-    try { sessionStorage.setItem('cenizas-combat-lab-v1', JSON.stringify({ protagonist: item.id, enemy: enemy.value, arena: arenaMode.value, music: music.value, combat: battle.s })); } catch (_) {}
+    battle.s.index = 0;
+    battle.begin();
+    try { if (engine.value === 'current') sessionStorage.setItem('cenizas-combat-lab-v1', JSON.stringify({ protagonist: item.id, enemy: enemy.value, arena: arenaMode.value, music: music.value, combat: battle.s })); } catch (_) {}
     if (experimental) { battle.hero.x = Tactical.ZONES.rear.x; battle.hero.y = 2; if (battle.s.units.find((unit) => unit.id === 'elara')) { const ally = battle.s.units.find((unit) => unit.id === 'elara'); ally.x = Tactical.ZONES.middle.x; ally.y = 3; } battle.enemy.x = Tactical.ZONES.front.x; battle.enemy.y = 1; }
     battle.s.techsLearned = ['provocar'];
     if (elara.value !== 'none') { if (p.class === 'Pícaro') battle.s.techsLearned.push('caceriaSincronizada'); if (p.class === 'Mago') battle.s.techsLearned.push('convergenciaCeniza'); if (p.class === 'Guerrero') battle.s.techsLearned.push('elaraCombo'); }
