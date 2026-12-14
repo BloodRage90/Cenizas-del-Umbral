@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const Rules = require('../dist/combat.js');
-const { Timeline, marks, enemyIntent, applyRules } = require('../art/combat-timeline.js');
+const { Timeline, marks, enemyIntent, applyRules } = require('../dist/combat-timeline.js');
 
 function makeBattle({ className = 'Guerrero', ally = true, rng } = {}) {
   let state = 701203;

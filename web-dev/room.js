@@ -6,6 +6,10 @@
   const dev = window.CenizasWebDev;
   const hero = byId('hero');
   const scenario = byId('scenario');
+  const forestMode = byId('forest-mode');
+  scenario.addEventListener('change', () => {
+    byId('forest-mode-label').hidden = scenario.value !== 'bosque';
+  });
   const scenarios = [
     ['plaza', 'Valdara · plaza', 1, {}],
     ['taller', 'Taller del silencio', 1, { branchDone: true }],
@@ -78,9 +82,20 @@
         ...extra,
       },
     };
+    const comparison = place === 'bosque' && forestMode.value !== 'trail';
+    if (comparison) {
+      state.position = { x: 823, y: 630 };
+      state.flags.willowSpirit = true;
+      state.flags.combatTutorialSeen = true;
+      state.flags.economySeeded = true;
+      state.gold = 12;
+      state.pi = 3;
+    }
     try {
       dev.startScenario(character, state);
-      window.location.assign('game/chapter.html');
+      window.location.assign(
+        'game/chapter.html' + (comparison && forestMode.value === 'scene' ? '?j04=scene' : ''),
+      );
     } catch {
       byId('storage-status').textContent =
         'El navegador no permite preparar la partida de esta pestaña.';

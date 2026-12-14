@@ -59,7 +59,7 @@ for (const file of previewAudio) place('artifacts/audio-demos/' + file);
 place('art/locomotion-review.html', 'labs/locomotion.html', (html) =>
   html.replaceAll('../dist/', '../game/'),
 );
-for (const file of ['combat-timeline.js', 'combat-timeline-view.js'])
+for (const file of ['combat-timeline-view.js'])
   place('art/' + file, 'labs/' + file);
 place('art/combat-lab.html', 'labs/combat.html', (html) =>
   html

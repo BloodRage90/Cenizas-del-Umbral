@@ -333,3 +333,14 @@ body.show-combat-settings #battle .battle-mode{display:flex}
 @media(max-width:650px){#battle .enemy-locks{top:-34%;max-width:190%}.pi-orb{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.pi-orb{animation:none!important}}
 #build-badge{position:fixed;z-index:120;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));padding:3px 7px;border:1px solid #bca369;border-radius:4px;background:#142321d9;color:#f3e5bf;font:10px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:.86}
+
+/* J04 leaves the Phaser map in view while showing only the combat controls. */
+body.j04-in-scene .location {display:block}
+#j04-controls {position:fixed;z-index:12;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,680px);padding:10px 14px;border:1px solid #b99a61;border-radius:12px;background:#122720ee;color:#f7edcf;font:15px/1.35 system-ui,sans-serif;box-shadow:0 10px 30px #0a0f13a0}
+#j04-controls[hidden] {display:none}
+#j04-controls small {display:block;color:#eee0bb}
+#j04-controls progress {display:block;width:100%;height:10px;accent-color:#e8c573}
+#j04-controls [data-actions] {display:flex;gap:6px;flex-wrap:wrap}
+#j04-controls button {min-height:44px;padding:5px 10px}
+#j04-controls [data-actions]:empty {display:none}
+@media(max-height:460px){#j04-controls{bottom:5px;padding:4px 8px;width:min(96vw,740px)}#j04-controls button{min-height:42px}}

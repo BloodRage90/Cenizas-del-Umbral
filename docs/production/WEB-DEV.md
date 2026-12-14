@@ -62,6 +62,12 @@ Usar siempre HTTPS y cerrar la sesión privada al terminar. La protección se
 aplica al despliegue, mientras los archivos versionados siguen sujetos a la
 visibilidad que ya tiene el repositorio en GitHub.
 
+## J04 en el escenario
+
+En **Bosque de los Susurros**, el selector de J04 abre el piloto 17.3 o la
+arena anterior desde el mismo punto. El [contrato y las evidencias del
+piloto](COMBATE-EN-ESCENA-17-3.md) documentan la recuperación y la ruta C03.
+
 ## Comparación de combate
 
 La tarjeta **Combate** permite elegir el sistema actual o el candidato 17.2

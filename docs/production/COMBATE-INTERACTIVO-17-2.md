@@ -31,7 +31,7 @@ selección → anticipación/carga → reacción → impacto → resolución →
                                   ↳ interrupción ↗
 ```
 
-- `art/combat-timeline.js` define la secuencia y el adaptador sobre
+- `dist/combat-timeline.js` define la secuencia y el adaptador sobre
   `Rules.Battle`. Las marcas usan milisegundos activos, con reacción
   inclusiva 456–840, contacto a 660, precisión 576–744 y resolución en 841.
   La interrupción admite hasta 659. El render de Phaser recibe un estado

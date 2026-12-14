@@ -1,4 +1,4 @@
-/* global localStorage, crypto, navigator, window, Event */
+/* global localStorage, crypto, navigator, document */
 const { test, expect } = require('@playwright/test');
 const R = require('../../dist/combat.js');
 
@@ -199,36 +199,34 @@ test('el sendero al Monasterio permite dejar J04 pendiente', async ({ page }) =>
   expect(save.position).toEqual({ x: 800, y: 930 });
 });
 
-async function position(page) {
-  // Request the same snapshot the game takes on navigation, without changing the save.
-  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-  return (await readSave(page)).position;
-}
-
 async function followPath(page, waypoints) {
   const box = await page.locator('#joystick').boundingBox();
   const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const radius = box.width * 0.32;
   for (const [x, y] of waypoints) {
+    const current = await page.locator('#scene').evaluate((element) => ({
+      x: Number(element.dataset.footX),
+      y: Number(element.dataset.footY),
+    }));
+    const distance = Math.hypot(x - current.x, y - current.y);
+    if (distance <= 8) continue;
+    const scale = radius / Math.max(26, distance);
     await page.mouse.move(center.x, center.y);
     await page.mouse.down();
     try {
-      await expect
-        .poll(
-          async () => {
-            const current = await position(page);
-            const distance = Math.hypot(x - current.x, y - current.y);
-            if (distance <= 8) return true;
-            const scale = radius / Math.max(26, distance);
-            await page.mouse.move(
-              center.x + (x - current.x) * scale,
-              center.y + (y - current.y) * scale,
-            );
-            return false;
-          },
-          { intervals: [80], timeout: 8000 },
-        )
-        .toBe(true);
+      await page.mouse.move(center.x + (x - current.x) * scale, center.y + (y - current.y) * scale);
+      // Sample the visible actor on the browser's frame rather than repeatedly
+      // writing the save and issuing pointer events over the test transport.
+      await page.waitForFunction(
+        ([tx, ty]) => {
+          const stage = document.getElementById('scene');
+          return (
+            Math.hypot(tx - Number(stage.dataset.footX), ty - Number(stage.dataset.footY)) <= 8
+          );
+        },
+        [x, y],
+        { timeout: 8000 },
+      );
     } finally {
       await page.mouse.up();
     }

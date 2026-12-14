@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14 · Intervención 17.3 · J04 en el escenario
+
+- Web DEV permite comparar J04 sobre el lienzo de exploración del Bosque de
+  los Susurros y su arena anterior. El piloto reutiliza el reloj 17.2 y el
+  cierre de botín de J04.
+- C03 recoloca al actor y la cámara en el sendero. La prueba recorre a pie
+  el tramo hasta el Monasterio.
+
 ## 2026-12-14 · Intervención 17.2 · Combate interactivo
 
 - El laboratorio Web DEV permite comparar el combate actual con el candidato

@@ -1,0 +1,497 @@
+/* global window, document, performance, crypto */
+(function () {
+  'use strict';
+  const { Timeline, marks, applyRules } = window.CenizasCombatTimeline;
+  const anchor = { x: 961, y: 638 };
+  const formation = {
+    hero: { x: 862, y: 625 },
+    elara: { x: 809, y: 640 },
+    enemy: { x: 929, y: 640 },
+  };
+  const phases = {
+    selection: 'Elige una acción',
+    anticipation: 'Anticipación',
+    charge: 'El Nudo se carga',
+    reaction: 'Ventana de reacción',
+    impact: 'Impacto',
+    interrupted: 'Barrido interrumpido',
+    resolution: 'Resolución',
+    recovery: 'Recuperación',
+    finished: 'Encuentro resuelto',
+  };
+
+  function seed() {
+    return crypto.getRandomValues(new Uint32Array(1))[0];
+  }
+
+  function visibleEnemy(scene, nav, room) {
+    const point = nav.safe(room, anchor);
+    return scene.add
+      .sprite(point.x, point.y, 'forest-echo', 'idle')
+      .setOrigin(0.5, 0.96)
+      .setDisplaySize(94, 118)
+      .setDepth(point.y);
+  }
+
+  function position(actor) {
+    return { x: actor.x, y: actor.y };
+  }
+
+  function mount({
+    scene,
+    battle,
+    nav,
+    room,
+    motion,
+    sfx,
+    auto,
+    tactic,
+    timing,
+    store,
+    finish,
+    returning,
+    returnPoint,
+    saved,
+    enemySprite,
+    randomState,
+  }) {
+    const node = document.querySelector('#j04-controls');
+    const panel = node.querySelector('[data-actions]');
+    const phase = node.querySelector('[data-phase]');
+    const actorStatus = node.querySelector('[data-party]');
+    const meters = node.querySelector('progress');
+    const camera = scene.cameras.main;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const temporary = [];
+    const actors = { hero: scene.hero, enemy: enemySprite || visibleEnemy(scene, nav, room) };
+    if (battle.s.units.some((unit) => unit.id === 'elara'))
+      actors.elara = scene.ally.setVisible(true);
+    for (const unit of battle.s.units.filter((u) => u.team === 'party' && !actors[u.id])) {
+      const point = nav.safe(room, { x: 790 - temporary.length * 25, y: 633 });
+      const actor = scene.add
+        .text(point.x, point.y, unit.name, {
+          fontFamily: 'system-ui',
+          fontSize: '16px',
+          color: '#fff0c7',
+          stroke: '#1d2922',
+          strokeThickness: 5,
+        })
+        .setOrigin(0.5, 1);
+      actors[unit.id] = actor;
+      temporary.push(actor);
+    }
+    const bases = Object.fromEntries(
+      Object.entries(actors).map(([id, actor]) => {
+        const from = nav.safe(room, position(actor));
+        actor.setPosition(from.x, from.y);
+        const restored = saved?.formation?.[id];
+        if (restored && nav.walkable(room, restored.x, restored.y)) return [id, restored];
+        const to = formation[id];
+        return [id, to && nav.clear(room, from, to) ? to : from];
+      }),
+    );
+    const starts = Object.fromEntries(
+      Object.entries(actors).map(([id, actor]) => [id, position(actor)]),
+    );
+    const marksOnGround = Object.entries(actors).map(([id, actor]) =>
+      scene.add
+        .ellipse(actor.x, actor.y, 58, 15, id === 'enemy' ? 0x3d2520 : 0x202c24, 0.7)
+        .setStrokeStyle(1, 0xf1cb81, 0.55),
+    );
+    const flare = scene.add.graphics();
+    const poses = Object.fromEntries(
+      [
+        ['hero', 'hero-combat-' + battle.hero.playableId, 256, 6, 236 / 256],
+        ['elara', 'j04-elara-combat', 627, 2, 0.91],
+      ]
+        .filter(([id, texture]) => actors[id] && scene.textures.exists(texture))
+        .map(([id, texture, size, cols, origin]) => {
+          const atlas = scene.textures.get(texture);
+          for (let i = 0; i < 4; i++) {
+            if (!atlas.has('j04-' + i))
+              atlas.add('j04-' + i, 0, (i % cols) * size, Math.floor(i / cols) * size, size, size);
+          }
+          return [
+            id,
+            scene.add
+              .sprite(0, 0, texture, 'j04-0')
+              .setOrigin(0.5, origin)
+              .setDisplaySize(110, 110)
+              .setVisible(false),
+          ];
+        }),
+    );
+    const clock = new Timeline(saved?.clock?.runId || crypto.randomUUID(), settle, saved?.clock);
+    let rng = saved?.rng ?? randomState;
+    let entrance = saved ? 740 : 0;
+    let paused = Boolean(saved);
+    let lastSave = clock.state.time;
+    let lastFrame = performance.now();
+    let autoAt = -1;
+    const savedAction = saved?.clock?.pending;
+    let cue =
+      savedAction &&
+      (savedAction.input?.kind === 'interrupt' ||
+        saved.clock.time - savedAction.started >= marks.contact)
+        ? savedAction.id
+        : '';
+    let previousView = '';
+    let exit = null;
+    const spirit = actors.enemy;
+
+    battle.rng = (n) => {
+      rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+      return (rng % n) + 1;
+    };
+    camera.stopFollow();
+    const normalZoom = camera.zoom;
+    const combatZoom = Math.min(1.18, Math.max(0.87, normalZoom * 1.14));
+    camera.pan(876, 578, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
+    camera.zoomTo(combatZoom, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
+    node.hidden = false;
+    node.focus();
+    save();
+
+    function save() {
+      store({ clock: clock.state, rng, formation: bases });
+    }
+
+    function settle(action) {
+      const before = JSON.parse(JSON.stringify(battle.s));
+      const priorRng = rng;
+      let ok;
+      if (action.kind === 'auto') {
+        if (battle.actor?.id !== 'elara' || battle.actor.hp <= 0) return { ok: false };
+        if (battle.s.action) battle.act(action.value);
+        if (!battle.s.result) battle.end();
+        ok = true;
+      } else ok = applyRules(battle, action);
+      if (!ok) {
+        battle.s = before;
+        rng = priorRng;
+        battle.log('La orden se canceló: comprueba recursos o participantes.');
+      }
+      battle.rolls.length = 0;
+      battle.events.length = 0;
+      return { ok, outcome: battle.s.result };
+    }
+
+    function begin(kind, value) {
+      if (paused || entrance < 740 || clock.phase !== 'selection') return;
+      const a = battle.actor;
+      if (!a || a.hp <= 0) return;
+      if (kind === 'enemy') {
+        const target = battle.s.units
+          .filter((u) => u.team === 'party' && u.hp > 0)
+          .sort(
+            (a, b) =>
+              Math.hypot(a.x - battle.enemy.x, a.y - battle.enemy.y) -
+              Math.hypot(b.x - battle.enemy.x, b.y - battle.enemy.y),
+          )[0];
+        const sweep = battle.s.warning?.type === 'j04-sweep' && !battle.s.cancelNext;
+        const executing = Boolean(target && !battle.s.cancelNext);
+        clock.start({
+          kind,
+          actor: a.id,
+          target: target?.id,
+          charged: sweep,
+          executing,
+          interruptible: sweep && battle.s.pi >= 1,
+          reaction: executing && timing() ? 'block' : null,
+        });
+      } else {
+        const timed = kind === 'act' && ['attack', 'missile', 'power'].includes(value);
+        clock.start({
+          kind,
+          value,
+          actor: a.id,
+          target: 'enemy',
+          reaction: timed && timing() ? 'attack' : null,
+        });
+      }
+      autoAt = -1;
+      if (!reduced && !['end', 'move'].includes(kind)) {
+        const from = bases[a.id];
+        if (from) camera.pan((876 + from.x) / 2, 578, 280, 'Sine.easeInOut', true);
+      }
+      save();
+      render();
+    }
+
+    function react(kind) {
+      const action = clock.state.pending;
+      if (!paused && action && clock.react(action.id, kind)) {
+        save();
+        render();
+      }
+    }
+
+    function end() {
+      if (exit) return;
+      const from = position(scene.hero);
+      const to =
+        battle.s.result === 'victory' && nav.clear(room, from, returnPoint) ? returnPoint : from;
+      exit = { from, to, elapsed: 0 };
+      camera.pan(to.x, to.y - 48, reduced ? 0 : 560, 'Sine.easeInOut', true);
+      camera.zoomTo(normalZoom, reduced ? 0 : 560, 'Sine.easeInOut', true);
+      render();
+    }
+
+    function completeExit() {
+      detach();
+      node.hidden = true;
+      for (const actor of Object.values(actors)) actor.clearTint?.();
+      for (const id of Object.keys(poses)) actors[id].setVisible(true);
+      for (const object of [spirit, flare, ...temporary, ...marksOnGround, ...Object.values(poses)])
+        object.destroy();
+      camera.panEffect.reset();
+      camera.zoomEffect.reset();
+      camera.setZoom(normalZoom).startFollow(scene.hero, true, 0.12, 0.12);
+      finish();
+    }
+
+    function button(label, handler) {
+      const control = document.createElement('button');
+      control.textContent = label;
+      control.type = 'button';
+      control.onclick = handler;
+      return control;
+    }
+
+    function render() {
+      const action = clock.state.pending;
+      const elapsed = action ? clock.state.time - action.started : 0;
+      const status = exit
+        ? 'Regreso al sendero'
+        : entrance < 740
+          ? 'Tomando posiciones'
+          : phases[clock.phase];
+      node.dataset.phase = exit ? 'exit' : entrance < 740 ? 'formation' : clock.phase;
+      node.dataset.receipt = clock.state.last?.id || '';
+      node.dataset.actor = battle.actor?.id || '';
+      node.dataset.reaction = action?.reaction || '';
+      node.dataset.interruptible = String(Boolean(action?.interruptible));
+      const message =
+        (paused ? 'Pausa · ' : '') + status + (action?.input ? ' · Entrada registrada' : '');
+      if (phase.textContent !== message) phase.textContent = message;
+      const stats =
+        battle.s.units.map((u) => `${u.name} ${u.hp}/${u.max} PG`).join(' · ') +
+        ` · ${battle.s.pi} PI`;
+      if (actorStatus.textContent !== stats) actorStatus.textContent = stats;
+      meters.value = elapsed;
+      const a = battle.actor;
+      const signature = [
+        node.dataset.phase,
+        paused,
+        a?.id,
+        action?.id,
+        action?.input?.kind,
+        battle.s.result,
+        battle.s.action,
+        elapsed >= marks.contact,
+        elapsed > marks.close,
+      ].join('|');
+      if (signature === previousView) return;
+      previousView = signature;
+      const buttons = [];
+      if (paused)
+        buttons.push(
+          button('Reanudar encuentro', () => {
+            paused = false;
+            lastFrame = performance.now();
+            render();
+          }),
+        );
+      else if (!exit && clock.phase === 'finished')
+        buttons.push(
+          button(battle.s.result === 'victory' ? 'Continuar' : 'Volver al punto seguro', end),
+        );
+      else if (
+        entrance >= 740 &&
+        clock.phase === 'selection' &&
+        a?.team === 'party' &&
+        !(a.id === 'elara' && auto())
+      ) {
+        if (battle.s.action) {
+          buttons.push(
+            button('Atacar', () =>
+              begin('act', a.class === 'Mago' && battle.s.spells > 0 ? 'missile' : 'attack'),
+            ),
+          );
+          buttons.push(
+            button(
+              battle.s.j04Foci.length ? 'Aislar foco de pizarra' : 'Aislar foco de cerámica',
+              () => begin('act', 'mechanism'),
+            ),
+          );
+          buttons.push(button('Defender', () => begin('act', 'guard')));
+          if (a.hp < a.max && battle.s.potions)
+            buttons.push(button('Poción', () => begin('act', 'potion')));
+          for (const tech of battle.availableTechs())
+            buttons.push(button(tech.name, () => begin('tech', tech.id)));
+        }
+        buttons.push(button('Terminar turno', () => begin('end')));
+      } else if (!action?.input && ['reaction', 'impact'].includes(clock.phase)) {
+        if (action?.reaction)
+          buttons.push(
+            button(action.reaction === 'block' ? 'Bloquear · Espacio' : 'Precisar · Espacio', () =>
+              react(action.reaction),
+            ),
+          );
+        if (action?.interruptible && elapsed < marks.contact)
+          buttons.push(button('Interrumpir · I · 1 PI', () => react('interrupt')));
+      }
+      panel.replaceChildren(...buttons);
+    }
+
+    function draw(dt) {
+      const action = clock.state.pending;
+      const age = action ? clock.state.time - action.started : 0;
+      const active = action && actors[action.actor];
+      const target = action && actors[action.target];
+      const swing =
+        action &&
+        (action.kind === 'enemy'
+          ? action.executing
+          : action.kind === 'tech' || ['attack', 'power', 'missile'].includes(action.value));
+      const impact =
+        swing &&
+        target &&
+        age >= marks.contact &&
+        age <= marks.close &&
+        action.input?.kind !== 'interrupt';
+      Object.entries(actors).forEach(([id, actor], index) => {
+        const from = starts[id];
+        const to = bases[id];
+        const ratio = Math.min(1, entrance / 740);
+        let point = { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
+        if (actor === active && swing && target && !reduced && action.input?.kind !== 'interrupt') {
+          const fraction =
+            age < marks.contact
+              ? age / marks.contact
+              : Math.max(0, 1 - (age - marks.contact) / (marks.end - marks.contact));
+          const goal = bases[action.target];
+          const reach = {
+            x: point.x + (goal.x - point.x) * 0.55 * fraction,
+            y: point.y + (goal.y - point.y) * 0.55 * fraction,
+          };
+          if (nav.clear(room, point, reach)) point = reach;
+        }
+        const unit = battle.s.units.find((unit) => unit.id === id);
+        const dx = point.x - actor.x;
+        const dy = point.y - actor.y;
+        actor
+          .setPosition(point.x, point.y)
+          .setDepth(point.y)
+          .setAlpha(unit?.hp > 0 ? 1 : 0.34);
+        if (id === 'hero' || id === 'elara') motion.frame(actor, dx, dy, dt);
+        if (poses[id]) {
+          const animated =
+            actor === active && swing && !reduced && action.input?.kind !== 'interrupt';
+          actor.setVisible(!animated);
+          const pose = age < marks.contact ? 1 : age < marks.recover ? 2 : 3;
+          poses[id]
+            .setVisible(animated)
+            .setFrame('j04-' + pose)
+            .setPosition(point.x, point.y)
+            .setDepth(point.y);
+        }
+        marksOnGround[index].setPosition(point.x, point.y).setDepth(point.y - 0.5);
+      });
+      flare.clear();
+      if (impact) {
+        flare.setDepth(target.y + 2).lineStyle(4, 0xf6d387, reduced ? 0.55 : 0.92);
+        flare.strokeCircle(target.x, target.y - 35, reduced ? 18 : 13 + (age - marks.contact) / 12);
+        if (cue !== action.id) {
+          cue = action.id;
+          sfx?.play(action.input?.kind === 'block' ? 'block' : 'hit');
+        }
+      } else if (clock.phase === 'interrupted' && cue !== action.id) {
+        cue = action.id;
+        sfx?.play('block');
+      }
+    }
+
+    function update() {
+      if (paused) return;
+      const now = performance.now();
+      const dt = Math.min(120, Math.max(0, now - lastFrame));
+      lastFrame = now;
+      if (exit) {
+        exit.elapsed += dt;
+        const progress = reduced ? 1 : Math.min(1, exit.elapsed / 560);
+        const hero = scene.hero;
+        const x = exit.from.x + (exit.to.x - exit.from.x) * progress;
+        const y = exit.from.y + (exit.to.y - exit.from.y) * progress;
+        motion.frame(hero, x - hero.x, y - hero.y, dt);
+        hero.setPosition(x, y).setDepth(y);
+        spirit.setAlpha(0.34 * (1 - progress));
+        if (progress >= 1) completeExit();
+        return;
+      }
+      entrance = Math.min(740, entrance + dt);
+      const receipt = clock.state.last?.id;
+      if (entrance >= 740) {
+        clock.advance(clock.state.time + dt);
+        const a = battle.actor;
+        if (clock.phase === 'selection' && (a.team === 'enemy' || (a.id === 'elara' && auto()))) {
+          if (autoAt < 0) autoAt = clock.state.time + 420;
+          if (clock.state.time >= autoAt) {
+            if (a.team === 'enemy') begin('enemy');
+            else begin('auto', battle.autoPlan(tactic()).action || 'attack');
+          }
+        }
+      }
+      if (
+        receipt !== clock.state.last?.id ||
+        (clock.state.pending && clock.state.time - lastSave >= 120)
+      ) {
+        lastSave = clock.state.time;
+        save();
+      }
+      draw(dt);
+      render();
+    }
+
+    function pause() {
+      if (paused) return;
+      paused = true;
+      save();
+      render();
+    }
+
+    function visibility() {
+      if (document.hidden) pause();
+    }
+    function keyboard(event) {
+      if (
+        paused ||
+        event.repeat ||
+        document.querySelector('dialog[open]') ||
+        !clock.state.pending ||
+        ['SELECT', 'TEXTAREA', 'INPUT'].includes(event.target.tagName)
+      )
+        return;
+      if (event.code !== 'Space' && event.code !== 'KeyI') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      react(event.code === 'KeyI' ? 'interrupt' : clock.state.pending.reaction);
+    }
+
+    function detach() {
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', pause);
+      window.removeEventListener('keydown', keyboard, true);
+    }
+
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('keydown', keyboard, true);
+    if (returning) camera.centerOn(876, 578);
+    render();
+    draw(0);
+    return { update };
+  }
+
+  window.CenizasJ04Scene = { mount, visibleEnemy, anchor, seed };
+})();

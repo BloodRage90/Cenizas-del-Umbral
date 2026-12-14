@@ -6,6 +6,7 @@ on:
       - feature/intervencion-16-3-web-dev-workers
       - art/intervencion-17-1-estandar-pixel
       - feature/intervencion-17-2-combate-interactivo
+      - feature/intervencion-17-3-combate-escenario
     paths:
       - 'dist/**'
       - 'tests/**'
