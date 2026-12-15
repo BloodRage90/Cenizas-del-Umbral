@@ -50,6 +50,66 @@
     };
   }
 
+  function nativeIntent(battle, timing) {
+    const { warning, opening, cancelNext, pi, kind, units } = battle.s;
+    const strongest = ['pulse', 'radius'].includes(warning?.type) || warning?.action === 'heavy';
+    const boss = ['custodian', 'sentinel', 'ash'].includes(kind);
+    const executing =
+      !cancelNext &&
+      (boss
+        ? kind === 'ash' || Boolean(warning)
+        : !opening && warning?.type === 'pattern' && !['guard', 'pulse'].includes(warning.action));
+    const foe = battle.enemy;
+    const victim = units
+      .filter((u) => u.team === 'party' && u.hp > 0)
+      .sort(
+        (a, b) =>
+          Math.abs(a.x - foe.x) +
+          Math.abs(a.y - foe.y) -
+          Math.abs(b.x - foe.x) -
+          Math.abs(b.y - foe.y),
+      )[0];
+    return {
+      kind: 'enemy',
+      actor: foe.id,
+      target: victim?.id,
+      native: true,
+      announce: !executing
+        ? null
+        : strongest
+          ? 'Descarga anunciada · puedes interrumpir'
+          : 'Golpe anunciado · prepara el bloqueo',
+      charged: executing && strongest,
+      executing,
+      reaction: executing && timing ? 'block' : null,
+      interruptible: executing && strongest && pi >= 2,
+      partiallyInterruptible: executing && strongest && pi >= 1,
+    };
+  }
+
+  function applyNativeEnemy(battle, action) {
+    if (battle.s.result || battle.actor?.id !== action.actor) return false;
+    const input = action.input;
+    if (input?.kind === 'interrupt' && action.interruptible && battle.spendPI(2)) {
+      battle.s.cancelNext = false;
+      battle.s.warning = null;
+      battle.log('Interrupción total: ataque cancelado.');
+      battle.end();
+      return true;
+    }
+    if (input?.kind === 'disrupt' && action.partiallyInterruptible && battle.spendPI(1)) {
+      battle.reaction = 'dodge';
+      battle.log('Interrupción parcial: daño reducido.');
+    } else if (input?.kind === 'block' && action.target) {
+      battle.prepareBlock(action.target, { clock: 'simulation', duration: 1200 });
+      battle.resolveBlock(input.age);
+    }
+    battle.enemyTurn();
+    battle.reaction = null;
+    battle.s.block = null;
+    return true;
+  }
+
   function applyEnemy(battle, action) {
     const s = battle.s;
     const foe = battle.enemy;
@@ -120,7 +180,7 @@
     return 'attack';
   }
 
-  const api = { enemyIntent, applyEnemy, resonance, autoAction };
+  const api = { enemyIntent, applyEnemy, nativeIntent, applyNativeEnemy, resonance, autoAction };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CenizasForestGameplay = api;
 })(typeof globalThis === 'undefined' ? this : globalThis);

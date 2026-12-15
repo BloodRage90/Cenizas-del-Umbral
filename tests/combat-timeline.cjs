@@ -221,3 +221,34 @@ test('bloquear el impacto reduce daño con la fórmula existente y concede un PI
   assert.deepEqual(hit(456), { damage: Math.floor(direct.damage * 0.5), pi: 1 });
   assert.deepEqual(hit(660), { damage: Math.floor(direct.damage * 0.4), pi: 1 });
 });
+
+test('el reloj de campaña acepta el evento entre fotogramas y resuelve en el contacto', () => {
+  const { Timeline, sceneMarks, eventTime } = require('../dist/combat-timeline.js');
+  const applied = [];
+  const clock = new Timeline(
+    'scene',
+    (action) => {
+      applied.push(action.input);
+      return { ok: true };
+    },
+    undefined,
+    sceneMarks,
+  );
+  const id = clock.start({ kind: 'enemy', reaction: 'block' });
+  clock.advance(650);
+  assert.equal(clock.react(id, 'block', eventTime(650, 1020, 1027, 1031)), true);
+  clock.advance(659);
+  assert.equal(applied.length, 0);
+  clock.advance(660);
+  assert.deepEqual(applied, [{ kind: 'block', age: 657 }]);
+  assert.equal(clock.react(id, 'block', 661), false);
+  assert.equal(clock.impact(id), false);
+});
+
+test('una entrada en el contacto ya no modifica el recibo de campaña', () => {
+  const { Timeline, sceneMarks } = require('../dist/combat-timeline.js');
+  const clock = new Timeline('scene', () => ({ ok: true }), undefined, sceneMarks);
+  const id = clock.start({ kind: 'enemy', reaction: 'block' });
+  assert.equal(clock.react(id, 'block', 660), false);
+  assert.equal(clock.state.last.reaction, null);
+});

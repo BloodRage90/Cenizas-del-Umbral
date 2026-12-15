@@ -14,10 +14,25 @@
     recover: 1080,
     end: 1370,
   });
+  const sceneMarks = Object.freeze({
+    ...marks,
+    perfectEnd: 659,
+    close: 659,
+    settle: 660,
+    recover: 830,
+    end: 1040,
+  });
+  const turnMarks = Object.freeze({ ...sceneMarks, settle: 100, recover: 140, end: 190 });
+
+  function eventTime(time, frame, stamp, now) {
+    return time + Math.max(0, Math.min(120, frame <= stamp ? Math.min(stamp, now) - frame : 0));
+  }
+
   const interruptCost = 1;
 
   class Timeline {
-    constructor(runId, apply, saved) {
+    constructor(runId, apply, saved, timing = marks) {
+      this.timing = timing;
       this.apply = apply;
       this.state = saved || {
         runId,
@@ -30,7 +45,14 @@
       };
     }
 
+    get marks() {
+      return this.timing === sceneMarks && this.state.pending?.kind === 'end'
+        ? turnMarks
+        : this.timing;
+    }
+
     get phase() {
+      const marks = this.marks;
       const { pending, time, last } = this.state;
       if (!pending) return last?.outcome ? 'finished' : 'selection';
       const age = time - pending.started;
@@ -56,6 +78,7 @@
     }
 
     react(id, kind, time = this.state.time) {
+      const marks = this.marks;
       this.advance(time);
       const action = this.state.pending;
       if (!action || action.id !== id || action.committed || action.input) return false;
@@ -72,6 +95,7 @@
 
     // A renderer may call advance at any rate; only passing a deadline matters.
     advance(time) {
+      const marks = this.marks;
       if (!Number.isFinite(time)) return;
       this.state.time = Math.max(this.state.time, time);
       const action = this.state.pending;
@@ -85,6 +109,7 @@
     }
 
     impact(id) {
+      const marks = this.marks;
       const action = this.state.pending;
       if (
         !action ||
@@ -172,7 +197,7 @@
     });
   }
 
-  const api = { Timeline, marks, enemyIntent, applyRules };
+  const api = { Timeline, marks, sceneMarks, eventTime, enemyIntent, applyRules };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CenizasCombatTimeline = api;
 })(typeof globalThis === 'undefined' ? this : globalThis);

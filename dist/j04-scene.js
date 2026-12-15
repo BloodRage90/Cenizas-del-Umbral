@@ -1,7 +1,13 @@
 /* global window, document, performance, crypto */
 (function () {
   'use strict';
-  const { Timeline, marks, applyRules } = window.CenizasCombatTimeline;
+  const {
+    Timeline,
+    marks: originalMarks,
+    sceneMarks,
+    eventTime,
+    applyRules,
+  } = window.CenizasCombatTimeline;
   const anchor = { x: 961, y: 638 };
   const formation = {
     hero: { x: 862, y: 625 },
@@ -64,6 +70,8 @@
     const actorStatus = node.querySelector('[data-party]');
     const tactics = node.querySelector('[data-tactics]');
     const result = node.querySelector('[data-result]');
+    const consolidated = battle.s.sceneProfile === 'campaign';
+    const marks = consolidated ? sceneMarks : originalMarks;
     const advanced = battle.s.forestAdvanced === true;
     const plans = window.CenizasForestGameplay;
     const actorName = (id) => battle.s.units.find((u) => u.id === id)?.name || '';
@@ -151,7 +159,12 @@
           ];
         }),
     );
-    const clock = new Timeline(saved?.clock?.runId || crypto.randomUUID(), settle, saved?.clock);
+    const clock = new Timeline(
+      saved?.clock?.runId || crypto.randomUUID(),
+      settle,
+      saved?.clock,
+      marks,
+    );
     let rng = saved?.rng ?? randomState;
     let entrance = saved ? 740 : 0;
     let paused = Boolean(saved);
@@ -191,16 +204,18 @@
       const priorRng = rng;
       battle.events.length = 0;
       let ok;
-      if (advanced && action.kind === 'enemy') ok = plans.applyEnemy(battle, action);
-      else if (advanced && action.kind === 'resonance') ok = plans.resonance(battle);
+      if (advanced && action.kind === 'enemy') {
+        ok = action.native
+          ? plans.applyNativeEnemy(battle, action)
+          : plans.applyEnemy(battle, action);
+      } else if (advanced && action.kind === 'resonance') ok = plans.resonance(battle);
       else if (action.kind === 'auto') {
         if (battle.actor?.id !== 'elara' || battle.actor.hp <= 0) return { ok: false };
-        if (battle.s.action)
+        ok =
+          battle.s.action &&
           battle.act(action.value, {
             precision: advanced && battle.s.forestResonance && action.value === 'attack',
           });
-        if (!battle.s.result) battle.end();
-        ok = true;
       } else {
         const empowered =
           advanced &&
@@ -223,6 +238,7 @@
         rng = priorRng;
         battle.log('La orden se canceló: comprueba recursos o participantes.');
       }
+      if (action.kind === 'auto' && !battle.s.result) battle.end();
       battle.rolls.length = 0;
       const summary = battle.events
         .filter((event) => !event.startsWith('Turno de '))
@@ -242,7 +258,9 @@
       if (paused || entrance < 740 || clock.phase !== 'selection') return;
       const a = battle.actor;
       if (!a || a.hp <= 0) return;
-      if (kind === 'enemy' && advanced) {
+      if (kind === 'enemy' && consolidated && battle.s.encounterPolicy === 'native') {
+        clock.start(plans.nativeIntent(battle, timing()));
+      } else if (kind === 'enemy' && advanced) {
         clock.start(plans.enemyIntent(battle, timing()));
       } else if (kind === 'enemy') {
         const target = battle.s.units
@@ -282,9 +300,18 @@
       render();
     }
 
-    function react(kind) {
+    function react(kind, event) {
       const action = clock.state.pending;
-      if (!paused && action && clock.react(action.id, kind)) {
+      if (paused || !action) return;
+      const at =
+        consolidated && event
+          ? eventTime(clock.state.time, lastFrame, event.timeStamp, performance.now())
+          : clock.state.time;
+      const receipt = clock.state.last?.id;
+      const accepted = clock.react(action.id, kind, at);
+      if (consolidated && event)
+        lastFrame = Math.max(lastFrame, Math.min(event.timeStamp, performance.now()));
+      if (accepted || receipt !== clock.state.last?.id) {
         save();
         render();
       }
@@ -359,8 +386,8 @@
           .filter((u) => u.webbed || u.guard)
           .map((u) => u.name + (u.webbed ? ' enredado' : ' en guardia'));
         const info = [
-          'Débil a ' + names[battle.enemy.weak],
-          'Resiste ' + names[battle.enemy.resist],
+          names[battle.enemy.weak] && 'Débil a ' + names[battle.enemy.weak],
+          names[battle.enemy.resist] && 'Resiste ' + names[battle.enemy.resist],
           battle.s.forestResonance ? 'Resonancia preparada' : '',
           ...states,
         ]
@@ -417,6 +444,22 @@
               begin('act', a.class === 'Mago' && battle.s.spells > 0 ? 'missile' : 'attack'),
             ),
           );
+          const mechanism = {
+            echo: 'Cerrar válvula',
+            custodian: 'Cerrar rueda',
+            whisper: 'Aislar foco',
+            ash: 'Apagar soporte',
+          }[battle.s.kind];
+          if (
+            consolidated &&
+            mechanism &&
+            (battle.s.kind === 'ash' ? battle.s.wheels.length < 2 : !battle.s.exposed)
+          )
+            buttons.push(button(mechanism, () => begin('act', 'mechanism')));
+          if (consolidated && battle.s.kind === 'ash' && battle.s.wheels.length >= 2)
+            buttons.push(button('Accionar palanca', () => begin('act', 'lever')));
+          if (consolidated && battle.s.kind === 'custodian' && !battle.s.exposed)
+            buttons.push(button('Golpear conducto', () => begin('act', 'conduit')));
           if (battle.s.kind === 'j04')
             buttons.push(
               button(
@@ -425,6 +468,12 @@
               ),
             );
           buttons.push(button('Defender', () => begin('act', 'guard')));
+          if (consolidated && a.power)
+            buttons.push(button('Ataque poderoso', () => begin('act', 'power')));
+          if (consolidated && a.class === 'Mago' && battle.s.spells && !battle.s.spellArmor)
+            buttons.push(button('Armadura mágica', () => begin('act', 'armor')));
+          if (consolidated && ['furia', 'finta', 'marcar', 'canalizar'].includes(a.action))
+            buttons.push(button(a.actionLabel || a.action, () => begin('act', a.action)));
           if (a.hp < a.max && battle.s.potions)
             buttons.push(button('Poción', () => begin('act', 'potion')));
           if (advanced && battle.s.pi >= 2 && !battle.s.forestResonance)
@@ -444,16 +493,17 @@
       } else if (!action?.input && ['reaction', 'impact'].includes(clock.phase)) {
         if (action?.reaction)
           buttons.push(
-            button(action.reaction === 'block' ? 'Bloquear · Espacio' : 'Precisar · Espacio', () =>
-              react(action.reaction),
+            button(
+              action.reaction === 'block' ? 'Bloquear · Espacio' : 'Precisar · Espacio',
+              (event) => react(action.reaction, event),
             ),
           );
         if (action?.partiallyInterruptible && elapsed < marks.contact)
-          buttons.push(button('Debilitar · U · 1 PI', () => react('disrupt')));
+          buttons.push(button('Debilitar · U · 1 PI', (event) => react('disrupt', event)));
         if (action?.interruptible && elapsed < marks.contact)
           buttons.push(
-            button(advanced ? 'Interrumpir · I · 2 PI' : 'Interrumpir · I · 1 PI', () =>
-              react('interrupt'),
+            button(advanced ? 'Interrumpir · I · 2 PI' : 'Interrumpir · I · 1 PI', (event) =>
+              react('interrupt', event),
             ),
           );
       }
@@ -470,12 +520,16 @@
         (action.kind === 'enemy'
           ? action.executing
           : action.kind === 'tech' || ['attack', 'power', 'missile'].includes(action.value));
+      const receipt = clock.state.last?.id === action?.id ? clock.state.last : null;
+      const damage = receipt && action ? receipt.changes?.[action.target] : null;
+      const magic = action?.value === 'missile' || action?.value === 'convergenciaCeniza';
       const impact =
         swing &&
         target &&
         age >= marks.contact &&
-        age <= marks.close &&
-        action.input?.kind !== 'interrupt';
+        age <= (consolidated ? marks.recover : marks.close) &&
+        action.input?.kind !== 'interrupt' &&
+        (!consolidated || receipt?.ok);
       Object.entries(actors).forEach(([id, actor], index) => {
         const from = starts[id];
         const to = bases[id];
@@ -490,6 +544,7 @@
         if (
           (actor === active || assisting) &&
           swing &&
+          (!consolidated || !magic) &&
           target &&
           !reduced &&
           action.input?.kind !== 'interrupt'
@@ -552,11 +607,31 @@
                 ? 0xc2c2ff
                 : 0xf6d387;
         flare.setDepth(target.y + 2).lineStyle(4, color, reduced ? 0.55 : 0.92);
-        flare.strokeCircle(target.x, target.y - 35, reduced ? 18 : 13 + (age - marks.contact) / 12);
+        if (consolidated && magic) {
+          flare.lineBetween(
+            active?.x ?? target.x,
+            (active?.y ?? target.y) - 46,
+            target.x,
+            target.y - 35,
+          );
+          flare.strokeCircle(target.x, target.y - 35, 24);
+        } else {
+          flare.strokeCircle(
+            target.x,
+            target.y - 35,
+            reduced ? 18 : 13 + (age - marks.contact) / 12,
+          );
+        }
         if (cue !== action.id) {
           cue = action.id;
           sfx?.play(
-            action.input?.kind === 'block' ? 'block' : action.kind === 'tech' ? 'tech' : 'hit',
+            action.input?.kind === 'block'
+              ? 'block'
+              : action.kind === 'tech' || magic
+                ? 'tech'
+                : consolidated && !damage
+                  ? 'miss'
+                  : 'hit',
           );
         }
       } else if (
@@ -608,8 +683,8 @@
       if (entrance >= 740) {
         clock.advance(clock.state.time + dt);
         const a = battle.actor;
-        if (clock.phase === 'selection' && (a.team === 'enemy' || (a.id === 'elara' && auto()))) {
-          if (autoAt < 0) autoAt = clock.state.time + 420;
+        if (clock.phase === 'selection' && (a?.team === 'enemy' || (a?.id === 'elara' && auto()))) {
+          if (autoAt < 0) autoAt = clock.state.time + (consolidated ? 180 : 420);
           if (clock.state.time >= autoAt) {
             if (a.team === 'enemy') begin('enemy');
             else
@@ -661,6 +736,7 @@
           : event.code === 'KeyU'
             ? 'disrupt'
             : clock.state.pending.reaction,
+        event,
       );
     }
 
