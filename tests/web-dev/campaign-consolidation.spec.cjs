@@ -231,7 +231,6 @@ test('Juego nuevo recorre Valdara, B01 y el sendero al Monasterio', async ({ pag
     description: 'Juego nuevo → cruce B01: ' + duration + ' ms',
   });
   console.log('Juego nuevo → cruce B01 (' + info.project.name + '): ' + duration + ' ms');
-  if (info.project.name !== 'desktop') return;
   await walk(page, [[390, 730]]);
   await interact(page, 'Muesca seca');
   await choice(page, 'Escuchar con el diapasón').click();

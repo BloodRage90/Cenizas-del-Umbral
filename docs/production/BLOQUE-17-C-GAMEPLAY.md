@@ -64,3 +64,10 @@ final de J04/C03 en 392 s. Una sesión independiente de la sala confirmó en
 la Capilla que J02 conserva los dos soportes, la palanca, la victoria y el
 diálogo de salida. Esta segunda sesión empezó en la Capilla y no acredita
 el tramo entre el patio, el archivo, la enfermería y la Capilla.
+
+El mismo recorrido hasta el patio pasó en el Worker local con móvil emulado
+en 194 s, incluida la recarga. La prueba permanente lo ejecuta en escritorio
+y móvil vertical. El catálogo de 23 encuentros también tuvo una comprobación
+dirigida con las colisiones de los mapas y estados controlados: cada uno
+admitió una formación transitable y resolvió victoria y derrota tras
+restaurar el reloj, sin aplicar dos veces el recibo.
