@@ -63,6 +63,8 @@
       if (age < marks.open || age > marks.close) return false;
       if (kind === 'interrupt') {
         if (!action.interruptible || age >= marks.contact) return false;
+      } else if (kind === 'disrupt') {
+        if (!action.partiallyInterruptible || age >= marks.contact) return false;
       } else if (!kind || kind !== action.reaction) return false;
       action.input = { kind, age };
       return true;
