@@ -58,3 +58,9 @@ senda alta, entró al Bosque a los 211 s, resolvió J04 por focos, omitió C03 y
 llegó al patio del Monasterio a los 352 s. La prueba permanente conserva ese
 tramo de escritorio y el cruce B01 en móvil. Quedan la continuación del
 Monasterio y el recorrido equivalente completo en móvil.
+
+El Worker local confirmó el recorrido continuo hasta el patio y la recarga
+final de J04/C03 en 392 s. Una sesión independiente de la sala confirmó en
+la Capilla que J02 conserva los dos soportes, la palanca, la victoria y el
+diálogo de salida. Esta segunda sesión empezó en la Capilla y no acredita
+el tramo entre el patio, el archivo, la enfermería y la Capilla.

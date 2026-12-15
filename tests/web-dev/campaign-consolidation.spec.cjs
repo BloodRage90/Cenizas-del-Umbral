@@ -1,4 +1,5 @@
-/* global localStorage, document */
+/* global localStorage, sessionStorage, document */
+const { URL } = require('node:url');
 const { test, expect } = require('@playwright/test');
 
 const choice = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
@@ -7,6 +8,11 @@ const action = (page, name) =>
 const save = (page) =>
   page.evaluate(() =>
     JSON.parse(localStorage.getItem('cenizas-web-dev:consolidated:cenizas-campaign-v2')),
+  );
+
+const scenarioSave = (page) =>
+  page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem('cenizas-web-dev:scenario:cenizas-campaign-v2')),
   );
 
 async function interact(page, label) {
@@ -42,7 +48,7 @@ async function approach(page, label, x, y, encounter) {
   }
 }
 
-async function winBattle(page) {
+async function winBattle(page, read = save) {
   const victory = action(page, 'Continuar');
   for (let turn = 0; turn < 12; turn++) {
     const attack = action(page, 'Atacar');
@@ -51,7 +57,7 @@ async function winBattle(page) {
     await expect(attack.or(victory)).toBeVisible();
     if (await victory.isVisible()) return;
     if (
-      (await save(page)).combat.units.find((unit) => unit.id === 'hero').hp <= 5 &&
+      (await read(page)).combat.units.find((unit) => unit.id === 'hero').hp <= 5 &&
       (await potion.isVisible())
     )
       await potion.click();
@@ -65,12 +71,12 @@ async function winBattle(page) {
   await expect(victory).toBeVisible();
 }
 
-async function clearPrompt(page) {
+async function clearPrompt(page, read) {
   const dialog = page.locator('#story');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /^Enfrentar/ }).click();
   await choice(page, 'Elara actúa automáticamente').click();
-  await winBattle(page);
+  await winBattle(page, read);
   await action(page, 'Continuar').click();
   const bell = page.locator('.story-stage').getByRole('button', { name: 'Continuar', exact: true });
   const aftermath = choice(page, 'Continuar por el sendero').or(choice(page, 'Ver el camino'));
@@ -79,7 +85,7 @@ async function clearPrompt(page) {
   await choice(page, 'Continuar por el sendero').or(choice(page, 'Ver el camino')).click();
 }
 
-async function walk(page, waypoints) {
+async function walk(page, waypoints, read = save) {
   const box = await page.locator('#joystick').boundingBox();
   const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   for (const [x, y] of waypoints) {
@@ -109,7 +115,7 @@ async function walk(page, waypoints) {
       } finally {
         await page.mouse.up();
       }
-      if (await page.locator('#story').isVisible()) await clearPrompt(page);
+      if (await page.locator('#story').isVisible()) await clearPrompt(page, read);
       else break;
     }
   }
@@ -304,4 +310,52 @@ test('Juego nuevo recorre Valdara, B01 y el sendero al Monasterio', async ({ pag
   console.log(
     'Juego nuevo → Monasterio (' + info.project.name + '): ' + (Date.now() - start) + ' ms',
   );
+});
+
+test('J02 se resuelve en la Capilla con soportes y palanca', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Caso dirigido del jefe de la Capilla');
+  test.setTimeout(190000);
+  await page.goto('/');
+  await page.locator('#hero').selectOption('tejedor');
+  await page.locator('#scenario').selectOption('capilla');
+  await choice(page, 'Entrar al escenario').click();
+  await expect(page.locator('#loading')).toBeHidden();
+  const url = new URL(page.url());
+  url.searchParams.set('j04', 'campaign');
+  await page.goto(url.href);
+  await expect(page.locator('#loading')).toBeHidden();
+  await walk(
+    page,
+    [
+      [770, 690],
+      [770, 560],
+      [760, 448],
+    ],
+    scenarioSave,
+  );
+  await interact(page, 'Sereth');
+  await choice(page, 'Darien: preguntarle por el presente').click();
+  await choice(page, 'Escuchar su respuesta').click();
+  const stage = page.locator('.story-stage');
+  await stage.getByRole('button', { name: 'Saltar' }).click();
+  await choice(page, 'Ver qué despierta').click();
+  await choice(page, /Enfrentar al Guardián/).click();
+  await choice(page, 'Yo controlo a Elara').click();
+  await expect(page.locator('#j04-controls')).toHaveAttribute('data-consolidated', '');
+  for (let count = 0; count < 2; count++) {
+    await action(page, 'Apagar soporte').click();
+    await action(page, 'Terminar turno').click();
+  }
+  await action(page, 'Accionar palanca').click();
+  await action(page, 'Terminar turno').click();
+  if (!(await scenarioSave(page)).combat.leverDone) {
+    await action(page, 'Accionar palanca').click();
+    await action(page, 'Terminar turno').click();
+  }
+  expect((await scenarioSave(page)).combat.leverDone).toBe(true);
+  await winBattle(page, scenarioSave);
+  await action(page, 'Continuar').click();
+  await stage.getByRole('button', { name: 'Saltar' }).click();
+  await expect(page.locator('#speaker')).toContainText('la ruta de la montaña');
+  expect((await scenarioSave(page)).flags.chapelWon).toBe(true);
 });
