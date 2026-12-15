@@ -1,6 +1,7 @@
-/* global localStorage, crypto, navigator, document */
+/* global localStorage, crypto, navigator */
 const { test, expect } = require('@playwright/test');
 const R = require('../../dist/combat.js');
+const { followForestPath, woodlandRoute } = require('../helpers/forest-path.cjs');
 
 const key = 'cenizas-campaign-v2';
 const readSave = (page) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), key);
@@ -199,40 +200,6 @@ test('el sendero al Monasterio permite dejar J04 pendiente', async ({ page }) =>
   expect(save.position).toEqual({ x: 800, y: 930 });
 });
 
-async function followPath(page, waypoints) {
-  const box = await page.locator('#joystick').boundingBox();
-  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const radius = box.width * 0.32;
-  for (const [x, y] of waypoints) {
-    const current = await page.locator('#scene').evaluate((element) => ({
-      x: Number(element.dataset.footX),
-      y: Number(element.dataset.footY),
-    }));
-    const distance = Math.hypot(x - current.x, y - current.y);
-    if (distance <= 8) continue;
-    const scale = radius / Math.max(26, distance);
-    await page.mouse.move(center.x, center.y);
-    await page.mouse.down();
-    try {
-      await page.mouse.move(center.x + (x - current.x) * scale, center.y + (y - current.y) * scale);
-      // Sample the visible actor on the browser's frame rather than repeatedly
-      // writing the save and issuing pointer events over the test transport.
-      await page.waitForFunction(
-        ([tx, ty]) => {
-          const stage = document.getElementById('scene');
-          return (
-            Math.hypot(tx - Number(stage.dataset.footX), ty - Number(stage.dataset.footY)) <= 8
-          );
-        },
-        [x, y],
-        { timeout: 8000 },
-      );
-    } finally {
-      await page.mouse.up();
-    }
-  }
-}
-
 test('C03 corrige la posición histórica y permite caminar del Nudo al Monasterio', async ({
   page,
 }) => {
@@ -253,17 +220,7 @@ test('C03 corrige la posición histórica y permite caminar del Nudo al Monaster
   await expect(choice(page, 'Reanudar C03')).toBeVisible();
   expect((await readSave(page)).position).toEqual({ x: 900, y: 635 });
   await choice(page, 'Omitir C03 y continuar al mirador').click();
-  await followPath(page, [
-    [1040, 667],
-    [1080, 688],
-    [1160, 726],
-    [1290, 690],
-    [1390, 651],
-    [1500, 580],
-    [1490, 520],
-    [1450, 472],
-    [1400, 435],
-  ]);
+  await followForestPath(page, woodlandRoute);
   await interact(page, 'Mirador del monasterio');
   await choice(page, 'Continuar al monasterio').click();
   await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');

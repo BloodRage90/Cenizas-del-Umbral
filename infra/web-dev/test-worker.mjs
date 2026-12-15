@@ -13,6 +13,7 @@ const paths = [
   '/labs/combat.html',
   '/game/combat-timeline.js',
   '/game/j04-scene.js',
+  '/game/forest-gameplay.js',
   '/game/cinematics-dev.html',
   '/pixel/index.html',
   '/pixel/cael.png',

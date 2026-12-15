@@ -34,7 +34,7 @@ jobs:
           node-version: 22.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: node --test --test-reporter=dot tests/combat-timeline.cjs
+      - run: node --test --test-reporter=dot tests/combat-timeline.cjs tests/forest-gameplay.cjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verificar la ruta de C03 a pie
         run: pnpm exec playwright test tests/e2e/book2.spec.cjs --project=desktop --grep 'C03 corrige la posición'
