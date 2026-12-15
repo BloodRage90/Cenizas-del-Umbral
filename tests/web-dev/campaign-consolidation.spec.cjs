@@ -67,6 +67,8 @@ test('Juego nuevo supera el Eco, el Custodio y el primer cruce del Libro II', as
   const start = Date.now();
   await page.goto('/');
   await page.locator('#consolidated-link').click();
+  await page.waitForURL(/\/game\/(?:index\.html)?$/);
+  await page.waitForLoadState('load');
   await choice(page, 'Juego nuevo').click();
   await choice(page, 'Continuar al creador').click();
   const creator = page.locator('#sheet-frame').contentFrame();
