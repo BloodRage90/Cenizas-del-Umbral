@@ -1,5 +1,11 @@
 # Changelog
 
+## Bloque 17.B · Bosque avanzado
+
+- Web DEV integra J04 y el Espíritu del sauce en un segmento comparativo
+  con Resonancia, amenazas, interrupciones y técnicas con Elara.
+- [Contrato y evidencia](docs/production/BLOQUE-17-B-GAMEPLAY.md).
+
 ## 2026-12-14 · Intervención 17.3 · J04 en el escenario
 
 - Web DEV permite comparar J04 sobre el lienzo de exploración del Bosque de

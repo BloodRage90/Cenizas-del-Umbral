@@ -62,6 +62,12 @@ Usar siempre HTTPS y cerrar la sesión privada al terminar. La protección se
 aplica al despliegue, mientras los archivos versionados siguen sujetos a la
 visibilidad que ya tiene el repositorio en GitHub.
 
+## Bloque 17.B
+
+El selector del Bosque incluye **Bloque 17.B · Bosque avanzado** junto a la
+versión 17.3 y la arena. El [contrato y las evidencias del bloque](BLOQUE-17-B-GAMEPLAY.md)
+recogen la ruta J04–C03–Sauce y los controles.
+
 ## J04 en el escenario
 
 En **Bosque de los Susurros**, el selector de J04 abre el piloto 17.3 o la
