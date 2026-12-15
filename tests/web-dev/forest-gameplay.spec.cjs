@@ -19,9 +19,10 @@ async function setup(page, hero = 'arcanista', fragile = false) {
         }
         return next(values);
       };
+      // Workers Static Assets canonicalizes the chapter URL without its HTML extension.
       if (
         fragile &&
-        location.pathname.endsWith('/chapter.html') &&
+        /\/chapter(?:\.html)?\/?$/.test(location.pathname) &&
         !sessionStorage.getItem('fixture-hp')
       ) {
         const save = JSON.parse(sessionStorage.getItem(key));
