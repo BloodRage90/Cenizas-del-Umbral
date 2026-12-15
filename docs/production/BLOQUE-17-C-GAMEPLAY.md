@@ -51,3 +51,10 @@ ruedas del Custodio y ver C02. El ensayo móvil emulado previo al cruce llegó
 al Lindero en 68 s. La comparación dirigida de J04 verificó focos,
 recuperación y Resonancia en cuatro tamaños. Ninguna de esas pruebas
 sustituye el recorrido continuo de todo el Libro II.
+
+El Worker local autenticado confirmó el recorrido hasta B01 en escritorio
+(179 s) y móvil emulado (115 s). Un ensayo posterior de escritorio recorrió la
+senda alta, entró al Bosque a los 211 s, resolvió J04 por focos, omitió C03 y
+llegó al patio del Monasterio a los 352 s. La prueba permanente conserva ese
+tramo de escritorio y el cruce B01 en móvil. Quedan la continuación del
+Monasterio y el recorrido equivalente completo en móvil.

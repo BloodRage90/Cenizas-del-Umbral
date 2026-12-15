@@ -1,4 +1,4 @@
-/* global localStorage */
+/* global localStorage, document */
 const { test, expect } = require('@playwright/test');
 
 const choice = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
@@ -42,7 +42,7 @@ async function approach(page, label, x, y, encounter) {
   }
 }
 
-async function defeatEcho(page) {
+async function winBattle(page) {
   const victory = action(page, 'Continuar');
   for (let turn = 0; turn < 12; turn++) {
     const attack = action(page, 'Atacar');
@@ -65,14 +65,62 @@ async function defeatEcho(page) {
   await expect(victory).toBeVisible();
 }
 
-test('Juego nuevo supera el Eco, el Custodio y el primer cruce del Libro II', async ({
-  page,
-}, info) => {
+async function clearPrompt(page) {
+  const dialog = page.locator('#story');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: /^Enfrentar/ }).click();
+  await choice(page, 'Elara actúa automáticamente').click();
+  await winBattle(page);
+  await action(page, 'Continuar').click();
+  const bell = page.locator('.story-stage').getByRole('button', { name: 'Continuar', exact: true });
+  const aftermath = choice(page, 'Continuar por el sendero').or(choice(page, 'Ver el camino'));
+  await expect(bell.or(aftermath)).toBeVisible();
+  if (await bell.isVisible()) await bell.click();
+  await choice(page, 'Continuar por el sendero').or(choice(page, 'Ver el camino')).click();
+}
+
+async function walk(page, waypoints) {
+  const box = await page.locator('#joystick').boundingBox();
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  for (const [x, y] of waypoints) {
+    for (let pass = 0; pass < 5; pass++) {
+      const from = await page.locator('#scene').evaluate((node) => ({
+        x: Number(node.dataset.footX),
+        y: Number(node.dataset.footY),
+      }));
+      const distance = Math.hypot(x - from.x, y - from.y);
+      if (distance <= 8) break;
+      const ratio = (box.width * 0.36) / Math.max(26, distance);
+      await page.mouse.move(center.x, center.y);
+      await page.mouse.down();
+      try {
+        await page.mouse.move(center.x + (x - from.x) * ratio, center.y + (y - from.y) * ratio);
+        await page.waitForFunction(
+          ([x, y]) => {
+            const scene = document.getElementById('scene');
+            return (
+              Math.hypot(x - Number(scene.dataset.footX), y - Number(scene.dataset.footY)) <= 8 ||
+              document.querySelector('#story[open] #choices')?.textContent.includes('Enfrentar')
+            );
+          },
+          [x, y],
+          { timeout: 15000 },
+        );
+      } finally {
+        await page.mouse.up();
+      }
+      if (await page.locator('#story').isVisible()) await clearPrompt(page);
+      else break;
+    }
+  }
+}
+
+test('Juego nuevo recorre Valdara, B01 y el sendero al Monasterio', async ({ page }, info) => {
   test.skip(
     !['desktop', 'mobile-390'].includes(info.project.name),
     'Recorridos dirigidos en escritorio y móvil vertical',
   );
-  test.setTimeout(240000);
+  test.setTimeout(480000);
   page.setDefaultTimeout(15000);
   const start = Date.now();
   await page.goto('/');
@@ -113,7 +161,7 @@ test('Juego nuevo supera el Eco, el Custodio y el primer cruce del Libro II', as
   await action(page, 'Reanudar encuentro').click();
   expect((await save(page)).combat.valve).toBe(true);
   await action(page, 'Terminar turno').click();
-  await defeatEcho(page);
+  await winBattle(page);
   await action(page, 'Continuar').click();
   await choice(page, 'Bajar a las criptas').click();
   await expect(page.locator('#place')).toHaveText('Las criptas del río');
@@ -133,7 +181,7 @@ test('Juego nuevo supera el Eco, el Custodio y el primer cruce del Libro II', as
   await expect(serpent.or(dice)).toBeVisible();
   if (await serpent.isVisible()) {
     await serpent.click();
-    await defeatEcho(page);
+    await winBattle(page);
     await action(page, 'Continuar').click();
     await choice(page, 'Continuar por el sendero').click();
     await approach(page, 'Registro y compuerta', 790, 545);
@@ -177,4 +225,83 @@ test('Juego nuevo supera el Eco, el Custodio y el primer cruce del Libro II', as
     description: 'Juego nuevo → cruce B01: ' + duration + ' ms',
   });
   console.log('Juego nuevo → cruce B01 (' + info.project.name + '): ' + duration + ' ms');
+  if (info.project.name !== 'desktop') return;
+  await walk(page, [[390, 730]]);
+  await interact(page, 'Muesca seca');
+  await choice(page, 'Escuchar con el diapasón').click();
+  await walk(page, [[399, 756]]);
+  await approach(page, 'Entrada de la senda alta', 393, 738);
+  await interact(page, 'Entrada de la senda alta');
+  await choice(page, 'Tomar la senda alta').click();
+  if (await choice(page, 'Continuar').isVisible()) await choice(page, 'Continuar').click();
+  await walk(page, [
+    [375, 760],
+    [445, 710],
+    [525, 680],
+    [665, 616],
+    [770, 574],
+    [900, 507],
+    [1050, 425],
+    [1150, 363],
+    [1220, 309],
+    [1260, 265],
+    [1300, 240],
+  ]);
+  await interact(page, 'Claro de Iria');
+  await expect(page.locator('#place')).toHaveText('Bosque de los Susurros');
+
+  await walk(page, [
+    [530, 665],
+    [610, 630],
+    [625, 585],
+    [618, 548],
+    [568, 490],
+    [507, 437],
+    [460, 400],
+  ]);
+  if (!(await save(page)).flags.forest) {
+    await interact(page, 'Voz entre raíces');
+    await clearPrompt(page);
+  }
+  expect((await save(page)).flags.forest).toBe(true);
+  await walk(page, [
+    [507, 437],
+    [568, 490],
+    [618, 548],
+    [625, 585],
+    [640, 636],
+    [750, 640],
+    [823, 630],
+  ]);
+  await interact(page, /Nudo/);
+  await choice(page, 'Enfrentar al Nudo').click();
+  await choice(page, 'Yo controlo a Elara').click();
+  await action(page, 'Aislar foco de cerámica').click();
+  await action(page, 'Terminar turno').click();
+  await action(page, 'Aislar foco de pizarra').click();
+  await action(page, 'Continuar').click();
+  await choice(page, 'Omitir C03 y continuar al mirador').click();
+  await walk(page, [
+    [1040, 667],
+    [1080, 688],
+    [1160, 726],
+    [1290, 690],
+    [1390, 651],
+    [1500, 580],
+    [1490, 520],
+    [1450, 472],
+    [1400, 435],
+  ]);
+  await interact(page, 'Mirador del monasterio');
+  await choice(page, 'Continuar al monasterio').click();
+  await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden();
+  const completed = await save(page);
+  expect(completed.flags).toMatchObject({ forest: true, monasteryEntered: true });
+  expect(completed.book2.c03.status).toBe('skipped');
+  expect(completed.items.filter((item) => item === 'Amuleto del foco')).toHaveLength(1);
+  console.log(
+    'Juego nuevo → Monasterio (' + info.project.name + '): ' + (Date.now() - start) + ' ms',
+  );
 });
