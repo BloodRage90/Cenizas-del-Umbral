@@ -28,6 +28,7 @@ async function setup(page, hero = 'arcanista', fragile = false) {
         save.hp = 1;
         save.elaraHP = 1;
         save.allyHP.elara = 1;
+        save.potions = 0;
         sessionStorage.setItem(key, JSON.stringify(save));
         sessionStorage.setItem('fixture-hp', '1');
       }
@@ -40,6 +41,7 @@ async function setup(page, hero = 'arcanista', fragile = false) {
   await page.locator('#forest-mode').selectOption('advanced');
   await page.getByRole('button', { name: 'Entrar al escenario' }).click();
   await expect(page.locator('#loading')).toBeHidden();
+  if (fragile) expect(await read(page)).toMatchObject({ hp: 1, elaraHP: 1, potions: 0 });
   await page.locator('#interact').click();
   await page.getByRole('button', { name: 'Enfrentar al Nudo' }).click();
 }
@@ -134,9 +136,9 @@ test('una derrota en el mapa recupera el punto inicial y no entrega botín', asy
     info.project.name !== 'desktop',
     'La recuperación usa el mismo guardado en los cuatro perfiles',
   );
-  await setup(page, 'guardia', true);
+  await setup(page, 'arcanista', true);
   await page.getByRole('button', { name: 'Elara actúa automáticamente' }).click();
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
     await expect(command(page, /^(Terminar turno|Volver al punto seguro)$/)).toBeVisible();
     if (await command(page, 'Volver al punto seguro').isVisible()) break;
     await command(page, 'Terminar turno').click();
