@@ -44,3 +44,10 @@ históricos y en móvil físico.
 · [Regreso a la exploración](../../art/campaign-consolidation-evidence/retorno.jpg).
 La grabación con audio usa la sala de escenarios y documenta una técnica con
 Elara, ambos focos y la salida. La prueba desde Juego nuevo es independiente.
+
+La prueba continua recorrida en escritorio llegó al cruce B01 desde Juego
+nuevo en 102 s, tras ganar el Eco por daño, recargar el encuentro, cerrar las
+ruedas del Custodio y ver C02. El ensayo móvil emulado previo al cruce llegó
+al Lindero en 68 s. La comparación dirigida de J04 verificó focos,
+recuperación y Resonancia en cuatro tamaños. Ninguna de esas pruebas
+sustituye el recorrido continuo de todo el Libro II.

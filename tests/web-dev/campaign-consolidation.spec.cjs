@@ -55,7 +55,7 @@ async function defeatEcho(page) {
   await expect(victory).toBeVisible();
 }
 
-test('Juego nuevo supera el Eco y el Custodio y sale de Valdara tras C02', async ({
+test('Juego nuevo supera el Eco, el Custodio y el primer cruce del Libro II', async ({
   page,
 }, info) => {
   test.skip(
@@ -133,10 +133,20 @@ test('Juego nuevo supera el Eco y el Custodio y sale de Valdara tras C02', async
     custodian: true,
     c02Seen: true,
   });
+  await approach(page, 'Mojón de crecida', 280, 827);
+  await interact(page, 'Mojón de crecida');
+  await choice(page, 'Marcar el nivel').click();
+  await approach(page, 'Cabo en el saliente', 330, 792);
+  await interact(page, 'Cabo en el saliente');
+  await choice(page, 'Pedir ayuda a Elara').click();
+  await approach(page, 'Orilla firme', 397, 755);
+  await interact(page, 'Orilla firme');
+  await choice(page, 'Cruzar el Lindero').click();
+  expect((await save(page)).book2.b01Crossing).toEqual({ phase: 'complete', method: 'elara' });
   const duration = Date.now() - start;
   info.annotations.push({
     type: 'duración',
-    description: 'Juego nuevo → Lindero: ' + duration + ' ms',
+    description: 'Juego nuevo → cruce B01: ' + duration + ' ms',
   });
-  console.log('Juego nuevo → Lindero (' + info.project.name + '): ' + duration + ' ms');
+  console.log('Juego nuevo → cruce B01 (' + info.project.name + '): ' + duration + ' ms');
 });

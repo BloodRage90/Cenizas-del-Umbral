@@ -40,15 +40,23 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verificar la ruta de C03 a pie
         run: pnpm exec playwright test tests/e2e/book2.spec.cjs --project=desktop --grep 'C03 corrige la posición'
-      - name: Comprobar autenticación y sala desde Workers Static Assets
-        env:
-          CI: 'true'
-          WRANGLER_SEND_METRICS: 'false'
+      - name: Preparar paquete de Web DEV
         run: |
           mkdir -p "$RUNNER_TEMP/worker"
           cp infra/web-dev/{wrangler.jsonc,worker.mjs} "$RUNNER_TEMP/worker/"
           node scripts/build-web-dev.cjs "$RUNNER_TEMP/worker/assets"
-          node infra/web-dev/test-worker.mjs "$RUNNER_TEMP/worker" --browser
+      - name: Conservar el paquete jugable de la rama candidata
+        if: github.ref == 'refs/heads/feature/bloque-17-c-gameplay-consolidation'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cenizas-web-dev-17-c
+          path: ${{ runner.temp }}/worker/assets
+          retention-days: 7
+      - name: Comprobar autenticación y sala desde Workers Static Assets
+        env:
+          CI: 'true'
+          WRANGLER_SEND_METRICS: 'false'
+        run: node infra/web-dev/test-worker.mjs "$RUNNER_TEMP/worker" --browser
 
   deploy:
     name: Actualizar Worker DEV protegido
