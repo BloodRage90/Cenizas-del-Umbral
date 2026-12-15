@@ -79,6 +79,10 @@
     const names = { fire: 'fuego', arcane: 'arcano', slash: 'corte', piercing: 'perforación' };
     const meters = node.querySelector('progress');
     node.toggleAttribute('data-consolidated', consolidated);
+    node.setAttribute(
+      'aria-label',
+      consolidated ? 'Combate en el escenario' : 'Combate en el Bosque',
+    );
     meters.max = marks.settle;
     let lastStats = '';
     let padHeld = [];

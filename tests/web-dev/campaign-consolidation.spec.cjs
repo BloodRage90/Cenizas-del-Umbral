@@ -48,9 +48,9 @@ async function approach(page, label, x, y, encounter) {
   }
 }
 
-async function winBattle(page, read = save) {
+async function winBattle(page, read = save, armored = false) {
   const victory = action(page, 'Continuar');
-  for (let turn = 0; turn < 12; turn++) {
+  for (let turn = 0; turn < (armored ? 28 : 12); turn++) {
     const attack = action(page, 'Atacar');
     const end = action(page, 'Terminar turno');
     const potion = action(page, 'Poción');
@@ -63,6 +63,10 @@ async function winBattle(page, read = save) {
       await potion.click();
     else if (await action(page, 'Aislar foco').isVisible())
       await action(page, 'Aislar foco').click();
+    else if (armored && (await action(page, 'Llama Arcana').isVisible()))
+      await action(page, 'Llama Arcana').click();
+    else if (armored && (await action(page, 'Juramento gemelo · Elara · 2 PI').isVisible()))
+      await action(page, 'Juramento gemelo · Elara · 2 PI').click();
     else await attack.click();
     await expect(end.or(victory)).toBeVisible();
     if (await victory.isVisible()) return;
@@ -316,6 +320,7 @@ async function openScenario(page, hero, scenario) {
   await page.locator('#hero').selectOption(hero);
   await page.locator('#scenario').selectOption(scenario);
   await choice(page, 'Entrar al escenario').click();
+  await page.waitForURL(/\/game\/chapter(?:\.html)?$/);
   await expect(page.locator('#loading')).toBeHidden();
   const url = new URL(page.url());
   url.searchParams.set('j04', 'campaign');
@@ -356,7 +361,7 @@ test('J02 se resuelve en la Capilla con soportes y palanca', async ({ page }, in
     await action(page, 'Terminar turno').click();
   }
   expect((await scenarioSave(page)).combat.leverDone).toBe(true);
-  await winBattle(page, scenarioSave);
+  await winBattle(page, scenarioSave, true);
   await action(page, 'Continuar').click();
   await stage.getByRole('button', { name: 'Saltar' }).click();
   await expect(page.locator('#speaker')).toContainText('la ruta de la montaña');
