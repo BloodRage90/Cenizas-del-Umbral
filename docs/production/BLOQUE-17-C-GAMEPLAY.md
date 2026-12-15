@@ -1,0 +1,41 @@
+# Bloque 17.C · Consolidación de la jugabilidad
+
+Base `9b06fd670ec426ea737a8e9a729e3d15516bb8b1`. Rama
+`feature/bloque-17-c-gameplay-consolidation`. Prioridad P0/P1.
+
+En la sala DEV, **Abrir campaña consolidada 17.C** abre el prólogo y
+**Juego nuevo** con guardado separado. **Abrir campaña DEV** conserva
+el recorrido publicado y su propia partida. Los escenarios y laboratorios
+mantienen sus espacios de guardado y sus selectores.
+ El selector del Bosque también permite comprobar las reglas 17.C en una
+ sesión de escenario aislada.
+
+El catálogo `dist/scene-encounters.js` admite 23 definiciones del recorrido.
+Son cuatro encuentros con anclaje propio (Eco del taller, Custodio, Nudo y
+Guardián de ceniza), 17 encuentros del catálogo de campo hasta la Capilla,
+el Centinela del cofre y el eco de la Enfermería. El Guardián invocado por
+la escena de Sereth y su reintento comparten definición jugable. Montaña,
+Antesala, Umbral y Coro quedan fuera del bloque.
+
+Cada perfil reutiliza las fórmulas, los cierres narrativos y el guardado
+de campaña. Si no hay una formación transitable, se abre la arena anterior.
+Los jefes conservan ruedas, focos, soportes y palanca. El Nudo y el sauce
+conservan su IA de 17.B. Los demás combinan los patrones existentes con
+objetivos anunciados y seleccionados según salud o guardia. El contacto de
+campaña cierra las reacciones y aplica el recibo a los 660 ms. Las
+modalidades anteriores conservan su ventana anterior.
+
+La presentación incluye indicadores de vida y turno, diferencia visual entre
+proyectil y golpe, y permite usar los botones, el teclado o un mando con mapeo
+estándar en combate. En mando, izquierda y derecha recorren las acciones,
+A selecciona o reacciona, X debilita e Y interrumpe. La marcha sigue usando
+los controles existentes.
+
+El catálogo indica elegibilidad para montaje y conserva la arena de
+respaldo. La aceptación de cada entrada exige comprobar formación, victoria,
+derrota, recuperación y cierre narrativo desde la interfaz. El arte 17.1 se
+puede comparar en su laboratorio. Quedan por integrar su uso reversible en
+la campaña y un sistema de saltos y desniveles con colisiones. La producción
+del Libro II todavía necesita el cierre del tramo jugable, la revisión
+definitiva de J04 y C03 y la aceptación del recorrido continuo con guardados
+históricos y en móvil físico.

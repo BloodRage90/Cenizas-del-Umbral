@@ -1,0 +1,122 @@
+/* global localStorage */
+const { test, expect } = require('@playwright/test');
+const { followForestPath } = require('../helpers/forest-path.cjs');
+
+const choice = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
+const action = (page, name) =>
+  page.locator('#j04-controls').getByRole('button', { name, exact: true });
+const save = (page) =>
+  page.evaluate(() =>
+    JSON.parse(localStorage.getItem('cenizas-web-dev:consolidated:cenizas-campaign-v2')),
+  );
+
+async function interact(page, label) {
+  await expect(page.locator('#interact')).toHaveText(label);
+  await page.locator('#interact').click();
+}
+
+async function defeatEcho(page) {
+  const victory = action(page, 'Continuar');
+  for (let turn = 0; turn < 12; turn++) {
+    const attack = action(page, 'Atacar');
+    const end = action(page, 'Terminar turno');
+    const potion = action(page, 'Poción');
+    await expect(attack.or(victory)).toBeVisible();
+    if (await victory.isVisible()) return;
+    if (
+      (await save(page)).combat.units.find((unit) => unit.id === 'hero').hp <= 5 &&
+      (await potion.isVisible())
+    )
+      await potion.click();
+    else await attack.click();
+    await expect(end.or(victory)).toBeVisible();
+    if (await victory.isVisible()) return;
+    await end.click();
+  }
+  await expect(victory).toBeVisible();
+}
+
+test('Juego nuevo supera el Eco y el Custodio y sale de Valdara tras C02', async ({
+  page,
+}, info) => {
+  test.skip(
+    !['desktop', 'mobile-390'].includes(info.project.name),
+    'Recorridos dirigidos en escritorio y móvil vertical',
+  );
+  test.setTimeout(240000);
+  page.setDefaultTimeout(15000);
+  const start = Date.now();
+  await page.goto('/');
+  await page.locator('#consolidated-link').click();
+  await choice(page, 'Juego nuevo').click();
+  await choice(page, 'Continuar al creador').click();
+  const creator = page.locator('#sheet-frame').contentFrame();
+  await creator.locator('[data-simple-archetype="guardia"]').click();
+  await creator.locator('#simple-start').click();
+  await page.getByRole('button', { name: 'Conversar con Elara' }).click();
+  await choice(page, /Mostrar la carta sellada/).click();
+  await choice(page, /Sí\. Dice que mi nombre/).click();
+  await choice(page, /Iré a buscarlo/).click();
+  await choice(page, /Acercarme a la puerta/).click();
+  await page.locator('#continue-adventure').click();
+  await choice(page, 'Saltar').or(choice(page, 'Explorar la plaza')).first().waitFor();
+  if (await choice(page, 'Saltar').isVisible()) await choice(page, 'Saltar').click();
+  await choice(page, 'Explorar la plaza').click();
+  await expect(page.locator('#interact')).toHaveText('Maela');
+  await page.locator('#interact').click();
+  await choice(page, /Proteger a los testigos/).click();
+  await choice(page, /Pedir que permanezcan juntos/).click();
+  await choice(page, 'Tirar dados').click();
+  await choice(page, 'Continuar').click();
+  await choice(page, /Buscar a Ordan/).click();
+  await expect(page.locator('#interact')).toHaveText('Ordan');
+  await page.locator('#interact').click();
+  await choice(page, 'Prepararme para el encuentro').click();
+  await choice(page, 'Comenzar').click();
+  await expect(page.locator('#place')).toContainText(/taller/i);
+  await expect(page.locator('#battle')).toBeHidden();
+  await action(page, 'Cerrar válvula').click();
+  await expect.poll(async () => (await save(page)).combat?.valve).toBe(true);
+  await page.reload();
+  await action(page, 'Reanudar encuentro').click();
+  expect((await save(page)).combat.valve).toBe(true);
+  await action(page, 'Terminar turno').click();
+  await defeatEcho(page);
+  await action(page, 'Continuar').click();
+  await choice(page, 'Bajar a las criptas').click();
+  await expect(page.locator('#place')).toHaveText('Las criptas del río');
+  await followForestPath(page, [[545, 620]]);
+  await interact(page, 'Puesto de la Vigilia');
+  await choice(page, 'Hablar de Darien y los desaparecidos').click();
+  await choice(page, 'Continuar').click();
+  await followForestPath(page, [[790, 545]]);
+  await interact(page, 'Registro y compuerta');
+  await choice(page, 'Tirar dados').click();
+  await choice(page, 'Continuar').click();
+  await choice(page, 'Retirar el registro').click();
+  await choice(page, 'Enfrentar al Custodio').click();
+  await action(page, 'Cerrar rueda').click();
+  await action(page, 'Terminar turno').click();
+  await action(page, 'Cerrar rueda').click();
+  await action(page, 'Continuar').click();
+  await choice(page, 'Volver con Elara').click();
+  await page.locator('.story-stage').getByRole('button', { name: 'Saltar' }).click();
+  await choice(page, 'Ver la secuencia de la plaza').click();
+  const cinema = page.locator('#cinematic-c02');
+  for (let beat = 0; beat < 4; beat++) {
+    await cinema.getByRole('button', { name: 'Continuar' }).click();
+  }
+  await choice(page, 'Partir al bosque').click();
+  await expect(page.locator('#place')).toHaveText('Lindero de Valdara');
+  expect((await save(page)).flags).toMatchObject({
+    workshop: true,
+    custodian: true,
+    c02Seen: true,
+  });
+  const duration = Date.now() - start;
+  info.annotations.push({
+    type: 'duración',
+    description: 'Juego nuevo → Lindero: ' + duration + ' ms',
+  });
+  console.log('Juego nuevo → Lindero (' + info.project.name + '): ' + duration + ' ms');
+});

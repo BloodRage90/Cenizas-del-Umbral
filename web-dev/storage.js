@@ -21,6 +21,7 @@
       sessionStorage.removeItem(modeKey);
     },
     isConsolidated: () => mode === 'consolidated',
+    isScenario: () => scenario,
     startConsolidated() {
       sessionStorage.setItem(modeKey, 'consolidated');
     },

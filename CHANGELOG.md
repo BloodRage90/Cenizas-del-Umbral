@@ -1,5 +1,11 @@
 # Changelog
 
+## Bloque 17.C · Campaña candidata
+
+- Preparada la campaña DEV aislada con encuentros en escena configurables,
+  contacto y resolución a 660 ms e indicadores de vida y turno.
+- [Alcance y aceptación](docs/production/BLOQUE-17-C-GAMEPLAY.md).
+
 ## Bloque 17.B · Bosque avanzado
 
 - Web DEV integra J04 y el Espíritu del sauce en un segmento comparativo

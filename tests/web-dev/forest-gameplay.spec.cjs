@@ -8,7 +8,7 @@ const panel = (page) => page.locator('#j04-controls');
 const command = (page, name) =>
   panel(page).getByRole('button', { name, exact: typeof name === 'string' });
 
-async function setup(page, hero = 'arcanista', fragile = false) {
+async function setup(page, hero = 'arcanista', fragile = false, mode = 'advanced') {
   await page.addInitScript(
     ({ fragile, key }) => {
       const next = crypto.getRandomValues.bind(crypto);
@@ -39,7 +39,7 @@ async function setup(page, hero = 'arcanista', fragile = false) {
   await page.goto('/');
   await page.locator('#hero').selectOption(hero);
   await page.locator('#scenario').selectOption('bosque');
-  await page.locator('#forest-mode').selectOption('advanced');
+  await page.locator('#forest-mode').selectOption(mode);
   await page.getByRole('button', { name: 'Entrar al escenario' }).click();
   await expect(page.locator('#loading')).toBeHidden();
   if (fragile) expect(await read(page)).toMatchObject({ hp: 1, elaraHP: 1, potions: 0 });
@@ -151,4 +151,23 @@ test('una derrota en el mapa recupera el punto inicial y no entrega botín', asy
   expect(save.book2?.j04Closure).toBeUndefined();
   expect(save.combat).toBeNull();
   expect(save.position).toEqual({ x: 823, y: 630 });
+});
+
+test('la interfaz 17.C conserva focos y Resonancia en los cuatro tamaños', async ({
+  page,
+}, info) => {
+  await setup(page, 'guardia', false, 'campaign');
+  await page.getByRole('button', { name: 'Yo controlo a Elara' }).click();
+  await expect(panel(page)).toHaveAttribute('data-consolidated', '');
+  await expect(panel(page).locator('meter')).toHaveCount(3);
+  const focus = command(page, 'Aislar foco de cerámica');
+  if (info.project.name === 'mobile-390') await focus.tap();
+  else await focus.click();
+  await expect.poll(async () => (await read(page)).combat.j04Foci).toEqual(['ceramica']);
+  await page.reload();
+  await command(page, 'Reanudar encuentro').click();
+  expect((await read(page)).combat.j04Foci).toEqual(['ceramica']);
+  await command(page, 'Terminar turno').click();
+  await command(page, 'Resonancia · 2 PI').click();
+  await expect(panel(page)).toContainText('Resonancia preparada');
 });

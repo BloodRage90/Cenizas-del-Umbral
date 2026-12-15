@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/intervencion-16-3-web-dev-workers
+      - feature/bloque-17-c-gameplay-consolidation
       - art/intervencion-17-1-estandar-pixel
       - feature/intervencion-17-2-combate-interactivo
   workflow_dispatch:
@@ -20,6 +21,7 @@ jobs:
     name: Empaquetar y comprobar Web DEV
     if: >-
       github.ref == 'refs/heads/feature/intervencion-16-3-web-dev-workers' ||
+      github.ref == 'refs/heads/feature/bloque-17-c-gameplay-consolidation' ||
       github.ref == 'refs/heads/art/intervencion-17-1-estandar-pixel' ||
       github.ref == 'refs/heads/feature/intervencion-17-2-combate-interactivo'
     runs-on: ubuntu-latest
@@ -34,7 +36,7 @@ jobs:
           node-version: 22.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: node --test --test-reporter=dot tests/combat-timeline.cjs tests/forest-gameplay.cjs
+      - run: node --test --test-reporter=dot tests/combat-timeline.cjs tests/forest-gameplay.cjs tests/scene-encounters.cjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verificar la ruta de C03 a pie
         run: pnpm exec playwright test tests/e2e/book2.spec.cjs --project=desktop --grep 'C03 corrige la posición'

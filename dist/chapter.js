@@ -4,7 +4,8 @@ const $=id=>document.getElementById(id),R=window.CenizasRules,CD=window.CenizasC
 const skillNames=CD.skillNames||[];
 const J04=window.CenizasJ04Scene;
 const forestMode=new URLSearchParams(location.search).get('j04');
-const consolidated=window.CenizasWebDev?.isConsolidated?.()===true;
+const consolidated=window.CenizasWebDev?.isConsolidated?.()===true||
+ (forestMode==='campaign'&&window.CenizasWebDev?.isScenario?.()===true);
 const sceneEncounters=window.CenizasSceneEncounters;
 const advancedForest=forestMode==='advanced'||consolidated;
 const pilotJ04=forestMode==='scene'||advancedForest;

@@ -14,6 +14,7 @@ const paths = [
   '/game/combat-timeline.js',
   '/game/j04-scene.js',
   '/game/forest-gameplay.js',
+  '/game/scene-encounters.js',
   '/game/cinematics-dev.html',
   '/pixel/index.html',
   '/pixel/cael.png',
