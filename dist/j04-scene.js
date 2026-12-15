@@ -1,4 +1,4 @@
-/* global window, document, performance, crypto */
+/* global window, document, performance, crypto, navigator */
 (function () {
   'use strict';
   const {
@@ -77,6 +77,10 @@
     const actorName = (id) => battle.s.units.find((u) => u.id === id)?.name || '';
     const names = { fire: 'fuego', arcane: 'arcano', slash: 'corte', piercing: 'perforación' };
     const meters = node.querySelector('progress');
+    node.toggleAttribute('data-consolidated', consolidated);
+    meters.max = marks.settle;
+    let lastStats = '';
+    let padHeld = [];
     const camera = scene.cameras.main;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const temporary = [];
@@ -380,7 +384,26 @@
       const stats =
         battle.s.units.map((u) => `${u.name} ${u.hp}/${u.max} PG`).join(' · ') +
         ` · ${battle.s.pi} PI`;
-      if (actorStatus.textContent !== stats) actorStatus.textContent = stats;
+      if (lastStats !== stats || actorStatus.dataset.turn !== node.dataset.actor) {
+        lastStats = stats;
+        actorStatus.dataset.turn = node.dataset.actor;
+        if (!consolidated) actorStatus.textContent = stats;
+        else {
+          const health = battle.s.units.map((unit) => {
+            const label = document.createElement('span');
+            label.toggleAttribute('data-active', unit.id === node.dataset.actor);
+            label.append(unit.name + ' ' + unit.hp + '/' + unit.max + ' PG');
+            const bar = document.createElement('meter');
+            bar.min = 0;
+            bar.max = unit.max;
+            bar.value = unit.hp;
+            bar.setAttribute('aria-label', 'Salud de ' + unit.name);
+            label.append(bar);
+            return label;
+          });
+          actorStatus.replaceChildren(...health, battle.s.pi + ' PI');
+        }
+      }
       if (advanced) {
         const states = battle.s.units
           .filter((u) => u.webbed || u.guard)
@@ -661,9 +684,32 @@
       }
     }
 
+    function pollController(now) {
+      const pad = Array.from(navigator.getGamepads?.() || []).find(
+        (device) => device?.mapping === 'standard',
+      );
+      const held = pad?.buttons.map((control) => control.pressed) || [];
+      const pressed = (index) => held[index] && !padHeld[index];
+      const controls = Array.from(panel.querySelectorAll('button'));
+      const active = controls.indexOf(document.activeElement);
+      if (pressed(14) || pressed(15)) {
+        const offset = pressed(14) ? -1 : 1;
+        controls[active < 0 ? 0 : (active + offset + controls.length) % controls.length]?.focus();
+      }
+      const action = clock.state.pending;
+      if (pressed(0)) {
+        if (action?.reaction && ['reaction', 'impact'].includes(clock.phase))
+          react(action.reaction, { timeStamp: now });
+        else controls[Math.max(0, active)]?.click();
+      } else if (pressed(2)) react('disrupt', { timeStamp: now });
+      else if (pressed(3)) react('interrupt', { timeStamp: now });
+      padHeld = held;
+    }
+
     function update() {
       if (paused) return;
       const now = performance.now();
+      if (consolidated && !document.querySelector('dialog[open]')) pollController(now);
       const dt = Math.min(120, Math.max(0, now - lastFrame));
       lastFrame = now;
       if (exit) {

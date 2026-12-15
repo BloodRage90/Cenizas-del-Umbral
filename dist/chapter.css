@@ -352,3 +352,14 @@ body.j04-in-scene .location {display:block}
 #j04-controls[data-phase="reaction"] progress {accent-color:#a4dcfc}
 #j04-controls[data-phase="interrupted"] {border-color:#a4dcfc}
 #j04-controls button:focus-visible {outline:2px solid #fff2c3;outline-offset:2px}
+
+#j04-controls[data-consolidated] [data-party] {display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+#j04-controls[data-consolidated] [data-party] span {display:grid;gap:1px}
+#j04-controls[data-consolidated] [data-party] [data-active] {color:#fff5c7;font-weight:700}
+#j04-controls[data-consolidated] meter {width:100%;height:7px}
+#j04-controls[data-consolidated] [data-result] {max-height:2.8em;overflow:auto}
+#j04-controls[data-consolidated] [data-actions] {max-height:37vh;overflow:auto}
+@media(max-height:460px) {
+  #j04-controls[data-consolidated] {font-size:13px}
+  #j04-controls[data-consolidated] [data-result] {max-height:1.4em}
+}
