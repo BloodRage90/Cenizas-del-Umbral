@@ -85,7 +85,7 @@
     const comparison = place === 'bosque' && forestMode.value !== 'trail';
     if (comparison) {
       state.position = { x: 823, y: 630 };
-      state.flags.willowSpirit = true;
+      state.flags.willowSpirit = forestMode.value !== 'advanced';
       state.flags.combatTutorialSeen = true;
       state.flags.economySeeded = true;
       state.gold = 12;
@@ -94,7 +94,10 @@
     try {
       dev.startScenario(character, state);
       window.location.assign(
-        'game/chapter.html' + (comparison && forestMode.value === 'scene' ? '?j04=scene' : ''),
+        'game/chapter.html' +
+          (comparison && ['scene', 'advanced'].includes(forestMode.value)
+            ? '?j04=' + forestMode.value
+            : ''),
       );
     } catch {
       byId('storage-status').textContent =

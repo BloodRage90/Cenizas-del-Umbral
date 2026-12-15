@@ -24,10 +24,10 @@
     return crypto.getRandomValues(new Uint32Array(1))[0];
   }
 
-  function visibleEnemy(scene, nav, room) {
-    const point = nav.safe(room, anchor);
+  function visibleEnemy(scene, nav, room, at = anchor, texture = 'forest-echo') {
+    const point = nav.safe(room, at);
     return scene.add
-      .sprite(point.x, point.y, 'forest-echo', 'idle')
+      .sprite(point.x, point.y, texture, texture === 'forest-echo' ? 'idle' : undefined)
       .setOrigin(0.5, 0.96)
       .setDisplaySize(94, 118)
       .setDepth(point.y);
@@ -51,6 +51,9 @@
     finish,
     returning,
     returnPoint,
+    center = { x: 876, y: 578 },
+    placements = formation,
+    enemyTexture,
     saved,
     enemySprite,
     randomState,
@@ -59,11 +62,20 @@
     const panel = node.querySelector('[data-actions]');
     const phase = node.querySelector('[data-phase]');
     const actorStatus = node.querySelector('[data-party]');
+    const tactics = node.querySelector('[data-tactics]');
+    const result = node.querySelector('[data-result]');
+    const advanced = battle.s.forestAdvanced === true;
+    const plans = window.CenizasForestGameplay;
+    const actorName = (id) => battle.s.units.find((u) => u.id === id)?.name || '';
+    const names = { fire: 'fuego', arcane: 'arcano', slash: 'corte', piercing: 'perforación' };
     const meters = node.querySelector('progress');
     const camera = scene.cameras.main;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const temporary = [];
-    const actors = { hero: scene.hero, enemy: enemySprite || visibleEnemy(scene, nav, room) };
+    const actors = {
+      hero: scene.hero,
+      enemy: enemySprite || visibleEnemy(scene, nav, room, placements.enemy, enemyTexture),
+    };
     if (battle.s.units.some((unit) => unit.id === 'elara'))
       actors.elara = scene.ally.setVisible(true);
     for (const unit of battle.s.units.filter((u) => u.team === 'party' && !actors[u.id])) {
@@ -86,7 +98,7 @@
         actor.setPosition(from.x, from.y);
         const restored = saved?.formation?.[id];
         if (restored && nav.walkable(room, restored.x, restored.y)) return [id, restored];
-        const to = formation[id];
+        const to = placements[id];
         return [id, to && nav.clear(room, from, to) ? to : from];
       }),
     );
@@ -99,6 +111,24 @@
         .setStrokeStyle(1, 0xf1cb81, 0.55),
     );
     const flare = scene.add.graphics();
+    const floating = advanced
+      ? Object.fromEntries(
+          Object.keys(actors).map((id) => [
+            id,
+            scene.add
+              .text(0, 0, '', {
+                fontFamily: 'system-ui',
+                fontSize: '26px',
+                fontStyle: 'bold',
+                stroke: '#17251f',
+                strokeThickness: 5,
+              })
+              .setOrigin(0.5)
+              .setDepth(2000)
+              .setVisible(false),
+          ]),
+        )
+      : {};
     const poses = Object.fromEntries(
       [
         ['hero', 'hero-combat-' + battle.hero.playableId, 256, 6, 236 / 256],
@@ -146,7 +176,7 @@
     camera.stopFollow();
     const normalZoom = camera.zoom;
     const combatZoom = Math.min(1.18, Math.max(0.87, normalZoom * 1.14));
-    camera.pan(876, 578, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
+    camera.pan(center.x, center.y, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
     camera.zoomTo(combatZoom, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
     node.hidden = false;
     node.focus();
@@ -159,28 +189,62 @@
     function settle(action) {
       const before = JSON.parse(JSON.stringify(battle.s));
       const priorRng = rng;
+      battle.events.length = 0;
       let ok;
-      if (action.kind === 'auto') {
+      if (advanced && action.kind === 'enemy') ok = plans.applyEnemy(battle, action);
+      else if (advanced && action.kind === 'resonance') ok = plans.resonance(battle);
+      else if (action.kind === 'auto') {
         if (battle.actor?.id !== 'elara' || battle.actor.hp <= 0) return { ok: false };
-        if (battle.s.action) battle.act(action.value);
+        if (battle.s.action)
+          battle.act(action.value, {
+            precision: advanced && battle.s.forestResonance && action.value === 'attack',
+          });
         if (!battle.s.result) battle.end();
         ok = true;
-      } else ok = applyRules(battle, action);
+      } else {
+        const empowered =
+          advanced &&
+          battle.s.forestResonance &&
+          action.kind === 'act' &&
+          ['attack', 'power', 'missile'].includes(action.value);
+        ok = applyRules(battle, empowered ? { ...action, input: { age: marks.contact } } : action);
+      }
+      if (
+        ok &&
+        advanced &&
+        battle.s.forestResonance &&
+        ['act', 'auto'].includes(action.kind) &&
+        ['attack', 'power', 'missile'].includes(action.value)
+      ) {
+        battle.s.forestResonance = false;
+      }
       if (!ok) {
         battle.s = before;
         rng = priorRng;
         battle.log('La orden se canceló: comprueba recursos o participantes.');
       }
       battle.rolls.length = 0;
+      const summary = battle.events
+        .filter((event) => !event.startsWith('Turno de '))
+        .slice(-3)
+        .join(' ');
       battle.events.length = 0;
-      return { ok, outcome: battle.s.result };
+      const changes = Object.fromEntries(
+        battle.s.units.map((unit) => [
+          unit.id,
+          unit.hp - before.units.find((old) => old.id === unit.id).hp,
+        ]),
+      );
+      return { ok, outcome: battle.s.result, summary, changes };
     }
 
     function begin(kind, value) {
       if (paused || entrance < 740 || clock.phase !== 'selection') return;
       const a = battle.actor;
       if (!a || a.hp <= 0) return;
-      if (kind === 'enemy') {
+      if (kind === 'enemy' && advanced) {
+        clock.start(plans.enemyIntent(battle, timing()));
+      } else if (kind === 'enemy') {
         const target = battle.s.units
           .filter((u) => u.team === 'party' && u.hp > 0)
           .sort(
@@ -212,7 +276,7 @@
       autoAt = -1;
       if (!reduced && !['end', 'move'].includes(kind)) {
         const from = bases[a.id];
-        if (from) camera.pan((876 + from.x) / 2, 578, 280, 'Sine.easeInOut', true);
+        if (from) camera.pan((center.x + from.x) / 2, center.y, 280, 'Sine.easeInOut', true);
       }
       save();
       render();
@@ -242,7 +306,14 @@
       node.hidden = true;
       for (const actor of Object.values(actors)) actor.clearTint?.();
       for (const id of Object.keys(poses)) actors[id].setVisible(true);
-      for (const object of [spirit, flare, ...temporary, ...marksOnGround, ...Object.values(poses)])
+      for (const object of [
+        spirit,
+        flare,
+        ...temporary,
+        ...marksOnGround,
+        ...Object.values(poses),
+        ...Object.values(floating),
+      ])
         object.destroy();
       camera.panEffect.reset();
       camera.zoomEffect.reset();
@@ -265,19 +336,47 @@
         ? 'Regreso al sendero'
         : entrance < 740
           ? 'Tomando posiciones'
-          : phases[clock.phase];
+          : advanced && clock.phase === 'charge'
+            ? 'Amenaza anunciada'
+            : phases[clock.phase];
       node.dataset.phase = exit ? 'exit' : entrance < 740 ? 'formation' : clock.phase;
       node.dataset.receipt = clock.state.last?.id || '';
       node.dataset.actor = battle.actor?.id || '';
       node.dataset.reaction = action?.reaction || '';
       node.dataset.interruptible = String(Boolean(action?.interruptible));
       const message =
-        (paused ? 'Pausa · ' : '') + status + (action?.input ? ' · Entrada registrada' : '');
+        (paused ? 'Pausa · ' : '') +
+        status +
+        (advanced && action?.announce ? ' · ' + action.announce : '') +
+        (action?.input ? ' · Entrada registrada' : '');
       if (phase.textContent !== message) phase.textContent = message;
       const stats =
         battle.s.units.map((u) => `${u.name} ${u.hp}/${u.max} PG`).join(' · ') +
         ` · ${battle.s.pi} PI`;
       if (actorStatus.textContent !== stats) actorStatus.textContent = stats;
+      if (advanced) {
+        const states = battle.s.units
+          .filter((u) => u.webbed || u.guard)
+          .map((u) => u.name + (u.webbed ? ' enredado' : ' en guardia'));
+        const info = [
+          'Débil a ' + names[battle.enemy.weak],
+          'Resiste ' + names[battle.enemy.resist],
+          battle.s.forestResonance ? 'Resonancia preparada' : '',
+          ...states,
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        if (tactics.textContent !== info) tactics.textContent = info;
+        const outcome = clock.state.last;
+        const changes = Object.entries(outcome?.changes || {})
+          .filter(([, hp]) => hp)
+          .map(([id, hp]) => actorName(id) + (hp > 0 ? ' +' : ' ') + hp + ' PG');
+        const summary = [changes.join(' · '), outcome?.summary].filter(Boolean).join('. ');
+        if (result.textContent !== summary) result.textContent = summary;
+      } else {
+        tactics.textContent = '';
+        result.textContent = '';
+      }
       meters.value = elapsed;
       const a = battle.actor;
       const signature = [
@@ -318,17 +417,28 @@
               begin('act', a.class === 'Mago' && battle.s.spells > 0 ? 'missile' : 'attack'),
             ),
           );
-          buttons.push(
-            button(
-              battle.s.j04Foci.length ? 'Aislar foco de pizarra' : 'Aislar foco de cerámica',
-              () => begin('act', 'mechanism'),
-            ),
-          );
+          if (battle.s.kind === 'j04')
+            buttons.push(
+              button(
+                battle.s.j04Foci.length ? 'Aislar foco de pizarra' : 'Aislar foco de cerámica',
+                () => begin('act', 'mechanism'),
+              ),
+            );
           buttons.push(button('Defender', () => begin('act', 'guard')));
           if (a.hp < a.max && battle.s.potions)
             buttons.push(button('Poción', () => begin('act', 'potion')));
+          if (advanced && battle.s.pi >= 2 && !battle.s.forestResonance)
+            buttons.push(button('Resonancia · 2 PI', () => begin('resonance')));
           for (const tech of battle.availableTechs())
-            buttons.push(button(tech.name, () => begin('tech', tech.id)));
+            buttons.push(
+              button(
+                advanced &&
+                  ['elaraCombo', 'caceriaSincronizada', 'convergenciaCeniza'].includes(tech.id)
+                  ? tech.name + ' · Elara · ' + tech.cost + ' PI'
+                  : tech.name,
+                () => begin('tech', tech.id),
+              ),
+            );
         }
         buttons.push(button('Terminar turno', () => begin('end')));
       } else if (!action?.input && ['reaction', 'impact'].includes(clock.phase)) {
@@ -338,8 +448,14 @@
               react(action.reaction),
             ),
           );
+        if (action?.partiallyInterruptible && elapsed < marks.contact)
+          buttons.push(button('Debilitar · U · 1 PI', () => react('disrupt')));
         if (action?.interruptible && elapsed < marks.contact)
-          buttons.push(button('Interrumpir · I · 1 PI', () => react('interrupt')));
+          buttons.push(
+            button(advanced ? 'Interrumpir · I · 2 PI' : 'Interrumpir · I · 1 PI', () =>
+              react('interrupt'),
+            ),
+          );
       }
       panel.replaceChildren(...buttons);
     }
@@ -365,7 +481,19 @@
         const to = bases[id];
         const ratio = Math.min(1, entrance / 740);
         let point = { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
-        if (actor === active && swing && target && !reduced && action.input?.kind !== 'interrupt') {
+        const combo =
+          advanced &&
+          action?.kind === 'tech' &&
+          ['elaraCombo', 'convergenciaCeniza', 'caceriaSincronizada'].includes(action.value);
+        const assisting =
+          combo && id === 'elara' && battle.s.units.some((u) => u.id === id && u.hp > 0);
+        if (
+          (actor === active || assisting) &&
+          swing &&
+          target &&
+          !reduced &&
+          action.input?.kind !== 'interrupt'
+        ) {
           const fraction =
             age < marks.contact
               ? age / marks.contact
@@ -387,7 +515,10 @@
         if (id === 'hero' || id === 'elara') motion.frame(actor, dx, dy, dt);
         if (poses[id]) {
           const animated =
-            actor === active && swing && !reduced && action.input?.kind !== 'interrupt';
+            (actor === active || assisting) &&
+            swing &&
+            !reduced &&
+            action.input?.kind !== 'interrupt';
           actor.setVisible(!animated);
           const pose = age < marks.contact ? 1 : age < marks.recover ? 2 : 3;
           poses[id]
@@ -397,14 +528,57 @@
             .setDepth(point.y);
         }
         marksOnGround[index].setPosition(point.x, point.y).setDepth(point.y - 0.5);
+        if (floating[id]) {
+          const change =
+            action && clock.state.last?.id === action.id ? clock.state.last.changes?.[id] : 0;
+          floating[id]
+            .setVisible(Boolean(change))
+            .setText(change > 0 ? '+' + change : String(change || ''))
+            .setColor(change > 0 ? '#b9ffd1' : '#ffdfa4')
+            .setPosition(
+              point.x,
+              point.y - 96 - (reduced ? 0 : Math.max(0, age - marks.settle) / 28),
+            );
+        }
       });
       flare.clear();
       if (impact) {
-        flare.setDepth(target.y + 2).lineStyle(4, 0xf6d387, reduced ? 0.55 : 0.92);
+        const color =
+          action.input?.kind === 'block'
+            ? 0xb2dbff
+            : action.input?.kind === 'disrupt'
+              ? 0xffb694
+              : action.kind === 'tech' || action.value === 'missile'
+                ? 0xc2c2ff
+                : 0xf6d387;
+        flare.setDepth(target.y + 2).lineStyle(4, color, reduced ? 0.55 : 0.92);
         flare.strokeCircle(target.x, target.y - 35, reduced ? 18 : 13 + (age - marks.contact) / 12);
         if (cue !== action.id) {
           cue = action.id;
-          sfx?.play(action.input?.kind === 'block' ? 'block' : 'hit');
+          sfx?.play(
+            action.input?.kind === 'block' ? 'block' : action.kind === 'tech' ? 'tech' : 'hit',
+          );
+        }
+      } else if (
+        advanced &&
+        action &&
+        active &&
+        age >= marks.contact &&
+        age < marks.recover &&
+        (action.kind === 'resonance' || ['guard', 'potion', 'mechanism'].includes(action.value))
+      ) {
+        const color =
+          action.value === 'potion' ? 0x95e6a6 : action.value === 'guard' ? 0xb2dbff : 0x88f5ea;
+        flare.setDepth(active.y + 2).lineStyle(3, color, 0.8);
+        flare.strokeEllipse(
+          active.x,
+          active.y - 4,
+          reduced ? 48 : 46 + (age - marks.contact) / 7,
+          16,
+        );
+        if (cue !== action.id) {
+          cue = action.id;
+          sfx?.play(action.value === 'guard' ? 'block' : 'tech');
         }
       } else if (clock.phase === 'interrupted' && cue !== action.id) {
         cue = action.id;
@@ -438,7 +612,13 @@
           if (autoAt < 0) autoAt = clock.state.time + 420;
           if (clock.state.time >= autoAt) {
             if (a.team === 'enemy') begin('enemy');
-            else begin('auto', battle.autoPlan(tactic()).action || 'attack');
+            else
+              begin(
+                'auto',
+                advanced
+                  ? plans.autoAction(battle, tactic())
+                  : battle.autoPlan(tactic()).action || 'attack',
+              );
           }
         }
       }
@@ -472,10 +652,16 @@
         ['SELECT', 'TEXTAREA', 'INPUT'].includes(event.target.tagName)
       )
         return;
-      if (event.code !== 'Space' && event.code !== 'KeyI') return;
+      if (!['Space', 'KeyI', 'KeyU'].includes(event.code)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      react(event.code === 'KeyI' ? 'interrupt' : clock.state.pending.reaction);
+      react(
+        event.code === 'KeyI'
+          ? 'interrupt'
+          : event.code === 'KeyU'
+            ? 'disrupt'
+            : clock.state.pending.reaction,
+      );
     }
 
     function detach() {
@@ -487,7 +673,7 @@
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('pagehide', pause);
     window.addEventListener('keydown', keyboard, true);
-    if (returning) camera.centerOn(876, 578);
+    if (returning) camera.centerOn(center.x, center.y);
     render();
     draw(0);
     return { update };

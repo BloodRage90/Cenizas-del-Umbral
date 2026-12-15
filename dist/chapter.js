@@ -3,7 +3,9 @@
 const $=id=>document.getElementById(id),R=window.CenizasRules,CD=window.CenizasCharacterData,CS=window.CenizasCombatSystems||R?.systems,HV=window.CenizasHeroVisuals,Nav=window.CenizasNavigation,Motion=window.CenizasLocomotion,Dice=window.CenizasDice,Cinema=window.CenizasBattleScene,Investigation=window.CenizasInvestigation,NPCs=window.CenizasNPCs,Sfx=window.CenizasSfx,Tactical=window.CenizasTactical,KEY='cenizas-campaign-v2',BACKUP_KEY=KEY+'-backup',CURRENCY='Brasas',tacticalParam=new URLSearchParams(location.search).get('arena');
 const skillNames=CD.skillNames||[];
 const J04=window.CenizasJ04Scene;
-const pilotJ04=new URLSearchParams(location.search).get('j04')==='scene';
+const forestMode=new URLSearchParams(location.search).get('j04');
+const advancedForest=forestMode==='advanced';
+const pilotJ04=forestMode==='scene'||advancedForest;
 let sceneFight=null;
 const C03_RETURN=Object.freeze({x:900,y:635});
 const FOREST_LOOKOUT=Object.freeze({x:1400,y:435});
@@ -527,10 +529,15 @@ function clearEnemyPreviews(){for(const group of scene?.enemyPreviews||[])group.
  function previewName(e){return e.enemyName|| (e.kind==='ash'?'Guardián de ceniza':e.kind==='sentinel'?'Centinela':'Eco del murmullo');}
 function drawEnemyPreviews(){if(!scene)return;clearEnemyPreviews();const list=forestEncounters.filter(e=>e.visible&&e.place===state.place&&!state.flags[e.flag]);for(const e of list){const p=Nav.safe(rooms[state.place],{x:e.x,y:e.y}),kind=['sentinel','ash'].includes(e.kind)?'forest-sentinel':'forest-echo',group=scene.add.container(p.x,p.y),halo=scene.add.ellipse(0,24,140,42,0x100d18,.6).setStrokeStyle(2,0xe89b6d,.55),sprite=scene.add.image(0,0,kind).setFrame(kind==='forest-sentinel'?'__BASE':'idle').setOrigin(.5,.95).setDisplaySize(125,125),badge=scene.add.text(0,-108,'⚔ ENEMIGO VISIBLE',{fontFamily:'system-ui',fontSize:'11px',fontStyle:'bold',color:'#ffe3b0',backgroundColor:'#17222add',padding:{left:7,right:7,top:4,bottom:4},stroke:'#17222a',strokeThickness:3}).setOrigin(.5),label=scene.add.text(0,-136,previewName(e),{fontFamily:'system-ui',fontSize:'13px',color:'#ffe3b0',stroke:'#17222a',strokeThickness:4}).setOrigin(.5),hit=scene.add.zone(0,-30,180,200).setInteractive({useHandCursor:true});hit.on('pointerdown',()=>{if(Math.hypot(scene.hero.x-p.x,scene.hero.y-p.y)<=180&&Nav.clear(rooms[state.place],scene.hero,{x:p.x,y:p.y}))revealEncounter(e);else toast('Acércate al enemigo visible para enfrentarlo.');});group.add([halo,sprite,badge,label,hit]);group.setDepth(p.y+30);scene.tweens.add({targets:[halo,badge],alpha:.55,duration:850,yoyo:true,repeat:-1});scene.enemyPreviews.push(group);}}
 function checkForestEncounter(sc){if(state.place==='montana'&&!state.flags.bellCinemaSeen&&!bellApproachOffered&&Math.hypot(sc.hero.x-690,sc.hero.y-535)<155){bellApproachOffered=true;mountainVoice();return true;}const e=forestEncounters.find(e=>e.place===state.place&&!state.flags[e.flag]&&Math.hypot(sc.hero.x-e.x,sc.hero.y-e.y)<e.radius);if(!e)return false;revealEncounter(e);return true;}
-function revealEncounter(e){if(encounterBusy||battle||state.flags[e.flag])return;stop();encounterBusy=true;clearEnemyPreviews();const p=Nav.safe(rooms[state.place],{x:e.x,y:e.y});scene.encounterSprite?.destroy();const sprite=scene.encounterSprite=scene.add.image(p.x,p.y+24,['sentinel','ash'].includes(e.kind)?'forest-sentinel':'forest-echo').setFrame(['sentinel','ash'].includes(e.kind)?'__BASE':'idle').setOrigin(.5,.95).setDisplaySize(125,125).setAlpha(.05).setDepth(p.y+1);scene.tweens.add({targets:sprite,alpha:1,y:p.y,duration:2600,repeat:0});scene.cameras.main.shake(180,.002);scene.time.delayedCall(5200,()=>{encounterBusy=false;const fightLabel=e.enemyName?'Enfrentar a '+e.enemyName:e.kind==='ash'?'Enfrentar al Guardián':['sentinel','ash'].includes(e.kind)?'Enfrentar al centinela':'Enfrentar al eco';say(e.title,e.text+'\n\n'+(e.detail||'E02 · Eco del murmullo: 12 PG, CA 13. Puedes combatir o aislar su foco con el paño disponible.'),[[fightLabel,()=>{sprite.destroy();startBattle(e.kind||'whisper',e);}],['Retroceder',()=>{sprite.destroy();const back=state.place==='montana'?{x:690,y:715}:state.place==='capilla'?{x:770,y:760}:state.place==='enfermeria'?{x:760,y:700}:state.place==='molino'?{x:e.x-160,y:e.y+120}:['sentinel','ash'].includes(e.kind)?{x:980,y:440}:state.place==='lindero'?{x:e.x-140,y:e.y+85}:{x:610,y:580};state.position=Nav.safe(rooms[state.place],back);scene.enter();}] ]);});}
+function revealEncounter(e){if(encounterBusy||battle||modal()||state.flags[e.flag])return;
+ if(advancedForest&&e.id==='bosque-willow-spirit'){
+  say(e.title,e.text,[['Enfrentar al Espíritu del sauce',()=>startBattle(e.kind,e)],['Retroceder',()=>{state.position=Nav.safe(rooms.bosque,{x:1490,y:535});scene.enter();save();}]]);return;
+ }stop();encounterBusy=true;clearEnemyPreviews();const p=Nav.safe(rooms[state.place],{x:e.x,y:e.y});scene.encounterSprite?.destroy();const sprite=scene.encounterSprite=scene.add.image(p.x,p.y+24,['sentinel','ash'].includes(e.kind)?'forest-sentinel':'forest-echo').setFrame(['sentinel','ash'].includes(e.kind)?'__BASE':'idle').setOrigin(.5,.95).setDisplaySize(125,125).setAlpha(.05).setDepth(p.y+1);scene.tweens.add({targets:sprite,alpha:1,y:p.y,duration:2600,repeat:0});scene.cameras.main.shake(180,.002);scene.time.delayedCall(5200,()=>{encounterBusy=false;const fightLabel=e.enemyName?'Enfrentar a '+e.enemyName:e.kind==='ash'?'Enfrentar al Guardián':['sentinel','ash'].includes(e.kind)?'Enfrentar al centinela':'Enfrentar al eco';say(e.title,e.text+'\n\n'+(e.detail||'E02 · Eco del murmullo: 12 PG, CA 13. Puedes combatir o aislar su foco con el paño disponible.'),[[fightLabel,()=>{sprite.destroy();startBattle(e.kind||'whisper',e);}],['Retroceder',()=>{sprite.destroy();const back=state.place==='montana'?{x:690,y:715}:state.place==='capilla'?{x:770,y:760}:state.place==='enfermeria'?{x:760,y:700}:state.place==='molino'?{x:e.x-160,y:e.y+120}:['sentinel','ash'].includes(e.kind)?{x:980,y:440}:state.place==='lindero'?{x:e.x-140,y:e.y+85}:{x:610,y:580};state.position=Nav.safe(rooms[state.place],back);scene.enter();}] ]);});}
 function prepareSideBattle(b,{restoring=false}={}){if(!b?.s)return;/* state.experimentalArena is the one source of truth for a new encounter; a restored combat keeps its serialized mode. */const tactical=restoring?b.s.experimentalArena===true:state.experimentalArena===true;b.setArenaMode?.(tactical);if(!restoring)b.setExperimentalTactics?.(tactical);state.experimentalArena=tactical;if(restoring)return;if(!tactical){b.s.noBoard=true;if(b.s.kind==='coro')return;const hero=b.s.units.find(u=>u.id==='hero');if(!hero)return;hero.x=1;hero.y=2;b.s.units.filter(u=>u.team==='party'&&u.id!=='hero').forEach((ally,i)=>{ally.x=1;ally.y=3+i;});b.s.units.filter(u=>u.team==='enemy').forEach((u,i)=>{u.x=2+Math.min(i,2);u.y=2+(i%2);});return;}b.s.noBoard=false;const party=b.s.units.filter(u=>u.team==='party');const foes=b.s.units.filter(u=>u.team!=='party');party.forEach((unit,i)=>{const zone=['rear','middle','front'][Math.min(i,2)],z=Tactical?.ZONES?.[zone];if(z){unit.x=z.x;unit.y=2+i;}});foes.forEach((unit,i)=>{const zone=['front','middle','rear'][Math.min(i,2)],z=Tactical?.ZONES?.[zone];if(z){unit.x=z.x;unit.y=1+i;}});}
 function syncTechLearning(){const learned=new Set(Array.isArray(state.techsLearned)?state.techsLearned:["provocar"]);if(state.flags.iriaJoined||state.flags.forest)learned.add("filoUmbrio");if(state.flags.workshop||state.flags.ordanMet)learned.add("llamaArcana");if(state.flags.darienMet&&state.flags.iriaJoined)learned.add("sombraDoble");if(state.flags.elara)learned.add("elaraCombo");state.techsLearned=[...learned];}
- function startBattle(kind,encounter=null,chosen=false,practice=false){if(battle)return;syncTechLearning();if(state.flags.elara&&['whisper','sentinel','ash','coro','j04'].includes(kind)&&!chosen){say('¿Cómo peleará Elara?',`Elara seguirá acompañándote. ${state.experimentalArena?'Arena táctica experimental activa.':'Arena publicada activa.'} Elige si actuará por su cuenta o si darás sus órdenes durante este combate. Puedes cambiarlo en su turno.`,[['Elara actúa automáticamente',()=>{state.elaraMode='auto';save();startBattle(kind,encounter,true);}],['Yo controlo a Elara',()=>{state.elaraMode='manual';save();startBattle(kind,encounter,true);}] ]);return;}if(kind==='j04'&&canPilotJ04()&&!practice){startJ04Pilot();return;}autoOnce=false;const checkpoint=JSON.parse(JSON.stringify(state));delete checkpoint.checkpoint;checkpoint.combat=null;state.checkpoint=checkpoint;battle=kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(kind,heroProfile,state);battle.hero.playableId=character?.playableId||null;if(encounter){battle.s.encounter=encounter;battle.setVariant?.(encounter.variant,encounter);}prepareSideBattle(battle);battle.s.practice=!!practice;battle.s.targetId ||= battle.enemy.id;state.combat=battle.s;stop();$('battle').hidden=false;document.body.classList.add('fighting');autoAt=performance.now()+1000;window.CenizasBattleVisuals.reset();renderBattle();save();showCombatRolls('Iniciativa');}
+ function startBattle(kind,encounter=null,chosen=false,practice=false){if(battle)return;syncTechLearning();if(state.flags.elara&&['whisper','sentinel','ash','coro','j04'].includes(kind)&&!chosen){say('¿Cómo peleará Elara?',`Elara seguirá acompañándote. ${state.experimentalArena?'Arena táctica experimental activa.':'Arena publicada activa.'} Elige si actuará por su cuenta o si darás sus órdenes durante este combate. Puedes cambiarlo en su turno.`,[['Elara actúa automáticamente',()=>{state.elaraMode='auto';save();startBattle(kind,encounter,true);}],['Yo controlo a Elara',()=>{state.elaraMode='manual';save();startBattle(kind,encounter,true);}] ]);return;}if(!practice&&(kind==='j04'&&canPilotJ04()||advancedForest&&state.place==='bosque'&&encounter?.id==='bosque-willow-spirit')){
+ startJ04Pilot(kind,encounter);return;
+}autoOnce=false;const checkpoint=JSON.parse(JSON.stringify(state));delete checkpoint.checkpoint;checkpoint.combat=null;state.checkpoint=checkpoint;battle=kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(kind,heroProfile,state);battle.hero.playableId=character?.playableId||null;if(encounter){battle.s.encounter=encounter;battle.setVariant?.(encounter.variant,encounter);}prepareSideBattle(battle);battle.s.practice=!!practice;battle.s.targetId ||= battle.enemy.id;state.combat=battle.s;stop();$('battle').hidden=false;document.body.classList.add('fighting');autoAt=performance.now()+1000;window.CenizasBattleVisuals.reset();renderBattle();save();showCombatRolls('Iniciativa');}
  function canPilotJ04(){
  return pilotJ04&&J04&&state.place==='bosque'&&!state.book2?.j04Closure;
 }
@@ -538,6 +545,15 @@ function drawJ04Preview(){
  scene.j04Preview?.destroy();
  scene.j04Preview=null;
  $('scene').dataset.j04='none';
+ scene.willowPreview?.destroy();scene.willowPreview=null;
+ if(advancedForest&&state.place==='bosque'&&!state.flags.willowSpirit&&!battle){
+  const encounter=forestEncounters.find(e=>e.id==='bosque-willow-spirit');
+  const sprite=scene.willowPreview=J04.visibleEnemy(scene,Nav,rooms.bosque,{x:encounter.x,y:encounter.y},'forest-willow');
+  sprite.setInteractive({useHandCursor:true}).on('pointerdown',()=>{
+   if(Math.hypot(scene.hero.x-sprite.x,scene.hero.y-sprite.y)<=145&&Nav.clear(rooms.bosque,scene.hero,sprite))revealEncounter(encounter);
+   else toast('Acércate al sauce para enfrentarlo.');
+  });
+ }
  if(!canPilotJ04()||!state.flags.forest||battle)return;
  $('scene').dataset.j04='visible';
  const sprite=scene.j04Preview=J04.visibleEnemy(scene,Nav,rooms.bosque);
@@ -548,14 +564,24 @@ function drawJ04Preview(){
   interact('j04');
  });
 }
-function startJ04Pilot(){
+function startJ04Pilot(kind,encounter){
  const checkpoint=JSON.parse(JSON.stringify(state));
  delete checkpoint.checkpoint;
  checkpoint.combat=null;
  state.checkpoint=checkpoint;
  let randomState=J04.seed();
  const rng=n=>{randomState=(Math.imul(randomState,1664525)+1013904223)>>>0;return randomState%n+1;};
- battle=new R.Battle('j04',heroProfile,{...state,atbMode:'turn',experimentalArena:false,experimentalTactics:false},rng);
+ battle=new R.Battle(kind,heroProfile,{...state,atbMode:'turn',experimentalArena:false,experimentalTactics:false},rng);
+ if(encounter){battle.s.encounter=encounter;battle.setVariant(encounter.variant,encounter);}
+ if(advancedForest){
+  battle.s.forestAdvanced=true;
+  battle.enemy.weak=kind==='j04'?'fire':'arcane';
+  battle.enemy.resist=kind==='j04'?'slash':'piercing';
+  if(state.flags.elara){
+   const combo={Guerrero:'elaraCombo',Mago:'convergenciaCeniza',Pícaro:'caceriaSincronizada'}[battle.hero.class];
+   if(combo&&!battle.s.techsLearned.includes(combo))battle.s.techsLearned.push(combo);
+  }
+ }
  battle.hero.playableId=character?.playableId||null;
  battle.s.noBoard=true;
  battle.s.targetId=battle.enemy.id;
@@ -564,17 +590,23 @@ function startJ04Pilot(){
 function mountJ04Pilot(saved,randomState){
  stop();
  clearEnemyPreviews();
- const preview=scene.j04Preview;
+ const willow=battle.s.encounter?.id==='bosque-willow-spirit';
+ const preview=willow?scene.willowPreview:scene.j04Preview;
+ const other=willow?scene.j04Preview:scene.willowPreview;
  preview?.disableInteractive();
- scene.j04Preview=null;
+ other?.destroy();
+ scene.j04Preview=null;scene.willowPreview=null;
  $('scene').dataset.j04='active';
  document.body.classList.add('fighting','j04-in-scene');
  $('battle').hidden=true;
  sceneFight=J04.mount({scene,battle,nav:Nav,room:rooms.bosque,motion:Motion,sfx:Sfx,
   auto:elaraAutomatic,tactic:()=>state.tactic,timing:()=>state.timingMode!=='off',
-  enemySprite:preview,saved,returning:Boolean(saved),returnPoint:C03_RETURN,randomState,
+  enemySprite:preview,saved,returning:Boolean(saved),returnPoint:willow?Nav.safe(rooms.bosque,state.position):C03_RETURN,randomState,
+  center:willow?{x:1441,y:479}:undefined,
+  placements:willow?{hero:{x:1454,y:485},elara:{x:1469,y:500},enemy:{x:1417,y:453}}:undefined,
+  enemyTexture:willow?'forest-willow':undefined,
   store:record=>{battle.s.j04Scene=record;save();},
-  finish:()=>{sceneFight=null;document.body.classList.remove('j04-in-scene');finishBattle();}
+  finish:()=>{sceneFight=null;document.body.classList.remove('j04-in-scene');finishBattle();if(willow)scene.enter();}
  });
  hud();
 }
@@ -753,6 +785,7 @@ class CampaignScene extends Phaser.Scene{
   applyHeroSprite(c=character){if(!this.hero)return;const v=HV?.profile?.(c||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1],accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4',raceFeature:'round',genderFeature:'sash',mark:'shield'};const key=this.ensureHeroWalkVariant(v);this.prepareHeroTexture(key);const texture=this.textures.get(key),meta=texture?.__heroFrames||{columns:5,rows:4};if(this.textures.exists(key)&&this.hero.texture.key!==key){this.hero.setTexture(key,0);this.hero.walkFrame=0;this.hero.walkDistance=0;this.hero.walkIdle=0;}this.hero.walkColumns=meta.columns;this.hero.walkRows=meta.rows;this.hero.walkStride=14;this.hero.walkCycle=v.walkLoop||[1,2,3,4];this.hero.walkRest=v.walkRest??0;this.hero.walkDirections=v.walkDirections||null;this.hero.walkContacts=v.walkContacts||[1,3];this.hero.walkMirroredDirections=v.mirroredDirections||[];this.hero.walkSynthetic=Boolean(texture?.__heroWalkSynthetic);this.hero.walkDirectional=true;this.hero.heroProfile=v;const silhouette=v.silhouette||[1,1];this.hero.setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkBaseScaleX=this.hero.scaleX;this.hero.walkBaseScaleY=this.hero.scaleY;this.hero.setRotation(0);this.hero.setFlipX(false);this.hero.clearTint?.();this.heroAura??=this.add.graphics();this.heroFeatures??=this.add.graphics();this.heroMark??=this.add.graphics();const x=this.hero.x,y=this.hero.y,hex=h=>Phaser.Display.Color.HexStringToColor(h||'#d9b56c').color,raceAccent=hex(v.raceAccent||v.accent);this.heroAura.clear().lineStyle(2,raceAccent,.28).strokeEllipse(0,-54,62*silhouette[0],80*silhouette[1]).setPosition(x,y).setDepth(y-.25);this.heroFeatures.clear().setVisible(false);this.heroMark.clear().setVisible(false);}
  preload(){
   if(pilotJ04||state.combat?.j04Scene)this.load.image('j04-elara-combat','elara-combat.webp');
+  if(advancedForest||state.combat?.forestAdvanced)this.load.image('forest-willow','enemies/willow-spirit.png');
   const fixedCombatFiles={guardia:'combat-heroes/guardia.png',explorador:'combat-heroes/explorador.png',tejedor:'combat-heroes/tejedor.png',berserker:'combat-heroes/berserker.png',sombra:'combat-heroes/sombra.png',arcanista:'combat-heroes/arcanista.png'};
   Object.entries(fixedCombatFiles).forEach(([id,file])=>this.load.image('hero-combat-'+id,file));
   const current=rooms[state.place],nextPlace=(current?.spots||[]).map(x=>x[0]).find(key=>rooms[key]),preloadPlaces=new Set([state.place,...(nextPlace?[nextPlace]:[])]);
@@ -761,7 +794,7 @@ class CampaignScene extends Phaser.Scene{
   this.load.on('loaderror',()=>{this.failed=true;$('loading').textContent='No se pudo cargar un paisaje. Recarga para intentarlo nuevamente.';});
  }
  create(){if(this.failed)return;scene=this;const echoAtlas=this.textures.get('forest-echo');echoAtlas.add('idle',0,88,16,490,627);this.layer=this.add.container(0,0);const heroAssets=HV?.assets?.()||{'hero-warrior':'identity-warrior-pixel.webp','hero-rogue':'identity-rogue-pixel.webp','hero-mage':'identity-mage-pixel.webp','hero-mage-ash':'identity-mage-ash-pixel.webp'};Object.keys(heroAssets).forEach(key=>this.prepareHeroTexture(key));Object.keys(HV?.approvedWalkAssets?.()||{}).forEach(key=>this.prepareHeroTexture(key));const initial=HV?.profile?.(character||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1]},heroKey=this.ensureHeroWalkVariant(initial),heroMeta=this.textures.get(heroKey)?.__heroFrames||{columns:5,rows:4},directionNames=['down','left','right','up'];for(let y=0;y<heroMeta.rows;y++){const frames=[0,1,2,3,4].slice(0,heroMeta.columns).map(x=>({key:heroKey,frame:y*heroMeta.columns+x}));this.anims.create({key:'walk'+y,frames,frameRate:8,repeat:-1});if(heroMeta.columns>=4)this.anims.create({key:'walk-'+directionNames[y]||'walk-'+y,frames,frameRate:8,repeat:-1});}this.bg=this.add.image(0,0,state.place).setOrigin(0).setDisplaySize(1536,1024);const atlas=this.textures.get('residents'),atlasImage=atlas.getSourceImage();for(let i=0;i<4;i++)atlas.add(i,0,(i%2)*atlasImage.width/2,Math.floor(i/2)*atlasImage.height/2,atlasImage.width/2,atlasImage.height/2);NPCs.register(this);this.npcs=[];const silhouette=initial.silhouette||[1,1];this.hero=this.add.sprite(0,0,heroKey,0).setOrigin(.5,.96).setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkColumns=heroMeta.columns;this.hero.walkRows=heroMeta.rows;this.hero.walkStride=14;this.hero.walkCycle=initial.walkLoop||[1,2,3,4];this.hero.walkRest=initial.walkRest??0;this.hero.walkMirroredDirections=initial.mirroredDirections||[];this.hero.walkDirectional=true;this.hero.heroProfile=initial;const et=this.textures.get('elara-walk'),es=et.getSourceImage();for(let i=0;i<16;i++)et.add(i,0,(i%4)*es.width/4,Math.floor(i/4)*es.height/4,es.width/4,es.height/4);this.ally=this.add.sprite(0,0,'elara-walk',1).setOrigin(.5,.98).setDisplaySize(93,93);this.labels=[];this.cameras.main.setBounds(0,0,1536,1024);this.cameras.main.startFollow(this.hero,true,.12,.12);this.scale.on('resize',()=>this.resize());this.resize();ready=true;if(c03Pending()&&!state.combat)state.position={...C03_RETURN};this.enter();$('loading').hidden=true;
- if(state.combat){try{if(!Array.isArray(state.combat.units)||!Array.isArray(state.combat.order)||!state.combat.units.some(u=>u.id==='hero'))throw Error();battle=state.combat.kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(state.combat.kind,heroProfile,state);battle.hero.playableId=character?.playableId||battle.hero.playableId||null;if(!battle.s.j04Scene)prepareSideBattle(battle,{restoring:true});if(!battle.actor)throw Error();if(battle.s.kind==='j04'&&state.place==='bosque'&&battle.s.j04Scene&&J04){mountJ04Pilot(battle.s.j04Scene);}else{$('battle').hidden=false;document.body.classList.add('fighting');renderBattle();autoAt=performance.now()+2800;}}catch{state.combat=null;battle=null;save();}}
+ if(state.combat){try{if(!Array.isArray(state.combat.units)||!Array.isArray(state.combat.order)||!state.combat.units.some(u=>u.id==='hero'))throw Error();battle=state.combat.kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(state.combat.kind,heroProfile,state);battle.hero.playableId=character?.playableId||battle.hero.playableId||null;if(!battle.s.j04Scene)prepareSideBattle(battle,{restoring:true});if(!battle.actor)throw Error();if(state.place==='bosque'&&battle.s.j04Scene&&J04){mountJ04Pilot(battle.s.j04Scene);}else{$('battle').hidden=false;document.body.classList.add('fighting');renderBattle();autoAt=performance.now()+2800;}}catch{state.combat=null;battle=null;save();}}
  if(c03Pending()&&!battle){save();offerC03();}
  if(!state.flags.intro&&!battle&&state.place==='plaza'){state.flags.intro=true;save();plazaArrival().catch(error=>{console.error('plazaArrival',error);encounterBusy=false;});}}
   resize(){this.cameras.main.setZoom(Math.max(.82,Math.min(1.3,Math.max(this.scale.width/1536,this.scale.height/1024))));stop();}
@@ -1000,7 +1033,8 @@ save=function(){originalSaveForTelemetry();if(state?.flags?.custodian&&!state.fl
  const j04Anchor=['j04','El Nudo de los Susurros · opcional',C03_RETURN.x,C03_RETURN.y];
  exitSpots.add('j04');
  const priorJ04Spots=spots;
- spots=function(){const entries=priorJ04Spots();if(state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure)entries.push(j04Anchor.slice());return entries;};
+ spots=function(){const entries=priorJ04Spots();if(state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure)entries.push(j04Anchor.slice());
+  if(advancedForest&&state.place==='bosque')entries.push(['forestRoots','Raíces del puente',1040,667]);return entries;};
  const priorJ04Objective=objective;
  objective=function(){if(state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure)return 'Bosque: escucha el Nudo o continúa al monasterio';return priorJ04Objective();};
  const priorJ04MissionTarget=missionTargetId;
@@ -1009,6 +1043,9 @@ save=function(){originalSaveForTelemetry();if(state?.flags?.custodian&&!state.fl
  interact=async function(id){
   if(id==='j04'&&state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure){
    say('El Nudo de los Susurros','Dos focos sostienen una maraña de raíces: cerámica y pizarra. El Nudo anuncia sus barridos antes de atacar. Puedes aislar ambos focos o vencerlo con tus golpes.',[['Enfrentar al Nudo',()=>startBattle('j04')],['Continuar al mirador',()=>{}]]);return;
+  }
+  if(advancedForest&&id==='forestRoots'&&state.place==='bosque'){
+   say('Raíces del puente','Las raíces sujetan la piedra. El fuego las debilita; conserva impulso si el Nudo anuncia un barrido.',[['Seguir por el sendero',()=>{}]]);return;
   }
   return priorJ04Interact(id);
  };

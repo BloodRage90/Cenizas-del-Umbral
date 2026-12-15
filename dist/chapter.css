@@ -344,3 +344,11 @@ body.j04-in-scene .location {display:block}
 #j04-controls button {min-height:44px;padding:5px 10px}
 #j04-controls [data-actions]:empty {display:none}
 @media(max-height:460px){#j04-controls{bottom:5px;padding:4px 8px;width:min(96vw,740px)}#j04-controls button{min-height:42px}}
+
+#j04-controls [data-tactics]:empty,#j04-controls [data-result]:empty {display:none}
+#j04-controls [data-tactics] {color:#b7e0d2}
+#j04-controls [data-result] {color:#ffe4aa;margin-bottom:4px}
+#j04-controls[data-phase="charge"] {border-color:#ffb16b}
+#j04-controls[data-phase="reaction"] progress {accent-color:#a4dcfc}
+#j04-controls[data-phase="interrupted"] {border-color:#a4dcfc}
+#j04-controls button:focus-visible {outline:2px solid #fff2c3;outline-offset:2px}
