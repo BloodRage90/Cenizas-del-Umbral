@@ -34,8 +34,11 @@
   }
 
   function formation(nav, room, origin, anchor) {
-    const hero = nav.safe(room, origin);
-    const foe = nav.safe(room, anchor || { x: hero.x + 96, y: hero.y - 12 });
+    const hero = nav.safe(room, { x: origin.x, y: origin.y });
+    const foe = nav.safe(
+      room,
+      anchor ? { x: anchor.x, y: anchor.y } : { x: hero.x + 96, y: hero.y - 12 },
+    );
     const nearby = [
       { x: hero.x + 96, y: hero.y - 12 },
       { x: hero.x - 96, y: hero.y - 12 },

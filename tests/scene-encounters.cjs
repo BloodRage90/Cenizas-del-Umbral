@@ -20,3 +20,15 @@ test('la formación busca el lado transitable y rechaza un origen encerrado', ()
     null,
   );
 });
+
+test('la formación persiste coordenadas propias aunque el origen sea un actor mutable', () => {
+  const nav = { safe: (room, point) => point, clear: () => true };
+  const actor = { x: 200, y: 200, scene: {} };
+  actor.scene.actor = actor;
+  const anchor = { x: 310, y: 200, id: 'encounter' };
+  const placements = formation(nav, {}, actor, anchor);
+  actor.x = 210;
+  assert.deepEqual(placements.hero, { x: 200, y: 200 });
+  assert.deepEqual(placements.enemy, { x: 310, y: 200 });
+  assert.doesNotThrow(() => JSON.stringify(placements));
+});
