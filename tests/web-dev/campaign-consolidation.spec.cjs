@@ -14,7 +14,7 @@ async function interact(page, label) {
   await page.locator('#interact').click();
 }
 
-async function approach(page, label, x, y) {
+async function approach(page, label, x, y, encounter) {
   const interactButton = page.locator('#interact');
   if ((await interactButton.textContent()) === label) return;
   const from = await page.locator('#scene').evaluate((stage) => ({
@@ -28,7 +28,15 @@ async function approach(page, label, x, y) {
   await page.mouse.down();
   try {
     await page.mouse.move(center.x + (x - from.x) * scale, center.y + (y - from.y) * scale);
-    await expect(interactButton).toHaveText(label);
+    if (encounter) {
+      await expect
+        .poll(
+          async () =>
+            (await interactButton.textContent()) === label || (await encounter.isVisible()),
+          { timeout: 15000 },
+        )
+        .toBe(true);
+    } else await expect(interactButton).toHaveText(label);
   } finally {
     await page.mouse.up();
   }
@@ -47,6 +55,8 @@ async function defeatEcho(page) {
       (await potion.isVisible())
     )
       await potion.click();
+    else if (await action(page, 'Aislar foco').isVisible())
+      await action(page, 'Aislar foco').click();
     else await attack.click();
     await expect(end.or(victory)).toBeVisible();
     if (await victory.isVisible()) return;
@@ -111,9 +121,25 @@ test('Juego nuevo supera el Eco, el Custodio y el primer cruce del Libro II', as
   await interact(page, 'Puesto de la Vigilia');
   await choice(page, 'Hablar de Darien y los desaparecidos').click();
   await choice(page, 'Continuar').click();
-  await approach(page, 'Registro y compuerta', 790, 545);
-  await interact(page, 'Registro y compuerta');
-  await choice(page, 'Tirar dados').click();
+  const serpent = choice(page, /Enfrentar a Serpiente de vidrio/);
+  await approach(page, 'Registro y compuerta', 790, 545, serpent);
+  const dice = choice(page, 'Tirar dados');
+  const register = page.locator('#interact');
+  try {
+    await register.click({ timeout: 2000 });
+  } catch (error) {
+    if (error.name !== 'TimeoutError' || !(await serpent.isVisible())) throw error;
+  }
+  await expect(serpent.or(dice)).toBeVisible();
+  if (await serpent.isVisible()) {
+    await serpent.click();
+    await defeatEcho(page);
+    await action(page, 'Continuar').click();
+    await choice(page, 'Continuar por el sendero').click();
+    await approach(page, 'Registro y compuerta', 790, 545);
+    await interact(page, 'Registro y compuerta');
+  }
+  await dice.click();
   await choice(page, 'Continuar').click();
   await choice(page, 'Retirar el registro').click();
   await choice(page, 'Enfrentar al Custodio').click();
