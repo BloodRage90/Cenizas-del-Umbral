@@ -17,7 +17,7 @@
   const fixed = {
     taller: { echo: 'ordan' },
     criptas: { custodian: 'register' },
-    capilla: { ash: 'guardian' },
+    capilla: { ash: 'serethChapel' },
     bosque: { j04: 'j04' },
   };
 

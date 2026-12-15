@@ -919,7 +919,7 @@ function missionTargetId(){
  if(state.place==='taller'&&state.flags.branchDone&&!state.flags.workshop)return 'ordan';
  if(state.place==='embarcadero'&&state.flags.millRecovered&&!state.flags.millReward)return 'boatman';
  if(state.place==='monasterio'&&!state.flags.archiveOpen)return 'novice';
- if(state.place==='enfermeria'&&state.flags.archiveCompared&&!state.flags.captivesFreed)return 'darien';
+ if(state.place==='enfermeria'&&state.flags.archiveCompared&&!state.flags.captivesFreed)return state.flags.darienMet?'bell':'darien';
  if(state.place==='capilla'&&state.flags.chapelWon)return 'ordanChapel';
  if(state.place==='monasterio'&&state.flags.mountainStarted)return 'ordanChapel';
  return null;

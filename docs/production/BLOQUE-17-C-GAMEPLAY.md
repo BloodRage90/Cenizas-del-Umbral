@@ -71,3 +71,8 @@ y móvil vertical. El catálogo de 23 encuentros también tuvo una comprobación
 dirigida con las colisiones de los mapas y estados controlados: cada uno
 admitió una formación transitable y resolvió victoria y derrota tras
 restaurar el reloj, sin aplicar dos veces el recibo.
+
+En la Enfermería, el objetivo de interacción pasa de Darien a la campana al
+terminar su conversación. La regresión de escenario recorre el conducto,
+derrota su eco y verifica que la evacuación devuelve el grupo al patio. El
+reintento de J02 usa el anclaje visible de Sereth.
