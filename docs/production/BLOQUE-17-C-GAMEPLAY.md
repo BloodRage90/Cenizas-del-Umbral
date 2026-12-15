@@ -60,10 +60,8 @@ tramo de escritorio y el cruce B01 en móvil. Quedan la continuación del
 Monasterio y el recorrido equivalente completo en móvil.
 
 El Worker local confirmó el recorrido continuo hasta el patio y la recarga
-final de J04/C03 en 392 s. Una sesión independiente de la sala confirmó en
-la Capilla que J02 conserva los dos soportes, la palanca, la victoria y el
-diálogo de salida. Esta segunda sesión empezó en la Capilla y no acredita
-el tramo entre el patio, el archivo, la enfermería y la Capilla.
+final de J04/C03 en 392 s. Una sesión independiente confirmó en la Capilla
+los dos soportes, la palanca, la victoria y el diálogo de salida de J02.
 
 El mismo recorrido hasta el patio pasó en el Worker local con móvil emulado
 en 194 s, incluida la recarga. La prueba permanente lo ejecuta en escritorio
@@ -76,3 +74,9 @@ En la Enfermería, el objetivo de interacción pasa de Darien a la campana al
 terminar su conversación. La regresión de escenario recorre el conducto,
 derrota su eco y verifica que la evacuación devuelve el grupo al patio. El
 reintento de J02 usa el anclaje visible de Sereth.
+
+El recorrido de escritorio desde Juego nuevo continuó por el archivo y la
+enfermería, derrotó a J02 y alcanzó el diálogo de Ordan que abre la ruta de
+la montaña en 624 s. Se hizo con decisiones y tiradas normales. La prueba
+permanente incorpora ese cierre en escritorio. El tramo móvil comprobado
+termina en el patio del Monasterio.

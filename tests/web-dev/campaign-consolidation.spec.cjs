@@ -125,12 +125,183 @@ async function walk(page, waypoints, read = save) {
   }
 }
 
-test('Juego nuevo recorre Valdara, B01 y el sendero al Monasterio', async ({ page }, info) => {
+async function investigateMonastery(page, read) {
+  await walk(
+    page,
+    [
+      [760, 790],
+      [675, 700],
+      [590, 590],
+      [550, 530],
+    ],
+    read,
+  );
+  await interact(page, 'Novicio de la Vigilia');
+  await choice(page, 'Preguntar por los registros').click();
+  await choice(page, 'Continuar').click();
+  await walk(
+    page,
+    [
+      [650, 530],
+      [715, 428],
+      [760, 391],
+      [1010, 402],
+      [1140, 378],
+      [1140, 331],
+    ],
+    read,
+  );
+  await interact(page, 'Entrar al archivo');
+  await expect(page.locator('#place')).toHaveText('El archivo de los reemplazos');
+  await walk(page, [[1160, 573]], read);
+  await interact(page, 'Papeles sueltos');
+  await choice(page, 'Guardar mis notas').click();
+  await walk(
+    page,
+    [
+      [960, 535],
+      [900, 479],
+      [830, 445],
+    ],
+    read,
+  );
+  await interact(page, 'Cuaderno de raciones');
+  await choice(page, 'Guardar mis notas').click();
+  await walk(
+    page,
+    [
+      [690, 440],
+      [545, 420],
+      [450, 420],
+    ],
+    read,
+  );
+  await interact(page, 'Libro encuadernado');
+  await choice(page, 'Pensar con Elara').click();
+  await choice(page, 'Exponer una conclusión').click();
+  await choice(page, 'Sustituye a los custodios sin consentimiento').click();
+  await choice(
+    page,
+    'El acta exige voluntad; el traslado y la transcripción no la acreditan',
+  ).click();
+  await choice(page, 'Buscar el ala oeste en el patio').click();
+  expect((await read(page)).flags.archiveCompared).toBe(true);
+  await walk(
+    page,
+    [
+      [540, 465],
+      [685, 520],
+      [840, 600],
+      [1020, 660],
+      [1170, 730],
+    ],
+    read,
+  );
+  await interact(page, 'Salir al patio');
+  await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
+  await walk(
+    page,
+    [
+      [1090, 457],
+      [1055, 535],
+      [1020, 624],
+      [920, 635],
+      [826, 623],
+      [745, 570],
+      [710, 465],
+      [710, 385],
+    ],
+    read,
+  );
+  await interact(page, 'Enfermería · Darien');
+  await expect(page.locator('#place')).toHaveText('Enfermería de la Vigilia');
+}
+
+async function rescueCaptives(page, read) {
+  await walk(
+    page,
+    [
+      [1030, 595],
+      [850, 530],
+      [680, 475],
+      [550, 450],
+    ],
+    read,
+  );
+  await interact(page, 'Darien');
+  await choice(page, 'Elara: puedes presentarla cuando salgas').click();
+  await choice(page, 'Buscar la campana').click();
+  await expect(page.locator('#quest')).toHaveAttribute('data-target', 'bell');
+  await walk(
+    page,
+    [
+      [650, 427],
+      [820, 430],
+      [980, 445],
+      [1130, 440],
+      [1210, 397],
+    ],
+    read,
+  );
+  await interact(page, 'Desconectar la campana');
+  await choice(page, 'Enfrentar al eco').click();
+  await choice(page, 'Elara actúa automáticamente').click();
+  await winBattle(page, read);
+  await action(page, 'Continuar').click();
+  await choice(page, 'Volver al mecanismo').click();
+  await interact(page, 'Desconectar la campana');
+  const stage = page.locator('.story-stage');
+  await stage.getByRole('button', { name: 'Saltar' }).click();
+  await choice(page, 'Ahora termina lo que empezaste').click();
+  await stage.getByRole('button', { name: 'Saltar' }).click();
+  await choice(page, 'Salir al patio').click();
+  await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
+  expect((await read(page)).flags.captivesFreed).toBe(true);
+}
+
+async function resolveChapel(page, read) {
+  await walk(
+    page,
+    [
+      [770, 690],
+      [770, 560],
+      [760, 448],
+    ],
+    read,
+  );
+  await interact(page, 'Sereth');
+  await choice(page, 'Darien: preguntarle por el presente').click();
+  await choice(page, 'Escuchar su respuesta').click();
+  const stage = page.locator('.story-stage');
+  await stage.getByRole('button', { name: 'Saltar' }).click();
+  await choice(page, 'Ver qué despierta').click();
+  await choice(page, /Enfrentar al Guardián/).click();
+  await choice(page, 'Yo controlo a Elara').click();
+  await expect(page.locator('#j04-controls')).toHaveAttribute('data-consolidated', '');
+  for (let count = 0; count < 2; count++) {
+    await action(page, 'Apagar soporte').click();
+    await action(page, 'Terminar turno').click();
+  }
+  await action(page, 'Accionar palanca').click();
+  await action(page, 'Terminar turno').click();
+  if (!(await read(page)).combat.leverDone) {
+    await action(page, 'Accionar palanca').click();
+    await action(page, 'Terminar turno').click();
+  }
+  expect((await read(page)).combat.leverDone).toBe(true);
+  await winBattle(page, read, true);
+  await action(page, 'Continuar').click();
+  await stage.getByRole('button', { name: 'Saltar' }).click();
+  await expect(page.locator('#speaker')).toContainText('la ruta de la montaña');
+  expect((await read(page)).flags.chapelWon).toBe(true);
+}
+
+test('Juego nuevo completa Valdara, el Bosque y el Monasterio', async ({ page }, info) => {
   test.skip(
     !['desktop', 'mobile-390'].includes(info.project.name),
     'Recorridos dirigidos en escritorio y móvil vertical',
   );
-  test.setTimeout(480000);
+  test.setTimeout(info.project.name === 'desktop' ? 960000 : 480000);
   page.setDefaultTimeout(15000);
   const start = Date.now();
   await page.goto('/');
@@ -313,6 +484,33 @@ test('Juego nuevo recorre Valdara, B01 y el sendero al Monasterio', async ({ pag
   console.log(
     'Juego nuevo → Monasterio (' + info.project.name + '): ' + (Date.now() - start) + ' ms',
   );
+  if (info.project.name !== 'desktop') return;
+  await investigateMonastery(page, save);
+  await rescueCaptives(page, save);
+  await walk(
+    page,
+    [
+      [810, 385],
+      [1000, 405],
+      [1120, 422],
+      [1260, 446],
+      [1410, 505],
+    ],
+    save,
+  );
+  await interact(page, 'Entrar a la capilla');
+  await expect(page.locator('#place')).toHaveText('Capilla de los nombres');
+  await resolveChapel(page, save);
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden();
+  const finalSave = await save(page);
+  expect(finalSave.flags).toMatchObject({
+    archiveCompared: true,
+    captivesFreed: true,
+    chapelWon: true,
+  });
+  expect(finalSave.items.filter((item) => item === 'Núcleo frío')).toHaveLength(1);
+  console.log('Juego nuevo → cierre de Capilla: ' + (Date.now() - start) + ' ms');
 });
 
 async function openScenario(page, hero, scenario) {
@@ -332,84 +530,12 @@ test('J02 se resuelve en la Capilla con soportes y palanca', async ({ page }, in
   test.skip(info.project.name !== 'desktop', 'Caso dirigido del jefe de la Capilla');
   test.setTimeout(190000);
   await openScenario(page, 'tejedor', 'capilla');
-  await walk(
-    page,
-    [
-      [770, 690],
-      [770, 560],
-      [760, 448],
-    ],
-    scenarioSave,
-  );
-  await interact(page, 'Sereth');
-  await choice(page, 'Darien: preguntarle por el presente').click();
-  await choice(page, 'Escuchar su respuesta').click();
-  const stage = page.locator('.story-stage');
-  await stage.getByRole('button', { name: 'Saltar' }).click();
-  await choice(page, 'Ver qué despierta').click();
-  await choice(page, /Enfrentar al Guardián/).click();
-  await choice(page, 'Yo controlo a Elara').click();
-  await expect(page.locator('#j04-controls')).toHaveAttribute('data-consolidated', '');
-  for (let count = 0; count < 2; count++) {
-    await action(page, 'Apagar soporte').click();
-    await action(page, 'Terminar turno').click();
-  }
-  await action(page, 'Accionar palanca').click();
-  await action(page, 'Terminar turno').click();
-  if (!(await scenarioSave(page)).combat.leverDone) {
-    await action(page, 'Accionar palanca').click();
-    await action(page, 'Terminar turno').click();
-  }
-  expect((await scenarioSave(page)).combat.leverDone).toBe(true);
-  await winBattle(page, scenarioSave, true);
-  await action(page, 'Continuar').click();
-  await stage.getByRole('button', { name: 'Saltar' }).click();
-  await expect(page.locator('#speaker')).toContainText('la ruta de la montaña');
-  expect((await scenarioSave(page)).flags.chapelWon).toBe(true);
+  await resolveChapel(page, scenarioSave);
 });
 
 test('Darien deja paso a la campana y el rescate concluye en el patio', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Regresión dirigida de la Enfermería');
   test.setTimeout(190000);
   await openScenario(page, 'tejedor', 'enfermeria');
-  const read = scenarioSave;
-  await walk(
-    page,
-    [
-      [1030, 595],
-      [850, 530],
-      [680, 475],
-      [550, 450],
-    ],
-    read,
-  );
-  await interact(page, 'Darien');
-  await choice(page, 'Elara: puedes presentarla cuando salgas').click();
-  await choice(page, 'Buscar la campana').click();
-  await expect(page.locator('#quest')).toHaveAttribute('data-target', 'bell');
-  await walk(
-    page,
-    [
-      [650, 427],
-      [820, 430],
-      [980, 445],
-      [1130, 440],
-      [1210, 397],
-    ],
-    read,
-  );
-  await interact(page, 'Desconectar la campana');
-  await choice(page, 'Enfrentar al eco').click();
-  await choice(page, 'Elara actúa automáticamente').click();
-  await winBattle(page, read);
-  await action(page, 'Continuar').click();
-  await choice(page, 'Volver al mecanismo').click();
-  await interact(page, 'Desconectar la campana');
-  const stage = page.locator('.story-stage');
-  await stage.getByRole('button', { name: 'Saltar' }).click();
-  await choice(page, 'Ahora termina lo que empezaste').click();
-  await stage.getByRole('button', { name: 'Saltar' }).click();
-  await choice(page, 'Salir al patio').click();
-  await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
-  expect((await read(page)).flags.captivesFreed).toBe(true);
+  await rescueCaptives(page, scenarioSave);
 });
