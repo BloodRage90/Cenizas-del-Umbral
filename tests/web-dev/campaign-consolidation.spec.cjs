@@ -1,6 +1,5 @@
 /* global localStorage */
 const { test, expect } = require('@playwright/test');
-const { followForestPath } = require('../helpers/forest-path.cjs');
 
 const choice = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const action = (page, name) =>
@@ -13,6 +12,26 @@ const save = (page) =>
 async function interact(page, label) {
   await expect(page.locator('#interact')).toHaveText(label);
   await page.locator('#interact').click();
+}
+
+async function approach(page, label, x, y) {
+  const interactButton = page.locator('#interact');
+  if ((await interactButton.textContent()) === label) return;
+  const from = await page.locator('#scene').evaluate((stage) => ({
+    x: Number(stage.dataset.footX),
+    y: Number(stage.dataset.footY),
+  }));
+  const box = await page.locator('#joystick').boundingBox();
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const scale = (box.width * 0.4) / Math.max(1, Math.hypot(x - from.x, y - from.y));
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  try {
+    await page.mouse.move(center.x + (x - from.x) * scale, center.y + (y - from.y) * scale);
+    await expect(interactButton).toHaveText(label);
+  } finally {
+    await page.mouse.up();
+  }
 }
 
 async function defeatEcho(page) {
@@ -75,7 +94,8 @@ test('Juego nuevo supera el Eco y el Custodio y sale de Valdara tras C02', async
   await choice(page, 'Comenzar').click();
   await expect(page.locator('#place')).toContainText(/taller/i);
   await expect(page.locator('#battle')).toBeHidden();
-  await action(page, 'Cerrar válvula').click();
+  if (info.project.name === 'mobile-390') await action(page, 'Cerrar válvula').tap();
+  else await action(page, 'Cerrar válvula').click();
   await expect.poll(async () => (await save(page)).combat?.valve).toBe(true);
   await page.reload();
   await action(page, 'Reanudar encuentro').click();
@@ -85,11 +105,11 @@ test('Juego nuevo supera el Eco y el Custodio y sale de Valdara tras C02', async
   await action(page, 'Continuar').click();
   await choice(page, 'Bajar a las criptas').click();
   await expect(page.locator('#place')).toHaveText('Las criptas del río');
-  await followForestPath(page, [[545, 620]]);
+  await approach(page, 'Puesto de la Vigilia', 530, 615);
   await interact(page, 'Puesto de la Vigilia');
   await choice(page, 'Hablar de Darien y los desaparecidos').click();
   await choice(page, 'Continuar').click();
-  await followForestPath(page, [[790, 545]]);
+  await approach(page, 'Registro y compuerta', 790, 545);
   await interact(page, 'Registro y compuerta');
   await choice(page, 'Tirar dados').click();
   await choice(page, 'Continuar').click();

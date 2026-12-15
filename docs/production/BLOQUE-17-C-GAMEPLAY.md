@@ -39,3 +39,8 @@ la campaña y un sistema de saltos y desniveles con colisiones. La producción
 del Libro II todavía necesita el cierre del tramo jugable, la revisión
 definitiva de J04 y C03 y la aceptación del recorrido continuo con guardados
 históricos y en móvil físico.
+
+[Grabación de J04 en el escenario 17.C](../../art/campaign-consolidation-evidence/j04-17c.webm)
+· [Regreso a la exploración](../../art/campaign-consolidation-evidence/retorno.jpg).
+La grabación con audio usa la sala de escenarios y documenta una técnica con
+Elara, ambos focos y la salida. La prueba desde Juego nuevo es independiente.

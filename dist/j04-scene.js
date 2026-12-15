@@ -49,6 +49,7 @@
     nav,
     room,
     motion,
+    allies,
     sfx,
     auto,
     tactic,
@@ -91,16 +92,23 @@
     if (battle.s.units.some((unit) => unit.id === 'elara'))
       actors.elara = scene.ally.setVisible(true);
     for (const unit of battle.s.units.filter((u) => u.team === 'party' && !actors[u.id])) {
-      const point = nav.safe(room, { x: 790 - temporary.length * 25, y: 633 });
-      const actor = scene.add
-        .text(point.x, point.y, unit.name, {
-          fontFamily: 'system-ui',
-          fontSize: '16px',
-          color: '#fff0c7',
-          stroke: '#1d2922',
-          strokeThickness: 5,
-        })
-        .setOrigin(0.5, 1);
+      const origin = placements.hero || position(scene.hero);
+      const point = consolidated
+        ? nav.safe(room, { x: origin.x - 60, y: origin.y - 46 - temporary.length * 28 })
+        : nav.safe(room, { x: 790 - temporary.length * 25, y: 633 });
+      const allyDesigns = { darien: ['darien'], ordan: ['ordanChapel', 1], iria: ['ranger', 3] };
+      const design = consolidated && allyDesigns[unit.id];
+      const actor = design
+        ? allies.create(scene, design[0], point.x, point.y, design[1])
+        : scene.add
+            .text(point.x, point.y, unit.name, {
+              fontFamily: 'system-ui',
+              fontSize: '16px',
+              color: '#fff0c7',
+              stroke: '#1d2922',
+              strokeThickness: 5,
+            })
+            .setOrigin(0.5, 1);
       actors[unit.id] = actor;
       temporary.push(actor);
     }
@@ -591,6 +599,7 @@
           .setDepth(point.y)
           .setAlpha(unit?.hp > 0 ? 1 : 0.34);
         if (id === 'hero' || id === 'elara') motion.frame(actor, dx, dy, dt);
+        else if (consolidated && actor.npcId) allies.step(actor, dx, dy, dt);
         if (poses[id]) {
           const animated =
             (actor === active || assisting) &&
