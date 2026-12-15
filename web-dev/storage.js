@@ -3,9 +3,12 @@
   const namespace = 'cenizas-web-dev:';
   const modeKey = namespace + 'mode';
   const scenarioPrefix = namespace + 'scenario:';
-  const scenario = sessionStorage.getItem(modeKey) === 'scenario';
+  const mode = sessionStorage.getItem(modeKey);
+  const scenario = mode === 'scenario';
   const storage = scenario ? sessionStorage : localStorage;
-  const prefix = scenario ? scenarioPrefix : namespace + 'campaign:';
+  const prefix = scenario
+    ? scenarioPrefix
+    : namespace + (mode === 'consolidated' ? 'consolidated:' : 'campaign:');
 
   window.CenizasDevStorage = Object.freeze({
     getItem: (key) => storage.getItem(prefix + key),
@@ -16,6 +19,10 @@
   window.CenizasWebDev = Object.freeze({
     startCampaign() {
       sessionStorage.removeItem(modeKey);
+    },
+    isConsolidated: () => mode === 'consolidated',
+    startConsolidated() {
+      sessionStorage.setItem(modeKey, 'consolidated');
     },
     startScenario(character, state) {
       for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {

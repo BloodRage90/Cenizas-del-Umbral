@@ -1,0 +1,22 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { definition, formation } = require('../dist/scene-encounters.js');
+
+test('el catálogo admite encuentros de los mapas de los libros I y II', () => {
+  assert.equal(definition('taller', 'echo').spot, 'ordan');
+  assert.equal(definition('criptas', 'custodian').spot, 'register');
+  assert.equal(definition('bosque', 'j04').policy, 'forest');
+  assert.equal(definition('enfermeria', 'whisper', { id: 'bell' }).policy, 'native');
+  assert.equal(definition('montana', 'whisper', { id: 'spider' }), null);
+  assert.equal(definition('capilla', 'coro'), null);
+});
+
+test('la formación busca el lado transitable y rechaza un origen encerrado', () => {
+  const nav = { safe: (room, point) => point, clear: (room, from, to) => room(to) };
+  const hero = { x: 200, y: 200 };
+  assert.deepEqual(formation(nav, (to) => to.x < 210, hero).enemy, { x: 104, y: 188 });
+  assert.equal(
+    formation(nav, () => false, hero),
+    null,
+  );
+});

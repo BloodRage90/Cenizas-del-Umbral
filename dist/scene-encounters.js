@@ -1,0 +1,68 @@
+/* global module */
+(function (root) {
+  'use strict';
+
+  const campaignMaps = new Set([
+    'taller',
+    'criptas',
+    'lindero',
+    'bosque',
+    'embarcadero',
+    'molino',
+    'monasterio',
+    'archivo',
+    'enfermeria',
+    'capilla',
+  ]);
+  const fixed = {
+    taller: { echo: 'ordan' },
+    criptas: { custodian: 'register' },
+    capilla: { ash: 'guardian' },
+    bosque: { j04: 'j04' },
+  };
+
+  function definition(place, kind, encounter) {
+    if (!campaignMaps.has(place)) return null;
+    if (encounter && ['whisper', 'sentinel', 'ash'].includes(kind))
+      return {
+        id: encounter.id,
+        anchor: encounter,
+        policy: encounter.variant === 'willow-spirit' ? 'forest' : 'native',
+      };
+    const spot = fixed[place]?.[kind];
+    return spot ? { id: kind, spot, policy: kind === 'j04' ? 'forest' : 'native' } : null;
+  }
+
+  function formation(nav, room, origin, anchor) {
+    const hero = nav.safe(room, origin);
+    const foe = nav.safe(room, anchor || { x: hero.x + 96, y: hero.y - 12 });
+    const nearby = [
+      { x: hero.x + 96, y: hero.y - 12 },
+      { x: hero.x - 96, y: hero.y - 12 },
+      { x: hero.x, y: hero.y - 96 },
+      { x: hero.x, y: hero.y + 96 },
+    ].filter((point) => nav.clear(room, hero, point));
+    const enemy =
+      Math.hypot(foe.x - hero.x, foe.y - hero.y) >= 60 &&
+      Math.hypot(foe.x - hero.x, foe.y - hero.y) <= 205 &&
+      nav.clear(room, hero, foe)
+        ? foe
+        : nearby[0];
+    if (!enemy) return null;
+    const side = enemy.x >= hero.x ? -1 : 1;
+    const elara = [
+      { x: hero.x + side * 58, y: hero.y + 24 },
+      { x: hero.x + side * 58, y: hero.y - 24 },
+      { x: hero.x, y: hero.y + 62 },
+      { x: hero.x, y: hero.y - 62 },
+    ].find(
+      (point) =>
+        nav.clear(room, hero, point) && Math.hypot(point.x - enemy.x, point.y - enemy.y) >= 60,
+    );
+    return { hero, enemy, elara };
+  }
+
+  const api = { definition, formation };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CenizasSceneEncounters = api;
+})(typeof globalThis === 'undefined' ? this : globalThis);

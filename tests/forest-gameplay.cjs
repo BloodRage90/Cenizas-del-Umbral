@@ -99,3 +99,33 @@ test('J04 puede cerrarse por daño sin alterar el número de focos', () => {
   assert.equal(b.s.result, 'victory');
   assert.deepEqual(b.s.j04Foci, []);
 });
+
+test('el Custodio anuncia su fase y la interrupción protege al objetivo anunciado', () => {
+  const b = make('custodian');
+  b.s.warning = { type: 'pulse' };
+  b.s.wheels.push(0);
+  b.hero.guard = true;
+  const action = Forest.nativeIntent(b, true);
+  assert.equal(action.target, 'elara');
+  assert.match(action.announce, /sello debilitado/);
+  const hp = b.s.units.map((unit) => unit.hp);
+  assert.equal(Forest.applyNativeEnemy(b, { ...action, input: { kind: 'interrupt' } }), true);
+  assert.deepEqual(
+    b.s.units.map((unit) => unit.hp),
+    hp,
+  );
+  assert.equal(b.s.pi, 3);
+  assert.equal(b.s.warning, null);
+});
+
+test('cerrar las dos ruedas conserva la victoria de campaña sin inflar estadísticas', () => {
+  const b = make('custodian');
+  b.s.index = 0;
+  b.begin();
+  assert.equal(b.act('mechanism'), true);
+  assert.equal(b.s.result, null);
+  b.end();
+  assert.equal(b.act('mechanism'), true);
+  assert.equal(b.s.result, 'victory');
+  assert.deepEqual(b.s.wheels, [0, 1]);
+});

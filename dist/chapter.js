@@ -4,7 +4,9 @@ const $=id=>document.getElementById(id),R=window.CenizasRules,CD=window.CenizasC
 const skillNames=CD.skillNames||[];
 const J04=window.CenizasJ04Scene;
 const forestMode=new URLSearchParams(location.search).get('j04');
-const advancedForest=forestMode==='advanced';
+const consolidated=window.CenizasWebDev?.isConsolidated?.()===true;
+const sceneEncounters=window.CenizasSceneEncounters;
+const advancedForest=forestMode==='advanced'||consolidated;
 const pilotJ04=forestMode==='scene'||advancedForest;
 let sceneFight=null;
 const C03_RETURN=Object.freeze({x:900,y:635});
@@ -191,7 +193,7 @@ if(id==='depot'){
 }
  if(id==='ordan'){state.flags.ordanMet=true;save();
  if(state.flags.workshop){say('Ordan','La campana no está llamando a los muertos. Alguien la alimenta con nombres. Baja a las criptas y recupera el registro. Yo abriré el mantenimiento de la compuerta. Puedes descansar aquí antes de bajar.',[['Bajar a las criptas',()=>travel('criptas')],['Descansar',()=>rest()],['Comprar en el taller',()=>showShop('ordan')]]);return;}
- say('Ordan','La cera sigue caliente… Darien vino con una advertencia parecida. Hay algo conectado al río. ¡Atrás! La ceniza del conducto está tomando forma.',[['Prepararme para el encuentro',()=>say('Primer combate','Cada turno tiene una acción. Selecciona un objetivo, elige una orden y pulsa «Tirar dados» cuando aparezcan desde el cielo. El Eco puede anunciar una descarga; el diario y los menús pausan el combate.',[['Comenzar',()=>startBattle('echo')]])],skillRoute('Leer el conducto · Saber (arcano)','Saber (arcano)',20,3,13,q=>{state.flags.arcaneHint=q.ok;note(q.ok?'Reconoces la runa que anuncia la descarga del Eco.':'La runa se deshace antes de que puedas leerla.');}),['Revisar mi personaje',()=>sheet()]]);return;
+ say('Ordan','La cera sigue caliente… Darien vino con una advertencia parecida. Hay algo conectado al río. ¡Atrás! La ceniza del conducto está tomando forma.',[['Prepararme para el encuentro',()=>say('Primer combate',consolidated?'Cada turno tiene una acción. Usa el menú para atacar o cerrar la válvula. Pulsa Espacio o el botón de reacción cuando aparezca el aviso. Después, termina el turno.':'Cada turno tiene una acción. Selecciona un objetivo, elige una orden y pulsa «Tirar dados» cuando aparezcan desde el cielo. El Eco puede anunciar una descarga; el diario y los menús pausan el combate.',[['Comenzar',()=>startBattle('echo')]])],skillRoute('Leer el conducto · Saber (arcano)','Saber (arcano)',20,3,13,q=>{state.flags.arcaneHint=q.ok;note(q.ok?'Reconoces la runa que anuncia la descarga del Eco.':'La runa se deshace antes de que puedas leerla.');}),['Revisar mi personaje',()=>sheet()]]);return;
 }
 if(id==='rest'){rest();return;}
 if(id==='crypt'){travel('criptas');return;}
@@ -535,7 +537,15 @@ function revealEncounter(e){if(encounterBusy||battle||modal()||state.flags[e.fla
  }stop();encounterBusy=true;clearEnemyPreviews();const p=Nav.safe(rooms[state.place],{x:e.x,y:e.y});scene.encounterSprite?.destroy();const sprite=scene.encounterSprite=scene.add.image(p.x,p.y+24,['sentinel','ash'].includes(e.kind)?'forest-sentinel':'forest-echo').setFrame(['sentinel','ash'].includes(e.kind)?'__BASE':'idle').setOrigin(.5,.95).setDisplaySize(125,125).setAlpha(.05).setDepth(p.y+1);scene.tweens.add({targets:sprite,alpha:1,y:p.y,duration:2600,repeat:0});scene.cameras.main.shake(180,.002);scene.time.delayedCall(5200,()=>{encounterBusy=false;const fightLabel=e.enemyName?'Enfrentar a '+e.enemyName:e.kind==='ash'?'Enfrentar al Guardián':['sentinel','ash'].includes(e.kind)?'Enfrentar al centinela':'Enfrentar al eco';say(e.title,e.text+'\n\n'+(e.detail||'E02 · Eco del murmullo: 12 PG, CA 13. Puedes combatir o aislar su foco con el paño disponible.'),[[fightLabel,()=>{sprite.destroy();startBattle(e.kind||'whisper',e);}],['Retroceder',()=>{sprite.destroy();const back=state.place==='montana'?{x:690,y:715}:state.place==='capilla'?{x:770,y:760}:state.place==='enfermeria'?{x:760,y:700}:state.place==='molino'?{x:e.x-160,y:e.y+120}:['sentinel','ash'].includes(e.kind)?{x:980,y:440}:state.place==='lindero'?{x:e.x-140,y:e.y+85}:{x:610,y:580};state.position=Nav.safe(rooms[state.place],back);scene.enter();}] ]);});}
 function prepareSideBattle(b,{restoring=false}={}){if(!b?.s)return;/* state.experimentalArena is the one source of truth for a new encounter; a restored combat keeps its serialized mode. */const tactical=restoring?b.s.experimentalArena===true:state.experimentalArena===true;b.setArenaMode?.(tactical);if(!restoring)b.setExperimentalTactics?.(tactical);state.experimentalArena=tactical;if(restoring)return;if(!tactical){b.s.noBoard=true;if(b.s.kind==='coro')return;const hero=b.s.units.find(u=>u.id==='hero');if(!hero)return;hero.x=1;hero.y=2;b.s.units.filter(u=>u.team==='party'&&u.id!=='hero').forEach((ally,i)=>{ally.x=1;ally.y=3+i;});b.s.units.filter(u=>u.team==='enemy').forEach((u,i)=>{u.x=2+Math.min(i,2);u.y=2+(i%2);});return;}b.s.noBoard=false;const party=b.s.units.filter(u=>u.team==='party');const foes=b.s.units.filter(u=>u.team!=='party');party.forEach((unit,i)=>{const zone=['rear','middle','front'][Math.min(i,2)],z=Tactical?.ZONES?.[zone];if(z){unit.x=z.x;unit.y=2+i;}});foes.forEach((unit,i)=>{const zone=['front','middle','rear'][Math.min(i,2)],z=Tactical?.ZONES?.[zone];if(z){unit.x=z.x;unit.y=1+i;}});}
 function syncTechLearning(){const learned=new Set(Array.isArray(state.techsLearned)?state.techsLearned:["provocar"]);if(state.flags.iriaJoined||state.flags.forest)learned.add("filoUmbrio");if(state.flags.workshop||state.flags.ordanMet)learned.add("llamaArcana");if(state.flags.darienMet&&state.flags.iriaJoined)learned.add("sombraDoble");if(state.flags.elara)learned.add("elaraCombo");state.techsLearned=[...learned];}
- function startBattle(kind,encounter=null,chosen=false,practice=false){if(battle)return;syncTechLearning();if(state.flags.elara&&['whisper','sentinel','ash','coro','j04'].includes(kind)&&!chosen){say('¿Cómo peleará Elara?',`Elara seguirá acompañándote. ${state.experimentalArena?'Arena táctica experimental activa.':'Arena publicada activa.'} Elige si actuará por su cuenta o si darás sus órdenes durante este combate. Puedes cambiarlo en su turno.`,[['Elara actúa automáticamente',()=>{state.elaraMode='auto';save();startBattle(kind,encounter,true);}],['Yo controlo a Elara',()=>{state.elaraMode='manual';save();startBattle(kind,encounter,true);}] ]);return;}if(!practice&&(kind==='j04'&&canPilotJ04()||advancedForest&&state.place==='bosque'&&encounter?.id==='bosque-willow-spirit')){
+ function startBattle(kind,encounter=null,chosen=false,practice=false){if(battle)return;syncTechLearning();if(state.flags.elara&&['whisper','sentinel','ash','coro','j04'].includes(kind)&&!chosen){say('¿Cómo peleará Elara?',`Elara seguirá acompañándote. ${state.experimentalArena?'Arena táctica experimental activa.':'Arena publicada activa.'} Elige si actuará por su cuenta o si darás sus órdenes durante este combate. Puedes cambiarlo en su turno.`,[['Elara actúa automáticamente',()=>{state.elaraMode='auto';save();startBattle(kind,encounter,true);}],['Yo controlo a Elara',()=>{state.elaraMode='manual';save();startBattle(kind,encounter,true);}] ]);return;}if(!practice&&consolidated){
+ const definition=sceneEncounters.definition(state.place,kind,encounter);
+ if(definition){
+  const spot=rooms[state.place].spots.find(entry=>entry[0]===definition.spot);
+  const placements=kind==='j04'?null:sceneEncounters.formation(Nav,rooms[state.place],scene.hero,definition.anchor||(spot?{x:spot[2],y:spot[3]}:null));
+  if(kind==='j04'||placements){startJ04Pilot(kind,encounter,{...definition,placements});return;}
+ }
+}
+if(!practice&&(kind==='j04'&&canPilotJ04()||advancedForest&&state.place==='bosque'&&encounter?.id==='bosque-willow-spirit')){
  startJ04Pilot(kind,encounter);return;
 }autoOnce=false;const checkpoint=JSON.parse(JSON.stringify(state));delete checkpoint.checkpoint;checkpoint.combat=null;state.checkpoint=checkpoint;battle=kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(kind,heroProfile,state);battle.hero.playableId=character?.playableId||null;if(encounter){battle.s.encounter=encounter;battle.setVariant?.(encounter.variant,encounter);}prepareSideBattle(battle);battle.s.practice=!!practice;battle.s.targetId ||= battle.enemy.id;state.combat=battle.s;stop();$('battle').hidden=false;document.body.classList.add('fighting');autoAt=performance.now()+1000;window.CenizasBattleVisuals.reset();renderBattle();save();showCombatRolls('Iniciativa');}
  function canPilotJ04(){
@@ -564,7 +574,7 @@ function drawJ04Preview(){
   interact('j04');
  });
 }
-function startJ04Pilot(kind,encounter){
+function startJ04Pilot(kind,encounter,profile){
  const checkpoint=JSON.parse(JSON.stringify(state));
  delete checkpoint.checkpoint;
  checkpoint.combat=null;
@@ -573,10 +583,17 @@ function startJ04Pilot(kind,encounter){
  const rng=n=>{randomState=(Math.imul(randomState,1664525)+1013904223)>>>0;return randomState%n+1;};
  battle=new R.Battle(kind,heroProfile,{...state,atbMode:'turn',experimentalArena:false,experimentalTactics:false},rng);
  if(encounter){battle.s.encounter=encounter;battle.setVariant(encounter.variant,encounter);}
+ if(profile){
+  battle.s.sceneProfile='campaign';
+  battle.s.encounterPolicy=profile.policy;
+  battle.s.scenePlacement=profile.placements;
+ }
  if(advancedForest){
   battle.s.forestAdvanced=true;
+  if(!profile||profile.policy==='forest'){
   battle.enemy.weak=kind==='j04'?'fire':'arcane';
   battle.enemy.resist=kind==='j04'?'slash':'piercing';
+  }
   if(state.flags.elara){
    const combo={Guerrero:'elaraCombo',Mago:'convergenciaCeniza',Pícaro:'caceriaSincronizada'}[battle.hero.class];
    if(combo&&!battle.s.techsLearned.includes(combo))battle.s.techsLearned.push(combo);
@@ -591,22 +608,28 @@ function mountJ04Pilot(saved,randomState){
  stop();
  clearEnemyPreviews();
  const willow=battle.s.encounter?.id==='bosque-willow-spirit';
- const preview=willow?scene.willowPreview:scene.j04Preview;
+ const onTrail=battle.s.kind==='j04';
+ const place=state.place,map=rooms[place];
+ const variant=battle.s.encounter?.variant;
+ const texture=variant&&scene.textures.exists('scene-enemy-'+variant)?'scene-enemy-'+variant:null;
+ const placement=battle.s.scenePlacement;
+ const preview=willow?scene.willowPreview:onTrail?scene.j04Preview:null;
  const other=willow?scene.j04Preview:scene.willowPreview;
+ if(!onTrail&&!willow)scene.j04Preview?.destroy();
  preview?.disableInteractive();
  other?.destroy();
  scene.j04Preview=null;scene.willowPreview=null;
  $('scene').dataset.j04='active';
  document.body.classList.add('fighting','j04-in-scene');
  $('battle').hidden=true;
- sceneFight=J04.mount({scene,battle,nav:Nav,room:rooms.bosque,motion:Motion,sfx:Sfx,
+ sceneFight=J04.mount({scene,battle,nav:Nav,room:map,motion:Motion,sfx:Sfx,
   auto:elaraAutomatic,tactic:()=>state.tactic,timing:()=>state.timingMode!=='off',
-  enemySprite:preview,saved,returning:Boolean(saved),returnPoint:willow?Nav.safe(rooms.bosque,state.position):C03_RETURN,randomState,
-  center:willow?{x:1441,y:479}:undefined,
-  placements:willow?{hero:{x:1454,y:485},elara:{x:1469,y:500},enemy:{x:1417,y:453}}:undefined,
-  enemyTexture:willow?'forest-willow':undefined,
+  enemySprite:preview,saved,returning:Boolean(saved),returnPoint:onTrail?C03_RETURN:Nav.safe(map,state.position||scene.hero),randomState,
+  center:placement?{x:(placement.hero.x+placement.enemy.x)/2,y:(placement.hero.y+placement.enemy.y)/2-44}:willow?{x:1441,y:479}:undefined,
+  placements:placement||(willow?{hero:{x:1454,y:485},elara:{x:1469,y:500},enemy:{x:1417,y:453}}:undefined),
+  enemyTexture:willow?'forest-willow':texture||(['custodian','ash','sentinel'].includes(battle.s.kind)?'forest-sentinel':undefined),
   store:record=>{battle.s.j04Scene=record;save();},
-  finish:()=>{sceneFight=null;document.body.classList.remove('j04-in-scene');finishBattle();if(willow)scene.enter();}
+  finish:async()=>{sceneFight=null;document.body.classList.remove('j04-in-scene');await finishBattle();if(!onTrail&&state.place===place)scene.enter();}
  });
  hud();
 }
@@ -786,6 +809,12 @@ class CampaignScene extends Phaser.Scene{
  preload(){
   if(pilotJ04||state.combat?.j04Scene)this.load.image('j04-elara-combat','elara-combat.webp');
   if(advancedForest||state.combat?.forestAdvanced)this.load.image('forest-willow','enemies/willow-spirit.png');
+  if(consolidated||state.combat?.sceneProfile==='campaign'){
+   for(const encounter of forestEncounters){
+    if(sceneEncounters.definition(encounter.place,encounter.kind,encounter))
+     this.load.image('scene-enemy-'+encounter.variant,'enemies/'+encounter.variant+'.png');
+   }
+  }
   const fixedCombatFiles={guardia:'combat-heroes/guardia.png',explorador:'combat-heroes/explorador.png',tejedor:'combat-heroes/tejedor.png',berserker:'combat-heroes/berserker.png',sombra:'combat-heroes/sombra.png',arcanista:'combat-heroes/arcanista.png'};
   Object.entries(fixedCombatFiles).forEach(([id,file])=>this.load.image('hero-combat-'+id,file));
   const current=rooms[state.place],nextPlace=(current?.spots||[]).map(x=>x[0]).find(key=>rooms[key]),preloadPlaces=new Set([state.place,...(nextPlace?[nextPlace]:[])]);
@@ -794,7 +823,7 @@ class CampaignScene extends Phaser.Scene{
   this.load.on('loaderror',()=>{this.failed=true;$('loading').textContent='No se pudo cargar un paisaje. Recarga para intentarlo nuevamente.';});
  }
  create(){if(this.failed)return;scene=this;const echoAtlas=this.textures.get('forest-echo');echoAtlas.add('idle',0,88,16,490,627);this.layer=this.add.container(0,0);const heroAssets=HV?.assets?.()||{'hero-warrior':'identity-warrior-pixel.webp','hero-rogue':'identity-rogue-pixel.webp','hero-mage':'identity-mage-pixel.webp','hero-mage-ash':'identity-mage-ash-pixel.webp'};Object.keys(heroAssets).forEach(key=>this.prepareHeroTexture(key));Object.keys(HV?.approvedWalkAssets?.()||{}).forEach(key=>this.prepareHeroTexture(key));const initial=HV?.profile?.(character||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1]},heroKey=this.ensureHeroWalkVariant(initial),heroMeta=this.textures.get(heroKey)?.__heroFrames||{columns:5,rows:4},directionNames=['down','left','right','up'];for(let y=0;y<heroMeta.rows;y++){const frames=[0,1,2,3,4].slice(0,heroMeta.columns).map(x=>({key:heroKey,frame:y*heroMeta.columns+x}));this.anims.create({key:'walk'+y,frames,frameRate:8,repeat:-1});if(heroMeta.columns>=4)this.anims.create({key:'walk-'+directionNames[y]||'walk-'+y,frames,frameRate:8,repeat:-1});}this.bg=this.add.image(0,0,state.place).setOrigin(0).setDisplaySize(1536,1024);const atlas=this.textures.get('residents'),atlasImage=atlas.getSourceImage();for(let i=0;i<4;i++)atlas.add(i,0,(i%2)*atlasImage.width/2,Math.floor(i/2)*atlasImage.height/2,atlasImage.width/2,atlasImage.height/2);NPCs.register(this);this.npcs=[];const silhouette=initial.silhouette||[1,1];this.hero=this.add.sprite(0,0,heroKey,0).setOrigin(.5,.96).setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkColumns=heroMeta.columns;this.hero.walkRows=heroMeta.rows;this.hero.walkStride=14;this.hero.walkCycle=initial.walkLoop||[1,2,3,4];this.hero.walkRest=initial.walkRest??0;this.hero.walkMirroredDirections=initial.mirroredDirections||[];this.hero.walkDirectional=true;this.hero.heroProfile=initial;const et=this.textures.get('elara-walk'),es=et.getSourceImage();for(let i=0;i<16;i++)et.add(i,0,(i%4)*es.width/4,Math.floor(i/4)*es.height/4,es.width/4,es.height/4);this.ally=this.add.sprite(0,0,'elara-walk',1).setOrigin(.5,.98).setDisplaySize(93,93);this.labels=[];this.cameras.main.setBounds(0,0,1536,1024);this.cameras.main.startFollow(this.hero,true,.12,.12);this.scale.on('resize',()=>this.resize());this.resize();ready=true;if(c03Pending()&&!state.combat)state.position={...C03_RETURN};this.enter();$('loading').hidden=true;
- if(state.combat){try{if(!Array.isArray(state.combat.units)||!Array.isArray(state.combat.order)||!state.combat.units.some(u=>u.id==='hero'))throw Error();battle=state.combat.kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(state.combat.kind,heroProfile,state);battle.hero.playableId=character?.playableId||battle.hero.playableId||null;if(!battle.s.j04Scene)prepareSideBattle(battle,{restoring:true});if(!battle.actor)throw Error();if(state.place==='bosque'&&battle.s.j04Scene&&J04){mountJ04Pilot(battle.s.j04Scene);}else{$('battle').hidden=false;document.body.classList.add('fighting');renderBattle();autoAt=performance.now()+2800;}}catch{state.combat=null;battle=null;save();}}
+ if(state.combat){try{if(!Array.isArray(state.combat.units)||!Array.isArray(state.combat.order)||!state.combat.units.some(u=>u.id==='hero'))throw Error();battle=state.combat.kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(state.combat.kind,heroProfile,state);battle.hero.playableId=character?.playableId||battle.hero.playableId||null;if(!battle.s.j04Scene)prepareSideBattle(battle,{restoring:true});if(!battle.actor)throw Error();if(battle.s.j04Scene&&J04&&(state.place==='bosque'||battle.s.sceneProfile==='campaign')){mountJ04Pilot(battle.s.j04Scene);}else{$('battle').hidden=false;document.body.classList.add('fighting');renderBattle();autoAt=performance.now()+2800;}}catch{state.combat=null;battle=null;save();}}
  if(c03Pending()&&!battle){save();offerC03();}
  if(!state.flags.intro&&!battle&&state.place==='plaza'){state.flags.intro=true;save();plazaArrival().catch(error=>{console.error('plazaArrival',error);encounterBusy=false;});}}
   resize(){this.cameras.main.setZoom(Math.max(.82,Math.min(1.3,Math.max(this.scale.width/1536,this.scale.height/1024))));stop();}

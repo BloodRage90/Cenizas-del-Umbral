@@ -60,15 +60,20 @@
         ? kind === 'ash' || Boolean(warning)
         : !opening && warning?.type === 'pattern' && !['guard', 'pulse'].includes(warning.action));
     const foe = battle.enemy;
-    const victim = units
-      .filter((u) => u.team === 'party' && u.hp > 0)
-      .sort(
-        (a, b) =>
-          Math.abs(a.x - foe.x) +
-          Math.abs(a.y - foe.y) -
-          Math.abs(b.x - foe.x) -
-          Math.abs(b.y - foe.y),
-      )[0];
+    const victims = units.filter((u) => u.team === 'party' && u.hp > 0);
+    victims.sort((a, b) => {
+      if (warning?.action === 'curse') return b.hp - a.hp;
+      if (strongest) return Number(Boolean(a.guard)) - Number(Boolean(b.guard)) || b.hp - a.hp;
+      return a.hp / a.max - b.hp / b.max;
+    });
+    const victim = victims[0];
+    const phase = !boss
+      ? ''
+      : battle.s.exposed
+        ? ' · núcleo expuesto'
+        : battle.s.wheels?.length
+          ? ' · sello debilitado'
+          : ' · sello intacto';
     return {
       kind: 'enemy',
       actor: foe.id,
@@ -77,8 +82,8 @@
       announce: !executing
         ? null
         : strongest
-          ? 'Descarga anunciada · puedes interrumpir'
-          : 'Golpe anunciado · prepara el bloqueo',
+          ? 'Descarga anunciada · puedes interrumpir' + phase
+          : 'Golpe anunciado · prepara el bloqueo' + phase,
       charged: executing && strongest,
       executing,
       reaction: executing && timing ? 'block' : null,
@@ -104,7 +109,7 @@
       battle.prepareBlock(action.target, { clock: 'simulation', duration: 1200 });
       battle.resolveBlock(input.age);
     }
-    battle.enemyTurn();
+    battle.enemyTurn(action.target);
     battle.reaction = null;
     battle.s.block = null;
     return true;

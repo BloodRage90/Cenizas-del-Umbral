@@ -43,14 +43,20 @@
   }
   hero.addEventListener('change', updateLinks);
   byId('track').addEventListener('change', updateTrack);
-  byId('campaign-link').addEventListener('click', (event) => {
+  function openCampaign(event, start) {
     try {
-      dev.startCampaign();
+      start();
     } catch {
       event.preventDefault();
       byId('storage-status').textContent = 'El navegador no permite preparar el guardado DEV.';
     }
-  });
+  }
+  byId('campaign-link').addEventListener('click', (event) =>
+    openCampaign(event, dev.startCampaign),
+  );
+  byId('consolidated-link').addEventListener('click', (event) =>
+    openCampaign(event, dev.startConsolidated),
+  );
   byId('scenario-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const selected = heroes.find(({ id }) => id === hero.value);
