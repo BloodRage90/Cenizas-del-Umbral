@@ -29,3 +29,9 @@ Fuentes de cotejo: [Libro I v3.1](https://docs.google.com/document/d/1tyB0tFIK4m
 - El exterior reutiliza música orquestal del Bosque y un sonido de paso. Quedan pendientes el rediseño general de interfaz, la revisión audiovisual por escena y el ajuste de balance/economía.
 - Los 23 encuentros conservan el motor de 17.C. Su cobertura previa en estados controlados y el recorrido de campaña son evidencias distintas de la aceptación individual completa por encuentro.
 - Android requiere validación física de tacto y mando, audio y reanudación, orientación y pantalla completa, rendimiento y transferencia de partidas antes de preparar una APK privada.
+
+## Evidencia del candidato
+
+- [Captura de B06](../../art/books-1-2-evidence/b06.webp) y [clip de los peldaños y la marcha](../../art/books-1-2-evidence/explanada.webm). Capturados en Chromium con la modalidad pixel y un punto de partida controlado. El clip carece de pista de audio.
+- En la sesión grabada se subió a la losa, se caminó con teclado, se cotejó la orden y se comprobó el cierre tras recargar.
+- El diálogo de B06 cierra el Libro II. La cinemática C03 previa permanece asociada a J04 en esta versión. Su adaptación audiovisual a la tapia, incluida la entrada sin J04, queda pendiente.

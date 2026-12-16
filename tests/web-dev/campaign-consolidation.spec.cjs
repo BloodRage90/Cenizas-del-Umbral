@@ -600,6 +600,7 @@ test('La explanada tiene dos superficies y conserva el progreso al cambiar de ar
       'cenizas-web-dev:books:cenizas-character-v1',
       JSON.stringify({
         name: 'Cael',
+        playableId: 'guardia',
         race: 'Humano',
         class: 'Guerrero',
         subclass: 'Guardia',
@@ -637,6 +638,9 @@ test('La explanada tiene dos superficies y conserva el progreso al cambiar de ar
   await expect(page.locator('#loading')).toBeHidden();
   await expect(page.locator('#scene')).toHaveAttribute('data-foot-y', '395');
   await expect(page.locator('#chapter-label')).toHaveText('CAPÍTULO II');
+  await page.getByRole('button', { name: 'Ver mapa y objetivo' }).click();
+  await expect(page.locator('.map-summary')).toContainText('Destino: Explanada de las huertas');
+  await page.keyboard.press('Escape');
   await info.attach('Explanada · variante pixel', {
     body: await page.screenshot(),
     contentType: 'image/png',
