@@ -1,84 +1,89 @@
 <!doctype html>
 <html lang="es">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Partituras del río · Cenizas del Umbral</title>
-  <style>
-    body {
-      margin: 0;
-      color: #eee4cd;
-      background:
-        linear-gradient(130deg, #101e24f0, #122026ed),
-        url(scenes/bosque.webp) center/cover fixed;
-      font: 1rem/1.6 system-ui;
-    }
-    main {
-      max-width: 44rem;
-      margin: auto;
-      padding: 5vh 6vw;
-    }
-    h1 {
-      font: normal clamp(2rem, 7vw, 4rem) Georgia;
-      color: #f7cf89;
-      margin: 0.3em 0;
-    }
-    small {
-      letter-spacing: 0.15em;
-      color: #a9d7cc;
-    }
-    button,
-    select {
-      background: #1b3035;
-      color: inherit;
-      border: 1px solid #88aca2;
-      border-radius: 0.5rem;
-      padding: 0.8rem;
-      font: inherit;
-      cursor: pointer;
-    }
-    select,
-    audio {
-      width: 100%;
-      margin: 1rem 0;
-    }
-    button[aria-pressed='true'] {
-      background: #eac58c;
-      color: #132628;
-    }
-    section {
-      display: flex;
-      gap: 0.5rem;
-    }
-    button {
-      flex: 1;
-    }
-    #detail {
-      min-height: 4.5rem;
-    }
-    button:focus-visible,
-    select:focus-visible {
-      outline: 3px solid ivory;
-    }
-  </style>
-  <main>
-    <small>CENIZAS DEL UMBRAL / 18.A</small>
-    <h1>Partituras del río</h1>
-    <label for="piece">Escena</label
-    ><select id="piece"></select>
-    <section>
-      <button aria-pressed="true">A · Vigente</button
-      ><button aria-pressed="false">B · Orquesta</button>
-    </section>
-    <audio controls loop preload="metadata"></audio>
-    <p id="detail" role="status"></p>
-    <p>
-      Al cambiar de versión se conserva la posición relativa en la pieza. El volumen es común a las
-      dos tomas.
-    </p>
-    <small>MAQUETAS ORIGINALES</small>
-    <p>
-      FluidSynth con TimGM6mb de Tim Brechbill y David Bolton (GPL v2). Para Elara y el Nudo se
-      compara la música que acompaña actualmente su escena.
-    </p>
-  </main>
-  <script src="river-player.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Partituras del río · Cenizas del Umbral</title>
+    <style>
+      body {
+        margin: 0;
+        color: #eee4cd;
+        background:
+          linear-gradient(130deg, #101e24f0, #122026ed),
+          url(scenes/bosque.webp) center/cover fixed;
+        font: 1rem/1.6 system-ui;
+      }
+      main {
+        max-width: 44rem;
+        margin: auto;
+        padding: 5vh 6vw;
+      }
+      h1 {
+        font: normal clamp(2rem, 7vw, 4rem) Georgia;
+        color: #f7cf89;
+        margin: 0.3em 0;
+      }
+      small {
+        letter-spacing: 0.15em;
+        color: #a9d7cc;
+      }
+      button,
+      select {
+        background: #1b3035;
+        color: inherit;
+        border: 1px solid #88aca2;
+        border-radius: 0.5rem;
+        padding: 0.8rem;
+        font: inherit;
+        cursor: pointer;
+      }
+      select,
+      audio {
+        width: 100%;
+        margin: 1rem 0;
+      }
+      button[aria-pressed='true'] {
+        background: #eac58c;
+        color: #132628;
+      }
+      section {
+        display: flex;
+        gap: 0.5rem;
+      }
+      button {
+        flex: 1;
+      }
+      #detail {
+        min-height: 4.5rem;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid ivory;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <small>CENIZAS DEL UMBRAL / 18.A</small>
+      <h1>Partituras del río</h1>
+      <label for="piece">Escena</label
+      ><select id="piece"></select>
+      <section>
+        <button aria-pressed="true">A · Vigente</button
+        ><button aria-pressed="false">B · Orquesta</button>
+      </section>
+      <audio controls loop preload="metadata"></audio>
+      <p id="detail" role="status"></p>
+      <p>
+        Al cambiar de versión se conserva la posición relativa en la pieza. El volumen es común a
+        las dos tomas.
+      </p>
+      <small>MAQUETAS ORIGINALES</small>
+      <p>
+        FluidSynth con TimGM6mb de Tim Brechbill y David Bolton (GPL v2). Para Elara y el Nudo se
+        compara la música que acompaña actualmente su escena.
+      </p>
+    </main>
+    <script src="river-player.js"></script>
+  </body>
 </html>

@@ -526,6 +526,7 @@ for (const books of [false, true])
         await expect(page.locator('#place')).toHaveText('Explanada de las huertas');
         await walkRoute(page, [[768, 451]]);
         await interact(page, 'Subir a la losa');
+        await expect(page.locator('#scene')).toHaveAttribute('data-foot-y', '395');
         await walkRoute(page, [[944, 333]]);
         await interact(page, 'Comprobar la marca del arco');
         await choice(page, 'Cerrar el Libro II').click();
