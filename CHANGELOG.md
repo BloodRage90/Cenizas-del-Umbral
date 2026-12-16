@@ -1,5 +1,12 @@
 # Changelog
 
+## Bloque 18 · Libros I y II
+
+- Campaña DEV aislada con depósito de copia del registro, explanada navegable
+  y cierre canónico del Libro II junto a las huertas.
+- Comparación reversible de la marcha de Cael y Elara con los atlas 17.1.
+- [Matriz narrativa y pendientes](docs/production/BLOQUE-18-BOOKS-1-2.md).
+
 ## Bloque 17.C · Campaña candidata
 
 - Preparada la campaña DEV aislada con encuentros en escena configurables,

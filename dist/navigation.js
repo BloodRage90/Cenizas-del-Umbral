@@ -14,5 +14,10 @@ function slide(canWalk,p,dx,dy){
  return best;
 }
 function move(room,p,dx,dy,blocked=()=>false){return slide((x,y)=>walkable(room,x,y)&&!blocked(x,y),p,dx,dy);}
-const api={walkable,clear,safe,slide,move};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CenizasNavigation=api;
+function surfaceTransition(room,from,{takeoff,landing,radius}){
+ if(Math.hypot(from.x-takeoff.x,from.y-takeoff.y)>radius||
+    !clear(room,from,takeoff)||!walkable(room,landing.x,landing.y))return null;
+ return {...landing};
+}
+const api={walkable,clear,safe,slide,move,surfaceTransition};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CenizasNavigation=api;
 })(typeof window!=='undefined'?window:globalThis);

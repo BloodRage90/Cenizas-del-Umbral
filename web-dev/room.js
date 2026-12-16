@@ -54,6 +54,10 @@
   byId('campaign-link').addEventListener('click', (event) =>
     openCampaign(event, dev.startCampaign),
   );
+  byId('books-pixel-link').addEventListener('click', (event) =>
+    openCampaign(event, dev.startBooksPixel),
+  );
+  byId('books-link').addEventListener('click', (event) => openCampaign(event, dev.startBooks));
   byId('consolidated-link').addEventListener('click', (event) =>
     openCampaign(event, dev.startConsolidated),
   );
