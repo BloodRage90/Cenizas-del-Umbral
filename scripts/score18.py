@@ -73,7 +73,6 @@ def produce(name,root,bpm,meter,solo,mode,bass,cells,bars):
             for beat in ({3:[0,1.5,2],4:[0,1.5,3],5:[0,2,3,4.5]}[meter] if strong else [0]):
                 note(5,t+beat,.43,-14 if beat==0 else -10,v+(12 if beat==0 else -8))
     frames=round(bars*meter*rate*60/bpm)
-    mix=np.zeros((frames,2),dtype=np.float32)
     fs=fluidsynth.Synth(samplerate=float(rate),gain=.55)
     bank=fs.sfload(os.getenv('SOUNDFONT','/usr/share/sounds/sf2/TimGM6mb.sf2'))
     if bank<0:raise RuntimeError('SoundFont')
@@ -87,7 +86,7 @@ def produce(name,root,bpm,meter,solo,mode,bass,cells,bars):
         fs.program_select(channel,bank,0,instrument)
         fs.cc(channel,10,pan)
         cursor=last=0
-        stem=np.empty_like(mix)
+        stem=np.empty((frames,2),dtype=np.float32)
         for tick,key,vol in sorted(events[channel],key=lambda x:(x[0],x[2])):
             tr.append(mido.Message('note_on' if vol else 'note_off',channel=channel,note=key,velocity=vol,time=tick-last))
             last=tick
@@ -103,11 +102,26 @@ def produce(name,root,bpm,meter,solo,mode,bass,cells,bars):
         fs.system_reset()
         if events[channel]:
             wavfile.write(dest/(label+'.wav'),rate,np.clip(stem,-32767,32767).astype(np.int16))
-            mix+=stem
     fs.delete()
     midi.save(dest/'partitura.mid')
+    master_from_parts(dest,name)
+
+def master_from_parts(dest,name):
+    mix=None
+    for part in sorted(dest.glob('*.wav')):
+        if part.name=='master.wav':continue
+        sr,samples=wavfile.read(part)
+        assert sr==rate
+        if mix is None:mix=np.zeros(samples.shape,dtype=np.float32)
+        mix+=samples
+    # Join the wrapped reverb tail at the sample boundary over the last 5 ms.
+    length=round(rate*.005)
+    weight=(1-np.cos(np.linspace(0,np.pi,length)))/2
+    mix[-length:]+=weight[:,None]*(mix[0]-mix[-1])
     mix*=27000/max(1,np.max(np.abs(mix)))
     wavfile.write(dest/'master.wav',rate,mix.astype(np.int16))
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',dest/'master.wav','-b:a','160k',web/(name+'.mp3')],check=True)
-    print(name,frames/rate,flush=True)
-for name,params in scores.items():produce(name,*params)
+    print(name,len(mix)/rate,flush=True)
+for name,params in scores.items():
+    if '--remix' in sys.argv:master_from_parts(out/name,name)
+    else:produce(name,*params)
