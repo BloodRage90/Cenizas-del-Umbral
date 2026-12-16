@@ -78,3 +78,25 @@ test('compara el arte con la misma cámara y sincroniza cuatro direcciones', asy
   }
   expect(errors).toEqual([]);
 });
+
+test('18.A · atlas de personas y adversarios', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Comprobación del catálogo');
+  const missing = [];
+  page.on('response', (r) => {
+    if (r.status() >= 400) missing.push(r.url());
+  });
+  await page.goto('/pixel/');
+  await expect(page.locator('#gallery18 article')).toHaveCount(10);
+  await expect(page.locator('#bestiary18 article')).toHaveCount(18);
+  await page.locator('#step18').click();
+  for (let row = 0; row < 8; row++) {
+    await page.locator('#pose18').selectOption({ index: row });
+    await page.locator('#step18').click();
+    await expect(page.locator('#bestiary18 article').first().locator('span').last()).toHaveCSS(
+      'background-position',
+      '-128px ' + -128 * [0, 0, 1, 2, 3, 4, 5, 1][row] + 'px',
+    );
+  }
+  await page.waitForLoadState('networkidle');
+  expect(missing).toEqual([]);
+});

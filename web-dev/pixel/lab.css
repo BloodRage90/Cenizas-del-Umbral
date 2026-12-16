@@ -50,9 +50,12 @@
     height: 49vh;
   }
 }
-#gallery18{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:1rem auto;text-align:center}
-#gallery18 article{background:#182c31;border:1px solid #506259;padding:12px;color:#e6ce9d}
-#gallery18 article div{display:flex;justify-content:center}
-#gallery18 figure{margin:0;color:#bad3cc}
-#gallery18 span{display:block;width:96px;height:112px;image-rendering:pixelated;background-size:768px auto;background-repeat:no-repeat;border-bottom:1px solid #65736b}
-#gallery18 figure:not(:last-child) span{width:112px;background-size:672px auto}
+:is(#gallery18,#bestiary18){display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:1rem auto;text-align:center}
+:is(#gallery18,#bestiary18) article{background:#182c31;border:1px solid #506259;padding:12px;color:#e6ce9d}
+:is(#gallery18,#bestiary18) article div{display:flex;justify-content:center}
+:is(#gallery18,#bestiary18) figure{margin:0;color:#bad3cc}
+:is(#gallery18,#bestiary18) span{display:block;width:96px;height:112px;image-rendering:pixelated;background-size:768px auto;background-repeat:no-repeat;border-bottom:1px solid #65736b}
+:is(#gallery18,#bestiary18) figure:not(:last-child) span{width:112px;background-size:672px auto}
+
+#bestiary18 figure span { width: 128px; height: 128px; background-size: 1024px auto; }
+#bestiary18 figure:first-child span { width: 96px; background-size: contain; background-position: center bottom; }
