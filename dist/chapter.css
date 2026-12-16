@@ -363,3 +363,18 @@ body.j04-in-scene .location {display:block}
   #j04-controls[data-consolidated] {font-size:13px}
   #j04-controls[data-consolidated] [data-result] {max-height:1.4em}
 }
+
+/* Lectura y navegación de la campaña */
+:focus-visible{outline:3px solid #ffd682;outline-offset:3px;box-shadow:0 0 0 5px #152a25}
+#story #choices button{min-height:44px;line-height:1.35;padding:.55rem .8rem}
+#story #choices button:focus-visible,#j04-controls button:focus-visible{background:#ffe1a0;color:#162c29;outline-offset:1px}
+#paper-content .proofs{background:#e7dfc8;border-left:4px solid #98733e;color:#24332d;padding:.55rem 1rem;margin:.9rem 0}
+.proofs h3{margin:.25rem 0}.proofs ul{padding-left:1.1rem}.proofs li+li{margin-top:.4rem}
+#paper-content .stats{font-variant-numeric:tabular-nums}
+#j04-controls meter{accent-color:#8dd9b0}
+#j04-controls [data-active]{color:#ffe6a4;font-weight:bold}
+#j04-controls [data-actions]{scroll-padding:6px;padding:4px}
+#j04-controls [data-actions] button{line-height:1.25}
+.location h1{text-shadow:0 1px 3px #10201e,0 0 9px #10201e}
+@media(prefers-reduced-motion:reduce){#story *,#paper *,#j04-controls *{animation:none!important;transition:none!important}}
+@media(prefers-contrast:more){#story,#j04-controls{background:#10201e;color:white}#story button,#j04-controls button{border:2px solid currentColor}}

@@ -5,3 +5,8 @@ body.menu-active .hud,body.menu-active #joystick,body.menu-active #joystick-knob
 .menu-panel{max-height:calc(100dvh - 24px);overflow:auto;min-inline-size:0}
 .menu-actions button{min-height:48px}
 @media(max-height:620px){#main-menu{padding:12px}.menu-panel{padding:22px 28px}.menu-panel h1{font-size:clamp(42px,10vh,64px);margin:8px 0}.menu-tagline{margin-bottom:14px}.menu-video-slot{margin-top:14px;padding:10px}.menu-hint{margin-top:9px}}
+
+#main-menu .menu-actions button{min-height:44px;letter-spacing:.02em}
+#main-menu button:focus-visible,.menu-active a:focus-visible{outline:3px solid #ffdb8f;outline-offset:4px}
+#main-menu .menu-status{font-variant-numeric:tabular-nums;line-height:1.45}
+@media(max-height:480px){#main-menu{align-items:start;scroll-padding:12px;padding:12px max(16px,env(safe-area-inset-left))}}
