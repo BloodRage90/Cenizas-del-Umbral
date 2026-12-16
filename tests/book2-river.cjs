@@ -36,10 +36,26 @@ for (const [path, route, wagon] of [
     choose([0]);
     state = JSON.parse(JSON.stringify(state));
     open().cart();
-    choose(path);
+    const [branch, ...decisions] = path;
+    choose([branch]);
+    if (branch === 1) choose([decisions.shift()]);
     state = JSON.parse(JSON.stringify(state));
     open().cart();
     choose([+wagon]);
+    if (branch !== 2) {
+      state = JSON.parse(JSON.stringify(state));
+      assert.equal(state.book2.route, undefined);
+      state.place = branch === 0 ? 'bosque' : 'embarcadero';
+      options = undefined;
+      const handle = branch === 0 ? 'dock' : 'medicine';
+      open()[handle]();
+      assert.equal(options, undefined);
+      state.place = branch === 0 ? 'embarcadero' : 'bosque';
+      open()[handle]();
+      choose(decisions);
+      assert.equal(state.book2.errand, undefined);
+    }
+    state = JSON.parse(JSON.stringify(state));
     assert.equal(state.book2.water, wagon ? 'high' : 'low');
     state = JSON.parse(JSON.stringify(state));
     open().cart();

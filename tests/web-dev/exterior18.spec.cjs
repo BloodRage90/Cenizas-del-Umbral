@@ -2,11 +2,11 @@
 const { test, expect } = require('@playwright/test');
 const key = 'cenizas-web-dev:books:cenizas-campaign-v2';
 const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
-async function setup(page, defeated) {
+async function setup(page, defeated, initial = {}) {
   await page.goto('/');
   await page.locator('#books-pixel-link').click();
   await page.evaluate(
-    ({ key, defeated }) => {
+    ({ key, defeated, initial }) => {
       localStorage.setItem(
         key.replace('campaign-v2', 'character-v1'),
         JSON.stringify({
@@ -48,10 +48,11 @@ async function setup(page, defeated) {
             ...(defeated ? { j04Closure: { version: 1, victory: 'foci' } } : {}),
             c03: { version: 1, status: 'pending', beat: null, exterior: true },
           },
+          ...initial,
         }),
       );
     },
-    { key, defeated },
+    { key, defeated, initial },
   );
   await page.goto('/game/chapter.html');
 }
@@ -140,3 +141,32 @@ test('Mezcla A/B · siete parejas reproducibles', async ({ page }, info) => {
     }
   }
 });
+
+for (const dock of [true, false])
+  test('Parada persistente · ' + (dock ? 'muelle' : 'medicinas'), async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'Parada controlada de escritorio');
+    const initial = dock
+      ? { place: 'embarcadero', position: { x: 1230, y: 505 } }
+      : { place: 'bosque', position: { x: 665, y: 622 } };
+    await setup(page, false, {
+      ...initial,
+      book2: { errand: dock ? 'dock' : 'medicine', water: 'low', wagon: !dock },
+    });
+    await expect(page.locator('#loading')).toBeHidden();
+    await expect(page.locator('#interact')).toHaveText(dock ? /Cargamento/ : /Iria/);
+    await page.locator('#interact').click();
+    for (const name of dock
+      ? [/Usar palanca/, /Contener otro pulso/, /Cerrar la tapa/]
+      : [/Atender a los viajeros/])
+      await page.getByRole('button', { name }).click();
+    await expect(page.locator('#story')).toContainText(
+      dock ? 'fragmento sellado' : 'viajeros vendados',
+    );
+    await page.reload();
+    await expect(page.locator('#loading')).toBeHidden();
+    const s = await read(page);
+    expect(s.book2.errand).toBeUndefined();
+    expect(s.book2.route).toBe(dock ? 'sealed' : 'travellers');
+    expect(s.book2.wagon).toBe(!dock);
+    if (dock) expect(s.items.filter((i) => i === 'Fragmento aislado para Ordan')).toHaveLength(1);
+  });

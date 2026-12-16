@@ -125,18 +125,27 @@
         );
         hud();
       }
+      if (b.errand) return b.water ? say('Elara', summary()) : chooseBank();
       if (b.route) return b.water ? say('Orden de entrega', summary()) : chooseBank();
       say(
         'Elara',
         'Un arco con tres rayas. Guardemos la orden. Oigo tres golpes en el muelle y hay viajeros junto a la rueda rota. Solo nos dará tiempo a una parada.',
         [
-          ['Investigar el muelle', dock],
+          ['Investigar el muelle', () => depart('dock')],
           ['Recuperar el carro', repair],
           ['Seguir explorando', () => finish('base')],
         ],
       );
     }
+    function depart(errand, wagon = false) {
+      b.errand = errand;
+      b.wagon = wagon;
+      note(summary());
+      chooseBank();
+    }
     function dock() {
+      if (b.errand !== 'dock' || state.place !== 'embarcadero') return;
+
       say(
         'La baranda',
         'Pides dos golpes y una pausa. Un hombre golpea dos veces y levanta la mano. El eje lo tiene atrapado.',
@@ -173,24 +182,41 @@
         'La rueda',
         'Dejáis libre la salida del animal asustado. Bajo la lona hay un eje de repuesto y una caja de medicinas.',
         [
-          ['Calzar la rueda y montar el eje', () => medicine(true)],
-          ['Recuperar solo las medicinas', () => medicine(false)],
+          ['Calzar la rueda y montar el eje', () => depart('medicine', true)],
+          ['Recuperar solo las medicinas', () => depart('medicine')],
         ],
       );
     }
-    function medicine(wagon) {
-      say('Elara', 'Las vendas están secas. ¿Para quién las dejamos?', [
-        ['Reservar para los cautivos', () => finish('captives', wagon)],
-        ['Atender a los viajeros', () => finish('travellers', wagon)],
-      ]);
+    function medicine() {
+      if (b.errand !== 'medicine' || state.place !== 'bosque') return;
+      const wagon = b.wagon;
+      f.iriaMet = true;
+      say(
+        'Iria',
+        'Una mujer tiene la muñeca abierta. Puedo vendarla con mi camisa y guardar la caja para los cautivos. Si usamos las vendas aquí, podrán volver a pie. ¿Qué hacemos?',
+        [
+          ['Reservar para los cautivos', () => finish('captives', wagon)],
+          ['Atender a los viajeros', () => finish('travellers', wagon)],
+        ],
+      );
     }
     function finish(route, wagon = false) {
       if (b.route) return;
+      const returned = Boolean(b.errand);
+      delete b.errand;
       b.route = route;
       b.wagon = wagon;
       if (route === 'sealed') item('Fragmento aislado para Ordan');
       note(summary());
       refresh();
+      if (returned && b.water)
+        return say(
+          'Elara',
+          summary() +
+            (state.place === 'embarcadero'
+              ? ' Volvamos por el sendero del norte.'
+              : ' Sigamos hasta el mirador.'),
+        );
       chooseBank();
     }
     function chooseBank() {
@@ -214,6 +240,14 @@
       }
     }
     function summary() {
+      if (b.errand === 'dock')
+        return 'Tres golpes junto al cargamento perdido. Baja al embarcadero al sur del mirador y busca el cajón de la orilla este.';
+      if (b.errand === 'medicine')
+        return (
+          (b.wagon ? 'El carro vuelve a rodar. ' : '') +
+          'Lleva la caja de medicinas a Iria junto al claro.'
+        );
+
       return (
         (b.wagon ? 'Carro reparado en el claro. ' : '') +
         ({
@@ -227,7 +261,7 @@
         }[b.route] || 'Conservamos la orden de entrega.')
       );
     }
-    return { proof, cart, summary };
+    return { proof, cart, summary, dock, medicine };
   }
   // La grava conecta las dos orillas por encima del rebaje inundable.
   river.terrain = function (room, high) {

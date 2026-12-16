@@ -147,7 +147,15 @@ function showCombatRolls(title='Tirada de combate'){if(!battle?.rolls.length)ret
 function c02Pending(){const f=state.flags;return !!(f.custodian&&f.c02Pending&&!f.c02Seen&&!f.forest&&!f.dockVisited&&!f.monasteryEntered);}
 function needsValdaraCopy(){return booksEdition&&state.flags.c02Seen&&!state.flags.valdaraCopyDeposited;}
 function forestRouteUnlocked(){return !!state.flags.elara&&!c02Pending()&&!needsValdaraCopy();}
-function objective(){if(booksEdition&&state.place==='bosque'&&!state.flags.supplies)return state.book2.brooch||state.flags.forest?'Examinar el carro junto al fresno':'Comprobar la voz entre raíces';if(state.place==='plaza'&&needsValdaraCopy())return 'Dejar a Maela una copia del registro';if(booksEdition&&state.place==='explanada')return state.book2?.ending?'Libro II · completado':'Comprobar la marca junto a las huertas';if(state.flags.campaignComplete)return 'Los nombres vuelven a Valdara';if(state.flags.umbralClosed)return 'Regresar con los rescatados';if(state.flags.namesUnbound)return state.place==='umbral'?'Detener al Coro':'Cruzar la puerta del Umbral';if(state.flags.mountainEcho)return 'Examinar el registro de la antesala';if(state.flags.mountainStarted)return 'Seguir el rastro de Sereth por la montaña';if(!['archivo','monasterio','enfermeria','capilla'].includes(state.place)&&state.flags.millAccepted&&!state.flags.millReward)return state.flags.millRecovered?'Entregar la carga a Tovin':'Recuperar la carga del molino';if(state.flags.chapelWon)return 'La ruta de la montaña · hablar con Ordan';if(state.flags.captivesFreed)return 'Buscar a Sereth en la capilla';if(state.flags.captivesFreed)return 'Cautivos a salvo · hablar con Darien';if(state.flags.infirmaryEcho)return 'Romper el vínculo de los cautivos';if(state.flags.darienMet)return 'Aislar el eco de la campana';if(state.flags.archiveCompared)return state.place==='archivo'?'Salir al patio → enfermería del claustro izquierdo':'Encontrar a Darien en la enfermería';if(state.flags.archiveOpen)return 'Averiguar qué oculta la Vigilia';if(state.flags.monasteryEntered)return 'Hablar con Sereth y preguntar por Darien';if(state.flags.forest)return 'Continuar al monasterio desde el mirador';if(state.flags.elara&&c02Pending())return 'Cerrar la reunión en Valdara antes de partir';if(state.flags.elara)return 'Cruzar el bosque con Elara';if(state.flags.custodian)return 'Volver a la plaza y hablar con Elara';if(state.flags.workshop)return 'Investigar el registro bajo el río';if(state.flags.branchDone)return 'Buscar respuestas con Ordan';if(state.branch)return state.branch==='maela'?'Proteger a los testigos con Maela':'Investigar el depósito';return 'Hablar con Maela sobre los desaparecidos';}
+function riverTarget(){
+ if(!booksEdition||!state.book2?.errand)return;
+ if(state.place==='bosque'){
+  if(!state.book2.water)return ['supplies','Elegir el paso junto al carro'];
+  return state.book2.errand==='dock'?['embarcadero','Bajar al embarcadero por el sur']:['ranger','Llevar las medicinas a Iria'];
+ }
+ if(state.place==='embarcadero')return state.book2.errand==='dock'?['cargo','Investigar los golpes junto al cargamento']:['bosque','Volver al claro de Iria'];
+}
+function objective(){if(riverTarget())return riverTarget()[1];if(booksEdition&&state.place==='bosque'&&!state.flags.supplies)return state.book2.brooch||state.flags.forest?'Examinar el carro junto al fresno':'Comprobar la voz entre raíces';if(state.place==='plaza'&&needsValdaraCopy())return 'Dejar a Maela una copia del registro';if(booksEdition&&state.place==='explanada')return state.book2?.ending?'Libro II · completado':'Comprobar la marca junto a las huertas';if(state.flags.campaignComplete)return 'Los nombres vuelven a Valdara';if(state.flags.umbralClosed)return 'Regresar con los rescatados';if(state.flags.namesUnbound)return state.place==='umbral'?'Detener al Coro':'Cruzar la puerta del Umbral';if(state.flags.mountainEcho)return 'Examinar el registro de la antesala';if(state.flags.mountainStarted)return 'Seguir el rastro de Sereth por la montaña';if(!['archivo','monasterio','enfermeria','capilla'].includes(state.place)&&state.flags.millAccepted&&!state.flags.millReward)return state.flags.millRecovered?'Entregar la carga a Tovin':'Recuperar la carga del molino';if(state.flags.chapelWon)return 'La ruta de la montaña · hablar con Ordan';if(state.flags.captivesFreed)return 'Buscar a Sereth en la capilla';if(state.flags.captivesFreed)return 'Cautivos a salvo · hablar con Darien';if(state.flags.infirmaryEcho)return 'Romper el vínculo de los cautivos';if(state.flags.darienMet)return 'Aislar el eco de la campana';if(state.flags.archiveCompared)return state.place==='archivo'?'Salir al patio → enfermería del claustro izquierdo':'Encontrar a Darien en la enfermería';if(state.flags.archiveOpen)return 'Averiguar qué oculta la Vigilia';if(state.flags.monasteryEntered)return 'Hablar con Sereth y preguntar por Darien';if(state.flags.forest)return 'Continuar al monasterio desde el mirador';if(state.flags.elara&&c02Pending())return 'Cerrar la reunión en Valdara antes de partir';if(state.flags.elara)return 'Cruzar el bosque con Elara';if(state.flags.custodian)return 'Volver a la plaza y hablar con Elara';if(state.flags.workshop)return 'Investigar el registro bajo el río';if(state.flags.branchDone)return 'Buscar respuestas con Ordan';if(state.branch)return state.branch==='maela'?'Proteger a los testigos con Maela':'Investigar el depósito';return 'Hablar con Maela sobre los desaparecidos';}
 function hud(){window.CenizasMusic?.set(state.place==='explanada'?'bosque':state.flags.campaignComplete&&state.place==='plaza'?'epilogue':state.place,battle?.s.kind||false);$('name').textContent=heroProfile.name;$('character').setAttribute('aria-label','Abrir personaje: '+heroProfile.name);$('level').textContent=state.level;$('hp').textContent=`${battle?battle.hero.hp:state.hp} / ${heroProfile.max} PG · ${heroProfile.class}`;$('place').textContent=rooms[state.place].name;$('chapter-label').textContent=['montana','antesala','umbral'].includes(state.place)?'CAPÍTULO III':['bosque','lindero','embarcadero','molino','explanada','monasterio','archivo','enfermeria','capilla'].includes(state.place)?'CAPÍTULO II':'CAPÍTULO I';$('quest').textContent=objective()+' ›';}
 function dressHero(){const wearing=window.CenizasEquipment.wearing(state);document.body.classList.toggle('wearing-vigilia',wearing);if(scene?.hero)scene.applyHeroSprite?.(character);}
 function equipCape(){if(!window.CenizasEquipment.toggle(state))return;heroProfile=window.CenizasEquipment.profile(R,character,state);dressHero();save();hud();close('paper');inventory();}
@@ -216,6 +224,7 @@ if(id==='boatmanLegacy'){
 if(id==='millCargo'){recoverMill();return;}
 if(id==='cargo'){
  if(state.place!=='embarcadero'||Math.hypot(scene.hero.x-1230,scene.hero.y-505)>130||!Nav.clear(rooms.embarcadero,scene.hero,{x:1230,y:505})){toast('Acércate al cargamento por el camino.');return;}
+ if(booksEdition&&state.book2.errand==='dock')return riverStory().dock();
  if(state.flags.dockManifest){say('Cargamento revisado','Ya conservas una copia del registro. Habla con Tovin en el muelle.');return;}
  const recoverCargo=()=>{state.flags.dockManifest=true;item('Copia del cargamento de la Vigilia');note('Recuperaste el registro del embarcadero. Tovin puede identificar las entregas.');toast('Registro recuperado · habla con Tovin.');};
  say('El cajón varado','Un cordel sujeta la tapa. Dentro hay un registro de entregas con el sello de la Vigilia.',[['Desatar y recuperar el registro',recoverCargo],skillRoute('Abrir el cierre · Abrir cerraduras','Abrir cerraduras',0,1,13,q=>{if(q.ok)recoverCargo();else say('El cajón varado','El cierre resiste. Puedes desatar el cordel con más calma.',[['Desatar el cordel',recoverCargo],['Dejarlo',()=>{}]]);}),['Dejarlo',()=>{}]]);return;
@@ -224,12 +233,14 @@ if(id==='riverRest'){rest();return;}
 if(id==='chest'){await openChest();return;}
 if(id==='signpost'){say('Señal del camino',waySigns[state.place].text,[['Seguir caminando',()=>{}],['Ver mapa regional',map]]);return;}
 if(villagers[id]){const v=villagers[id],changed=state.flags[v.place==='bosque'?'forest':v.place==='taller'?'workshop':'branchDone'];const n=scene.npcs.find(n=>n.npcId===id);if(n){n.walkDirection=scene.hero.x<n.x?1:2;NPCs.step(n,0,0);}say(v.name,changed?v.after:v.text,[['Conversar un poco más',()=>say(v.name,v.place==='plaza'?'Si necesitas orientación, busca a Maela junto a la fuente. Yo tengo que seguir con las entregas.':v.place==='taller'?'Mi maestro deja descansar a los viajeros aquí. No desperdicies una poción si puedes recuperarte en el taller.':'Cruza el puente de piedra. El río parece tranquilo desde arriba, pero no perdona un mal paso.')],['Hasta luego',()=>{}]]);return;}
+ if(booksEdition&&id==='ranger'&&state.place==='bosque'&&state.book2.errand==='medicine')return riverStory().medicine();
  if(id==='ranger'){state.flags.iriaMet=true;save();const join=state.flags.iriaJoined?['Recordar la ruta compartida',()=>say('Iria','El mapa sigue marcando la misma bifurcación: el monasterio arriba, el río abajo. Si escuchan una voz, esperen a que responda algo nuevo.')]:['Pedir a Iria que guíe el cruce',()=>{state.flags.iriaJoined=true;item('Mapa de Iria');note('Iria aceptó acompañarte hasta el monasterio.');hud();say('Iria','No prometo que el camino sea fácil. Prometo que nadie del grupo seguirá una voz a solas.',[['Continuar al mirador',mirador],['Hablar con Elara',()=>{}]]);}];say('Iria, guardabosques',state.flags.forest?'El bosque vuelve a sonar como debe. Vi una comitiva con faroles azules marchar hacia el monasterio. Crucen el puente y sigan el sendero de la derecha.':'No sigan una voz fuera del camino. El río ha socavado las orillas y las raíces ocultan barrancos. Hace un momento escuché a alguien llamar desde la curva del sendero.',[['Preguntar por los desaparecidos',()=>say('Iria','La Orden pasó con varias personas. Una llevaba una campanilla envuelta en tela; la hacía sonar cada vez que cruzaban el agua. No parecían viajeros libres.',[['Anotar el testimonio',()=>{if(!state.flags.iriaHeard){state.flags.iriaHeard=true;note('Iria vio a la Orden llevar personas hacia el monasterio; una transportaba una campanilla envuelta.');}toast('Testimonio de Iria añadido al diario.');}],['Volver al sendero',()=>{}]])],join,skillRoute('Comparar relatos · Reunir información','Reunir información',19,5,12,q=>{state.flags.iriaHeard=q.ok;if(q.ok)note('Iria confirma que las entregas y las huellas pertenecen a la misma comitiva.');}),['Seguir explorando',()=>{}]]);return;}
 if(id==='bridge'){save();location.href='index.html';return;}
 if(['plaza','taller','bosque','lindero','embarcadero','molino','monasterio'].includes(id)){travel(id);return;}
  if(id==='maela'){state.flags.maelaMet=true;save();
  if(needsValdaraCopy()){
-  say('Maela','Los originales de la plaza se quedan aquí. Deja conmigo una copia cotejada de los traslados y las sustituciones. Conserva contigo el registro y el folio que sacaste de las criptas.',[
+  const reminder=({private:'El segundo testimonio está bajo llave. Ni siquiera el índice lleva su nombre. ',oral:'He anotado la hora y el lugar del traslado. El vecino se fue sin firmar, como prometimos. ',partial:'La vecina volvió a preguntar por el hombre que se marchó. Aún tenemos su recibo. '})[state.flags.statement]||({original:'El escriba ha vuelto dos veces a buscar la orden. Es mejor separar las pruebas. ',copy:'El escriba aún cree que el sello no salió del depósito. ',partial:'Ya podemos cotejar aquel renglón que leíste a toda prisa. '})[state.flags.document]||'';
+  say('Maela',reminder+'Los originales de la plaza se quedan aquí. Deja conmigo una copia cotejada de los traslados y las sustituciones. Conserva contigo el registro y el folio que sacaste de las criptas.',[
    ['Entregar la copia cotejada',()=>{
     if(!needsValdaraCopy())return;
     state.flags.valdaraCopyDeposited=true;
@@ -504,6 +515,11 @@ async function epilogue(){
   say('El círculo de aliados','El bosque ya no es solo un lugar de paso. Iria conoce los senderos; Elara conoce las patrullas. Puedes dejar que la conversación marque el rumbo.',[['Continuar al monasterio',enterMonastery],['Abrir el registro del grupo',()=>paper('Círculo de aliados',knownAllies())],['Quedarnos un momento',()=>{}]]);
  }
  function mirador(){
+ if(booksEdition&&state.book2.errand){
+  say('Elara',riverStory().summary(),[['Volver al sendero',()=>{}],['Renunciar a la parada y bajar a las huertas',()=>{
+   delete state.book2.errand;state.book2.route='base';note('Dejamos la parada pendiente para seguir la orden.');hud();mirador();
+  }]]);return;
+ }
  if(!state.flags.forest){say('Elara','Antes de seguir, comprobemos la voz entre las raíces. No dejaremos esa trampa a espaldas de los viajeros.');return;}
  if(!state.flags.monasteryTrail){state.flags.monasteryTrail=true;note('Reconociste el camino al monasterio desde la hornacina.');}hud();
   const options=[['Continuar al monasterio',enterMonastery],['Descansar con Elara',async()=>{await restCinema(false);if(state.place==='bosque')mirador();}],['Seguir explorando el bosque',()=>{}]];
@@ -556,7 +572,8 @@ function crossExteriorLedge(up,jump=false){
 function bookTwoEnding(){
  if(!booksEdition||state.place!=='explanada'||!state.items.includes('Orden de entrega al monasterio'))return;
  const completed=state.book2?.ending?.version===1;
- say('La marca de la orden','El dibujo del margen coincide con la marca junto a las huertas: tres rayas bajo un arco. Tras la tapia se oye trabajar. Elara se queda contigo, antes de que nadie salga a recibirlos.',[
+ const plan=({guide:'Elara marca en la tierra el camino que les enseñó el arriero. ',sealed:'Elara comprueba el cierre del recipiente antes de guardar el fragmento para Ordan. ',rope:'Elara mira hacia el río. Desde aquí ya no se oyen los golpes. ',travellers:'Elara dobla la venda que sobró y la guarda en el bolsillo. ',captives:'Elara deja las medicinas a mano, encima de la orden. '})[state.book2.route]||'';
+ say('La marca de la orden',plan+'El dibujo del margen coincide con la marca junto a las huertas: tres rayas bajo un arco. Tras la tapia se oye trabajar. Elara se queda contigo, antes de que nadie salga a recibiros.',[
   [completed?'Cerrar':'Cerrar el Libro II',()=>{
    if(state.book2?.ending?.version===1)return;
    state.book2={...state.book2,ending:{version:1,marker:'arch-three-lines'}};
@@ -913,7 +930,7 @@ function bookNotes(){
   f.valdaraCopyDeposited?'Maela custodia la copia del registro.':null,
   b.brooch?'La bisagra de la réplica estaba incompleta. La voz no supo decir qué rompió Darien.':null,
   f.supplies?'Orden de entrega · raciones por celda. Destino señalado con un arco y tres rayas.':null,
-  b.route?riverStory().summary():null,
+  b.route||b.errand?riverStory().summary():null,
   b.water==='high'?'Carril alto de grava. El agua cubre las losas.':b.water==='low'?'Desagüe despejado. Las losas quedan al aire.':null,
   b.ending?'La marca de las huertas coincide con la orden.':null
  ].filter(Boolean);
@@ -1105,6 +1122,7 @@ plazaArrival=async function(){
  }catch(error){console.error('plazaArrival',error);encounterBusy=false;toast('La llegada a la plaza continúa sin la cinemática visual.');}
 };
 function missionTargetId(){
+ if(riverTarget())return riverTarget()[0];
  if(booksEdition&&state.place==='bosque'&&!state.flags.supplies)return state.book2.brooch||state.flags.forest?'supplies':'echo';
  if(state.place==='plaza'&&needsValdaraCopy())return 'maela';
  if(state.place==='plaza'&&!state.flags.maelaMet&&!state.flags.branchDone)return 'maela';
@@ -1263,9 +1281,9 @@ save=function(){originalSaveForTelemetry();if(state?.flags?.custodian&&!state.fl
  spots=function(){const entries=priorJ04Spots();if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)entries.push(j04Anchor.slice());
   if(advancedForest&&state.place==='bosque')entries.push(['forestRoots','Raíces del puente',1040,667]);return entries;};
  const priorJ04Objective=objective;
- objective=function(){if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)return 'Bosque: escucha el Nudo o continúa al monasterio';return priorJ04Objective();};
+ objective=function(){if(riverTarget())return riverTarget()[1];if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)return 'Bosque: escucha el Nudo o continúa al monasterio';return priorJ04Objective();};
  const priorJ04MissionTarget=missionTargetId;
- missionTargetId=function(){if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)return 'j04';return priorJ04MissionTarget();};
+ missionTargetId=function(){if(riverTarget())return riverTarget()[0];if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)return 'j04';return priorJ04MissionTarget();};
  const priorJ04Interact=interact;
  interact=async function(id){
   if(id==='j04'&&state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure){
