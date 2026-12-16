@@ -32,3 +32,9 @@ test('la formación persiste coordenadas propias aunque el origen sea un actor m
   assert.deepEqual(placements.enemy, { x: 310, y: 200 });
   assert.doesNotThrow(() => JSON.stringify(placements));
 });
+test('las sendas diagonales admiten al grupo sin cruzar el agua', () => {
+  const nav = { safe: (_, p) => p, clear: (_, a, b) => Math.abs(b.x - b.y) < 10 };
+  const scene = formation(nav, {}, { x: 0, y: 0 });
+  assert(scene.enemy && scene.elara);
+  assert(Math.hypot(scene.enemy.x - scene.elara.x, scene.enemy.y - scene.elara.y) >= 60);
+});

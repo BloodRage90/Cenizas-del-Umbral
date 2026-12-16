@@ -45,23 +45,37 @@
       { x: hero.x, y: hero.y - 96 },
       { x: hero.x, y: hero.y + 96 },
     ].filter((point) => nav.clear(room, hero, point));
+    // En los senderos diagonales ninguna de las cuatro posiciones cardinales cabe.
+    function radial(clearance, accept = () => true) {
+      for (const radius of [96, 80, 64]) {
+        for (let i = 0; i < 24; i++) {
+          const angle = (i * Math.PI) / 12;
+          const point = {
+            x: hero.x + Math.cos(angle) * radius,
+            y: hero.y + Math.sin(angle) * radius,
+          };
+          if (radius >= clearance && accept(point) && nav.clear(room, hero, point)) return point;
+        }
+      }
+    }
     const enemy =
       Math.hypot(foe.x - hero.x, foe.y - hero.y) >= 60 &&
       Math.hypot(foe.x - hero.x, foe.y - hero.y) <= 205 &&
       nav.clear(room, hero, foe)
         ? foe
-        : nearby[0];
+        : nearby[0] || radial(60);
     if (!enemy) return null;
     const side = enemy.x >= hero.x ? -1 : 1;
-    const elara = [
-      { x: hero.x + side * 58, y: hero.y + 24 },
-      { x: hero.x + side * 58, y: hero.y - 24 },
-      { x: hero.x, y: hero.y + 62 },
-      { x: hero.x, y: hero.y - 62 },
-    ].find(
-      (point) =>
-        nav.clear(room, hero, point) && Math.hypot(point.x - enemy.x, point.y - enemy.y) >= 60,
-    );
+    const elara =
+      [
+        { x: hero.x + side * 58, y: hero.y + 24 },
+        { x: hero.x + side * 58, y: hero.y - 24 },
+        { x: hero.x, y: hero.y + 62 },
+        { x: hero.x, y: hero.y - 62 },
+      ].find(
+        (point) =>
+          nav.clear(room, hero, point) && Math.hypot(point.x - enemy.x, point.y - enemy.y) >= 60,
+      ) || radial(60, (p) => Math.hypot(p.x - enemy.x, p.y - enemy.y) >= 60);
     return { hero, enemy, elara };
   }
 
