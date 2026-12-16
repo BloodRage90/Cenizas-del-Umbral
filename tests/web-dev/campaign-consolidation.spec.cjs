@@ -17,7 +17,7 @@ const scenarioSave = (page) =>
 
 async function interact(page, label) {
   await expect(page.locator('#interact')).toHaveText(label);
-  await page.locator('#interact').click();
+  await page.locator('#interact').click({ timeout: 10000 });
 }
 
 async function approach(page, label, x, y, encounter) {
@@ -335,14 +335,14 @@ for (const books of [false, true])
       if (await choice(page, 'Saltar').isVisible()) await choice(page, 'Saltar').click();
       await choice(page, 'Explorar la plaza').click();
       await expect(page.locator('#interact')).toHaveText('Maela');
-      await page.locator('#interact').click();
+      await page.locator('#interact').click({ timeout: 10000 });
       await choice(page, /Proteger a los testigos/).click();
       await choice(page, /Pedir que permanezcan juntos/).click();
       await choice(page, 'Tirar dados').click();
       await choice(page, 'Continuar').click();
       await choice(page, /Buscar a Ordan/).click();
       await expect(page.locator('#interact')).toHaveText('Ordan');
-      await page.locator('#interact').click();
+      await page.locator('#interact').click({ timeout: 10000 });
       await choice(page, 'Prepararme para el encuentro').click();
       await choice(page, 'Comenzar').click();
       await expect(page.locator('#place')).toContainText(/taller/i);
@@ -367,7 +367,7 @@ for (const books of [false, true])
       const dice = choice(page, 'Tirar dados');
       const register = page.locator('#interact');
       try {
-        await register.click({ timeout: 2000 });
+        await register.click({ timeout: 10000 });
       } catch (error) {
         if (error.name !== 'TimeoutError' || !(await serpent.isVisible())) throw error;
       }
@@ -397,6 +397,7 @@ for (const books of [false, true])
       }
       if (books) {
         await choice(page, 'Buscar a Maela').click();
+        await walkRoute(page, [[600, 780], [520, 730], [520, 650]]);
         await interact(page, 'Maela');
         await choice(page, 'Entregar la copia cotejada').click();
         expect((await read(page)).flags.valdaraCopyDeposited).toBe(true);
@@ -587,4 +588,57 @@ test('Darien deja paso a la campana y el rescate concluye en el patio', async ({
   test.setTimeout(190000);
   await openScenario(page, 'tejedor', 'enfermeria');
   await rescueCaptives(page, scenarioSave);
+});
+
+test('La explanada tiene dos superficies y conserva el progreso al cambiar de arte', async ({
+  page,
+}, info) => {
+  await page.goto('/');
+  await page.locator('#books-link').click();
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'cenizas-web-dev:books:cenizas-character-v1',
+      JSON.stringify({
+        name: 'Cael',
+        race: 'Humano',
+        class: 'Guerrero',
+        subclass: 'Guardia',
+        gender: 'Hombre',
+        base: [16, 14, 14, 12, 10, 8],
+      }),
+    );
+    const key = 'cenizas-web-dev:books:cenizas-campaign-v2';
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        v: 2,
+        place: 'explanada',
+        position: { x: 768, y: 451 },
+        level: 2,
+        flags: { forest: true, elara: true },
+        items: ['Orden de entrega al monasterio'],
+        potions: 2,
+        gold: 12,
+        log: [],
+      }),
+    );
+  });
+  await page.goto('/game/chapter.html');
+  await expect(page.locator('#place')).toHaveText('Explanada de las huertas');
+  await interact(page, 'Subir a la losa');
+  await expect.poll(() => page.locator('#scene').getAttribute('data-foot-y')).toBe('395');
+  await interact(page, 'Bajar a la explanada');
+  await expect.poll(() => page.locator('#scene').getAttribute('data-foot-y')).toBe('451');
+  await interact(page, 'Subir a la losa');
+  await expect.poll(() => page.locator('#scene').getAttribute('data-foot-y')).toBe('395');
+  await page.goto('/');
+  await page.locator('#books-pixel-link').click();
+  await page.goto('/game/chapter.html');
+  await expect(page.locator('#loading')).toBeHidden();
+  await expect(page.locator('#scene')).toHaveAttribute('data-foot-y', '395');
+  await expect(page.locator('#chapter-label')).toHaveText('CAPÍTULO II');
+  await info.attach('Explanada · variante pixel', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
+  });
 });

@@ -48,10 +48,10 @@ jobs:
           cp infra/web-dev/{wrangler.jsonc,worker.mjs} "$RUNNER_TEMP/worker/"
           node scripts/build-web-dev.cjs "$RUNNER_TEMP/worker/assets"
       - name: Conservar el paquete jugable de la rama candidata
-        if: github.ref == 'refs/heads/feature/bloque-17-c-gameplay-consolidation'
+        if: github.ref == 'refs/heads/feature/bloque-17-c-gameplay-consolidation' || github.ref == 'refs/heads/feature/bloque-18-books-1-2-production'
         uses: actions/upload-artifact@v4
         with:
-          name: cenizas-web-dev-17-c
+          name: cenizas-web-dev-candidato-${{ github.sha }}
           path: ${{ runner.temp }}/worker/assets
           retention-days: 7
       - name: Comprobar autenticación y sala desde Workers Static Assets

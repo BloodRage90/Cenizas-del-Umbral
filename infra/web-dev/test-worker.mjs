@@ -15,6 +15,7 @@ const paths = [
   '/game/j04-scene.js',
   '/game/forest-gameplay.js',
   '/game/scene-encounters.js',
+  '/game/scenes/explanada.webp',
   '/game/cinematics-dev.html',
   '/pixel/index.html',
   '/pixel/cael.png',
