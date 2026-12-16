@@ -1,42 +1,22 @@
-# Continuar el desarrollo con Codex
+# Continuidad · entrada a 18.A
 
-## Estado de partida
+## Estado recuperable
 
-La historia principal implementada recorre Valdara, el bosque, el monasterio y el Umbral. Incluye capítulo final y epílogo. La versión 36 mejoró la cinemática de la campana del paso de montaña: carro, rueda desprendida, rebotes, cámara, polvo y sonido opcional. Puede repetirse desde el diario.
+- Último despliegue estable de Web DEV en `feature/intervencion-16-3-web-dev-workers` — `c17a85bdcb6c5b4a3cde0e38e993c8b640f41092`. [Actions de 17.C](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/49694460716)
+- Candidato parcial de Libros I–II en `feature/bloque-18-books-1-2-production` — `91cff5885ff7a93bdd92b041fb9a17dcb300ddcf`. Cuatro commits de juego sobre 17.C. Consultar la punta remota antes de continuar y conservar los commits de documentación posteriores.
+- El cierre B06 ocurre en la explanada exterior a nivel 2. El patio y la Capilla pertenecen al Libro III. La modalidad anterior conserva su recorrido para comparación. Las dos variantes de arte de 18 comparten progreso aislado.
+- Antes de ampliar la historia consultar las versiones vigentes de los manuscritos, guion y bestiario enlazados en la [matriz narrativa y evidencias](production/BLOQUE-18-BOOKS-1-2.md). Prevalece el canon literario. Los documentos privados requieren la cuenta conectada.
 
-## Decisiones aceptadas
+## Entrada rápida
 
-- Combate por turnos, adaptación de D&D 3.5; no afirmar fidelidad completa al reglamento.
-- Joystick en exploración; flechas para mover durante combate.
-- Elara admite control manual o automático; elegir al comenzar el combate.
-- Personajes establecidos: sus diálogos no deben abrir edición de sus hojas.
-- Animaciones fluidas y NPC con identidad visual propia, nunca clones del protagonista.
-- Entradas visibles, colisiones coherentes y acceso por proximidad. Evitar paredes invisibles.
-- Indicaciones discretas en objetos mediante destellos; nombres de NPC visibles.
-- Música diferenciada por zona. Escenas legibles con pausa/continuar; respetar preferencias de cierre automático de combate.
-- Preservar claves y compatibilidad del guardado existente; no borrar localStorage para resolver errores.
+[Reglas de producción y distribución](../AGENTS.md) · [Pendientes priorizados](production/PRODUCTION-BACKLOG.md) · [Módulos y pruebas](production/AGENT-COORDINATION.md) · [Worker protegido](production/WEB-DEV.md)
 
-## Prioridades que requieren revisión real
+Conservar el combate por turnos adaptado de D&D 3.5, la elección de control de Elara al inicio, el joystick de exploración y las flechas de combate. Los diálogos de personajes establecidos mantienen sus hojas en consulta. Preservar música por zona, pausa, continuación y preferencias de cierre automático de combate. El Site y GitHub tienen publicaciones independientes. Conservar la identidad del Site en cualquier intervención autorizada.
 
-No considerar todos los pedidos históricos terminados: revisar calidad visual del combate y locomoción, presentación de inventario estilo RPG, adaptación horizontal/móvil y dificultad de defensa activa. No cambiar estas áreas a ciegas; reproducir el problema antes de editar.
+## Registro de continuidad
 
-## Método de trabajo
+- **18 · 91cff58**. Preflight local 146/146. [Preflight remoto](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/49776758852) y [CI integral](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/49776758954) aprobados. Playwright dirigido local con 6 aprobadas y 2 omitidas por perfil. Juego nuevo → B06 con recarga en escritorio (376 883 ms) y móvil emulado (190 765 ms). Desnivel y cambio de arte en cuatro tamaños. Las duraciones miden automatización.
+- **18 · publicación pendiente**. Worker local con rechazo 401 en 15 rutas. [Suite Web DEV del candidato](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/49776758774) en curso al registrar este corte. Consultar su resultado antes de repetirla. QA-23 tiene 0/23 aceptaciones individuales completas por interfaz. Android físico pendiente.
+- **18.A · protocolo**. Sobre `91cff58`, misma rama. Se consolidaron reglas, prioridades, índice y matriz de pruebas. Validación documental de 66 referencias locales y las tres claves históricas. Recuperar el SHA del último traspaso con `git log -1 --format=%H -- docs/CONTINUIDAD.md` en la rama de trabajo. Sin datos de cuota o tokens disponibles.
 
-Leer AGENTS.md, examinar los módulos afectados y realizar cambios acotados. Ejecutar las pruebas relacionadas. Para navegación, verificar que cada interacción sea alcanzable y corresponda al paisaje. No regenerar fondos si el cambio se resuelve en lógica o coordenadas.
-
-Para desarrollo local basta un servidor HTTP de archivos estáticos. Para modificar la versión publicada, conservar la identidad Sites y utilizar su flujo de publicación. El repositorio GitHub y Sites no se sincronizan automáticamente.
-
-## Guion y bestiario de referencia
-
-Estos documentos de Google no se incluyen en el repositorio. Requieren acceso a la cuenta conectada y lectura de su versión vigente si se amplía la historia:
-
-- Guion: https://docs.google.com/document/d/1vl3B80VaJUUHUJt-UmWVYrgq5Nrg7rbGvcPrMKE68lI/edit
-- Bestiario: https://docs.google.com/document/d/1xeHq1GAqP45JTVcYzQp_SKiD9y42r6XfCCSm7vrle7Q/edit
-
-## Distribución
-
-La Web HTML5/PWA y Android comparten el código de GitHub. El desarrollo y la
-compilación se hacen en la nube. Consultar las reglas de distribución de
-[AGENTS.md](../AGENTS.md) antes de incorporar dependencias o cambiar el guardado.
-La evaluación de una compilación Android privada se abre tras la aceptación
-funcional de los libros I y II. La compilación requiere un encargo específico.
+En cada traspaso actualizar este corte y enlazar las evidencias. Registrar ID, rama, SHA recuperable, cambios locales sin confirmar, resultado por entorno, pendientes y bloqueos. Mantener los detalles históricos en Git y las prioridades en el backlog.
