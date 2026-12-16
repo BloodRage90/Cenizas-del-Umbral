@@ -9,6 +9,7 @@ const consolidated=window.CenizasWebDev?.isConsolidated?.()===true||
 const sceneEncounters=window.CenizasSceneEncounters;
 const booksEdition=window.CenizasWebDev?.isBooks?.()===true;
 const booksPixel=window.CenizasWebDev?.isBooksPixel?.()===true;
+const pixelCast={guardia:'cael',explorador:'eiren',tejedor:'soren',berserker:'kaira',sombra:'vesper',arcanista:'nimra'};
 const advancedForest=forestMode==='advanced'||consolidated;
 const pilotJ04=forestMode==='scene'||advancedForest;
 let sceneFight=null;
@@ -945,7 +946,7 @@ class CampaignScene extends Phaser.Scene{
  }
   applyHeroSprite(c=character){if(!this.hero)return;const v=HV?.profile?.(c||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1],accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4',raceFeature:'round',genderFeature:'sash',mark:'shield'};const key=this.ensureHeroWalkVariant(v);this.prepareHeroTexture(key);const texture=this.textures.get(key),meta=texture?.__heroFrames||{columns:5,rows:4};if(this.textures.exists(key)&&this.hero.texture.key!==key){this.hero.setTexture(key,0);this.hero.walkFrame=0;this.hero.walkDistance=0;this.hero.walkIdle=0;}this.hero.walkColumns=meta.columns;this.hero.walkRows=meta.rows;this.hero.walkStride=14;this.hero.walkCycle=v.walkLoop||[1,2,3,4];this.hero.walkRest=v.walkRest??0;this.hero.walkDirections=v.walkDirections||null;this.hero.walkContacts=v.walkContacts||[1,3];this.hero.walkMirroredDirections=v.mirroredDirections||[];this.hero.walkSynthetic=Boolean(texture?.__heroWalkSynthetic);this.hero.walkDirectional=true;this.hero.heroProfile=v;const silhouette=v.silhouette||[1,1];this.hero.setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkBaseScaleX=this.hero.scaleX;this.hero.walkBaseScaleY=this.hero.scaleY;this.hero.setRotation(0);this.hero.setFlipX(false);this.hero.clearTint?.();this.heroAura??=this.add.graphics();this.heroFeatures??=this.add.graphics();this.heroMark??=this.add.graphics();const x=this.hero.x,y=this.hero.y,hex=h=>Phaser.Display.Color.HexStringToColor(h||'#d9b56c').color,raceAccent=hex(v.raceAccent||v.accent);this.heroAura.clear().lineStyle(2,raceAccent,.28).strokeEllipse(0,-54,62*silhouette[0],80*silhouette[1]).setPosition(x,y).setDepth(y-.25);this.heroFeatures.clear().setVisible(false);this.heroMark.clear().setVisible(false);}
  preload(){
-  if(booksPixel)for(const id of ['cael','elara'])
+  if(booksPixel)for(const id of [...Object.values(pixelCast),'elara','maela','ordan','nilo'])
    this.load.spritesheet('books-pixel-'+id,'../pixel/'+id+'.png',{frameWidth:48,frameHeight:56});
   if(pilotJ04||state.combat?.j04Scene)this.load.image('j04-elara-combat','elara-combat.webp');
   if(advancedForest||state.combat?.forestAdvanced)this.load.image('forest-willow','enemies/willow-spirit.png');
@@ -1005,12 +1006,17 @@ function useBooksWalk(sprite,id,height){
 const heroSpriteBeforeBooks=CampaignScene.prototype.applyHeroSprite;
 CampaignScene.prototype.applyHeroSprite=function(c=character){
  heroSpriteBeforeBooks.call(this,c);
- if(this.hero&&booksPixel&&c?.playableId==='guardia'&&!window.CenizasEquipment.wearing(state))
-  useBooksWalk(this.hero,'cael',110);
+ if(this.hero&&booksPixel&&pixelCast[c?.playableId]&&!window.CenizasEquipment.wearing(state))
+  useBooksWalk(this.hero,pixelCast[c.playableId],110);
 };
 const originalSceneCreate=CampaignScene.prototype.create,originalSceneEnter=CampaignScene.prototype.enter,originalSceneUpdate=CampaignScene.prototype.update;
 CampaignScene.prototype.create=function(){originalSceneCreate.call(this);this.environment=window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
-CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally)useBooksWalk(this.ally,'elara',93);drawJ04Preview();};
+CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally){
+  useBooksWalk(this.ally,'elara',110);
+  for(const npc of this.npcs||[]){
+   if(['maela','ordan','nilo'].includes(npc.npcId)&&npc.setTexture)useBooksWalk(npc,npc.npcId,110);
+  }
+ }drawJ04Preview();};
 CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
 $('interact').onclick=()=>scene?.nearest&&interact(scene.nearest.id);$('journal').onclick=journal;$('bag').onclick=inventory;$('quest').onclick=map;$('character').onclick=inventory;
 $('battle-log').onclick=()=>paper('Tiradas del encuentro','<div class="logs">'+battle.s.history.slice(-30).map(t=>`<p>${esc(t)}</p>`).join('')+'</div>');

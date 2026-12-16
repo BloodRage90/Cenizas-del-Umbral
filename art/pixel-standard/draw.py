@@ -28,21 +28,47 @@ FEET = ((-4, 4, 0, 0), (-2, 3, 0, -2), (1, -1, 0, -4),
         (4, -4, 0, 0), (3, -2, -2, 0), (-1, 1, -4, 0))
 
 
-def draw_actor(name, row, frame):
+EXTRA = {
+    # head, hips, shoulder radius, cloth, hair, fringe
+    'eiren': (5,36,8,('#203b3c','#356565','#76a587'),('#66412c','#b68755','#f9d59c'),[(-7,8),(-8,3),(-4,0),(3,-1),(8,3),(6,9),(3,4),(-3,7)]),
+    'soren': (6,37,11,('#343047','#5e5175','#9884a5'),('#282433','#554b60','#978795'),[(-7,7),(-7,2),(-3,0),(-2,-3),(2,-3),(4,1),(7,3),(7,7),(2,4),(-2,4)]),
+    'kaira': (6,37,12,('#542c2d','#994438','#d78252'),('#492931','#833642','#d66a51'),[(-8,6),(-5,1),(-4,-3),(-1,-2),(3,-4),(5,0),(8,4),(7,8),(3,5),(-4,6)]),
+    'vesper': (14,40,8,('#1b3036','#315360','#689494'),('#272338','#473754','#94638a'),[(-8,7),(-7,2),(-3,-2),(3,0),(6,4),(8,10),(4,7),(3,4),(-5,10)]),
+    'nimra': (15,40,7,('#433054','#734984','#b07fb4'),('#514365','#ada2c0','#f1e3db'),[(-8,8),(-9,4),(-5,0),(0,-3),(5,0),(8,5),(6,10),(3,4),(1,7),(-4,5)])
+}
+for key,(_,_,_,cloth,hair,_) in EXTRA.items():
+    CLOTH[key],HAIR[key]=cloth,hair
+
+
+def draw_actor(name, row, frame, action=None):
+    skin=('#354434','#789057','#bec986') if name in ('soren','kaira') else SKIN
     im = Image.new("RGBA", SIZE)
     d = ImageDraw.Draw(im)
     side = (-1 if row == 1 else 1) if row in (1, 2) else 0
     back = row == 3
     a, b, lift_a, lift_b = FEET[frame - 2] if frame >= 2 else (0, 0, 0, 0)
     rise = (0, 1, -1, 0, 1, -1)[frame - 2] if frame >= 2 else -frame
-    head = {"cael": 6, "elara": 8, "maela": 10, "ordan": 9, "nilo": 11}[name] + rise
-    hip = {"cael": 37, "elara": 36, "maela": 39, "ordan": 39, "nilo": 38}[name] + rise
+    if name in EXTRA:
+        head,hip,width=EXTRA[name][:3]
+        head+=rise
+        hip+=rise
+    else:
+        head = {"cael": 6, "elara": 8, "maela": 10, "ordan": 9, "nilo": 11}[name] + rise
+        hip = {"cael": 37, "elara": 36, "maela": 39, "ordan": 39, "nilo": 38}[name] + rise
+        width = {"cael": 10, "elara": 8, "maela": 9, "ordan": 11, "nilo": 7}[name]
+    u=(0,1,3,5,6,4,2,0)[frame] if action else 0
+    if action=='defeat':
+        u=(0,1,2,3,4,5,6,6)[frame]
+        hip+=u
+        head+=2*u
+    if action in ('guard','hurt'):
+        head+=u//2
+        hip+=u//2
     top = head + 15
-    width = {"cael": 10, "elara": 8, "maela": 9, "ordan": 11, "nilo": 7}[name]
     if side:
         width -= 3
     cloth, hair = CLOTH[name], HAIR[name]
-    x = 24
+    x = 24 + (-u//2 if action=="hurt" else u//3)
 
     def poly(points, color, outline=None):
         d.polygon(points, fill=color, outline=outline)
@@ -70,6 +96,8 @@ def draw_actor(name, row, frame):
              (4 if not side else 2, b, lift_b, False)]
     if (side == -1) or (not side and a < b):
         boots.reverse()
+    if action:
+        boots=[(-4,-4,0,True),(4,3,0,False)]
     for boot_pose in boots:
         boot(*boot_pose)
 
@@ -104,6 +132,20 @@ def draw_actor(name, row, frame):
     elif name == "elara":
         d.line((x-3,top+3,x+4,hip-2), fill=BOOT[0], width=2)
         d.line((x-4,top+3,x+3,hip-2), fill=GOLD[0])
+    elif name in ('eiren','vesper'):
+        poly([(x-width,top),(x+width,top),(x+3,top+9),(x-width,top+5)],cloth[0],INK)
+        d.line((x-width+2,top,x+5,hip),fill=BOOT[2],width=2)
+        if name=='eiren':
+            for offset in (0,3,6):
+                d.line((x-6,top+9,x-13+offset,head+4),fill=GOLD[1])
+                rect(x-14+offset,head+3,x-13+offset,head+6,'#c9e1d1')
+    elif name in ('nimra','soren'):
+        poly([(x-width+2,hip-6),(x+width-2,hip-6),(x+width+2,48),(x,45),(x-width-2,48)],cloth[1],INK)
+        d.line((x,top,x,45),fill=GOLD[2],width=2)
+        d.line((x-width,top,x,top+6,x+width,top),fill=GOLD[1],width=2)
+    elif name=='kaira':
+        poly([(x-13,top+3),(x-10,top-3),(x-4,top),(x-5,top+6),(x-14,top+8)],STEEL[1],INK)
+        d.line((x-11,top+1,x-6,top+1),fill=STEEL[2],width=2)
     elif name == "maela":
         # Green dress, cream apron and burgundy herb seller's shawl.
         poly([(x-width+2,hip-5),(x+width-2,hip-5),(x+width+2,hip+8),
@@ -143,13 +185,21 @@ def draw_actor(name, row, frame):
         y = top + 6
         wrist = shoulder + sign * (2 if not side else 1) + (phase // 2 if side else 0)
         hand = y + 11 + (phase // 2 if not side else -abs(phase)//3)
+        if action:
+            dx,dy={'strike':(6,-10),'cast':(3,-17),'guard':(-6,-12),'hurt':(1,-6),'defeat':(2,-4),'combo':(4,-15)}[action]
+            reach=u if sign==1 or action!='strike' else u//3
+            wrist+=sign*dx*reach//6
+            hand+=dy*reach//6
+            if action in ('cast','combo') and u>1:
+                d.ellipse((wrist-3,hand-6,wrist+3,hand),fill='#5ba7b6',outline='#daffe9')
+                d.line((wrist,hand-4,wrist,hand-u-4),fill='#fff9ca')
         sleeve = STEEL if name == "cael" else (
             ("#756353","#b59f80","#e9d0a9") if name in ("ordan","nilo") else cloth)
         poly([(shoulder-sign,y-3),(shoulder+sign*3,y-2),(wrist+sign*2,hand-3),
               (wrist+sign,hand),(wrist-sign*2,hand),(shoulder-sign,y+4)], sleeve[1], INK)
         d.line((shoulder-sign,y,wrist-sign,hand-4),fill=sleeve[2],width=2)
         rect(wrist-1,hand-3,wrist+1,hand-2,BOOT[0])
-        rect(wrist-1,hand-1,wrist+1,hand,SKIN[1])
+        rect(wrist-1,hand-1,wrist+1,hand,skin[1])
         return wrist, hand
 
     left = arm(-1, a)
@@ -205,20 +255,20 @@ def draw_actor(name, row, frame):
                   (face+hw+max(0,side*2),head+11),(face+hw-2,head+15),
                   (face+side,head+17),(face-hw+2,head+15),
                   (face-hw+min(0,side*2),head+10)]
-    poly(face_shape, hair[1] if back else SKIN[1], INK)
+    poly(face_shape, hair[1] if back else skin[1], INK)
     if back:
         d.line((face-4,head+7,face-5,head+13),fill=hair[2],width=2)
         d.line((face+3,head+8,face+2,head+15),fill=hair[0],width=2)
     else:
         poly([(face-hw+2,head+8),(face+2,head+7),(face+3,head+12),
-              (face,head+15),(face-hw+3,head+13)],SKIN[2])
+              (face,head+15),(face-hw+3,head+13)],skin[2])
         eyes = [face + side*3] if side else [face-3,face+3]
         for eye in eyes:
             if frame != 1:
                 rect(eye,head+10,eye+1,head+11,INK)
             else:
-                d.line((eye,head+11,eye+1,head+11),fill=SKIN[0])
-        d.point((face+side*4,head+13),fill=SKIN[0])
+                d.line((eye,head+11,eye+1,head+11),fill=skin[0])
+        d.point((face+side*4,head+13),fill=skin[0])
         if name == "ordan":
             poly([(face-5,head+12),(face+4,head+11),(face+6,head+14),
                   (face+2+side,head+21),(face-3,head+19)],hair[1],hair[0])
@@ -231,12 +281,25 @@ def draw_actor(name, row, frame):
         "ordan": [(-7,9),(-8,6),(-7,2),(-4,0),(1,0),(5,2),(7,5),(6,6),(3,4),(-3,6),(-4,10)],
         "nilo": [(-7,7),(-8,3),(-6,1),(-5,-1),(-2,1),(0,-2),(4,0),(7,1),(8,5),(5,8),(4,5),(1,7),(-1,5),(-4,9)],
     }
+    if name in EXTRA:
+        crests[name]=EXTRA[name][-1]
+    if name in ('soren','kaira') and not back:
+        for sign in (-1,1):
+            poly([(face+sign*2,head+16),(face+sign*4,head+12),(face+sign*5,head+15)],'#fff2cb')
+    if name=='eiren':
+        for sign in (-1,1):
+            poly([(face+sign*5,head+9),(face+sign*11,head+6),(face+sign*6,head+13)],skin[2],skin[0])
+    if name=='nimra':
+        for sign in (-1,1):
+            d.ellipse((x+sign*7-3,head-1,x+sign*7+3,head+6),fill=hair[1],outline=INK)
+    if name=='vesper':
+        rect(face-5,head+12,face+5,head+15,cloth[0])
     poly([(face+px,head+py) for px,py in crests[name]],hair[1],INK)
     poly([(face-5,head+3),(face-3,head+1),(face+1,head+1),
           (face+4,head+3),(face,head+4),(face-4,head+6)],hair[2])
     d.line((face+3,head+4,face+5,head+7),fill=hair[0])
     if not back:
-        d.point((face-4,head+13),fill=SKIN[1])
+        d.point((face-4,head+13),fill=skin[1])
     return im
 
 
@@ -248,6 +311,11 @@ def main():
             for frame in range(8):
                 atlas.paste(draw_actor(name, direction, frame), (frame*SIZE[0],direction*SIZE[1]))
         atlas.save(dest / f"{name}.png", optimize=True)
+        actions=Image.new("RGBA",(384,336))
+        for row,action in enumerate(("strike","cast","guard","hurt","defeat","combo")):
+            for f in range(8):
+                actions.paste(draw_actor(name,2,f,action),(48*f,row*56))
+        actions.save(dest/f"{name}-poses.png",optimize=True)
 
 
 if __name__ == "__main__":

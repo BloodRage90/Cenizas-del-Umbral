@@ -59,8 +59,7 @@ for (const file of previewAudio) place('artifacts/audio-demos/' + file);
 place('art/locomotion-review.html', 'labs/locomotion.html', (html) =>
   html.replaceAll('../dist/', '../game/'),
 );
-for (const file of ['combat-timeline-view.js'])
-  place('art/' + file, 'labs/' + file);
+for (const file of ['combat-timeline-view.js']) place('art/' + file, 'labs/' + file);
 place('art/combat-lab.html', 'labs/combat.html', (html) =>
   html
     .replaceAll('../dist/', '../game/')
@@ -85,6 +84,15 @@ for (const file of [
   'index.html',
   'lab.css',
   'lab.js',
+  'poses.js',
+  ...['cael', 'eiren', 'soren', 'kaira', 'vesper', 'nimra', 'elara', 'maela', 'ordan', 'nilo'].map(
+    (id) => id + '-poses.png',
+  ),
+  'eiren.png',
+  'soren.png',
+  'kaira.png',
+  'vesper.png',
+  'nimra.png',
   'cael.png',
   'elara.png',
   'maela.png',
