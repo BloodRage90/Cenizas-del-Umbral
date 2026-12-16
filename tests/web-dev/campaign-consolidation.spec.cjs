@@ -397,7 +397,11 @@ for (const books of [false, true])
       }
       if (books) {
         await choice(page, 'Buscar a Maela').click();
-        await walkRoute(page, [[600, 780], [520, 730], [520, 650]]);
+        await walkRoute(page, [
+          [600, 780],
+          [520, 730],
+          [520, 650],
+        ]);
         await interact(page, 'Maela');
         await choice(page, 'Entregar la copia cotejada').click();
         expect((await read(page)).flags.valdaraCopyDeposited).toBe(true);
@@ -460,9 +464,21 @@ for (const books of [false, true])
       ]);
       if (!(await read(page)).flags.forest) {
         await interact(page, 'Voz entre raíces');
-        await clearPrompt(page, read);
+        if (books) {
+          for (const label of [
+            'Ofrecerle la mano',
+            'Levantarlo con la vara',
+            'Dejar que Elara haga una pregunta nueva',
+            'Escuchar la respuesta',
+            'Retroceder a suelo seco',
+            'Guardar silencio',
+            'Continuar',
+          ])
+            await choice(page, label).click();
+          expect((await read(page)).book2.brooch.method).toBe('rod');
+        } else await clearPrompt(page, read);
       }
-      expect((await read(page)).flags.forest).toBe(true);
+      if (!books) expect((await read(page)).flags.forest).toBe(true);
       await walkRoute(page, [
         [507, 437],
         [568, 490],
@@ -471,21 +487,26 @@ for (const books of [false, true])
       ]);
       if (books) {
         await interact(page, 'Carro abandonado');
+        await choice(page, 'Envolver el foco con el paño').click();
         await choice(page, 'Seguir explorando').click();
+        await choice(page, 'Continuar').click();
+        expect((await read(page)).flags.forest).toBe(true);
       }
       await walkRoute(page, [
         [640, 636],
         [750, 640],
         [823, 630],
       ]);
-      await interact(page, /Nudo/);
-      await choice(page, 'Enfrentar al Nudo').click();
-      await choice(page, 'Yo controlo a Elara').click();
-      await action(page, 'Aislar foco de cerámica').click();
-      await action(page, 'Terminar turno').click();
-      await action(page, 'Aislar foco de pizarra').click();
-      await action(page, 'Continuar').click();
-      await choice(page, 'Omitir C03 y continuar al mirador').click();
+      if (!books || info.project.name === 'desktop') {
+        await interact(page, /Nudo/);
+        await choice(page, 'Enfrentar al Nudo').click();
+        await choice(page, 'Yo controlo a Elara').click();
+        await action(page, 'Aislar foco de cerámica').click();
+        await action(page, 'Terminar turno').click();
+        await action(page, 'Aislar foco de pizarra').click();
+        await action(page, 'Continuar').click();
+      }
+      if (!books) await choice(page, 'Omitir C03 y continuar al mirador').click();
       await walkRoute(page, [
         [1040, 667],
         [1080, 688],
@@ -500,6 +521,8 @@ for (const books of [false, true])
       await interact(page, 'Mirador del monasterio');
       if (books) {
         await choice(page, 'Bajar a las huertas').click();
+        await choice(page, 'Omitir C03 y bajar a las huertas').click();
+        expect(Boolean((await read(page)).book2.j04Closure)).toBe(info.project.name === 'desktop');
         await expect(page.locator('#place')).toHaveText('Explanada de las huertas');
         await walkRoute(page, [[768, 451]]);
         await interact(page, 'Subir a la losa');

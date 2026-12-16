@@ -122,7 +122,7 @@ function showCombatRolls(title='Tirada de combate'){if(!battle?.rolls.length)ret
 function c02Pending(){const f=state.flags;return !!(f.custodian&&f.c02Pending&&!f.c02Seen&&!f.forest&&!f.dockVisited&&!f.monasteryEntered);}
 function needsValdaraCopy(){return booksEdition&&state.flags.c02Seen&&!state.flags.valdaraCopyDeposited;}
 function forestRouteUnlocked(){return !!state.flags.elara&&!c02Pending()&&!needsValdaraCopy();}
-function objective(){if(state.place==='plaza'&&needsValdaraCopy())return 'Dejar a Maela una copia del registro';if(booksEdition&&state.place==='explanada')return state.book2?.ending?'Libro II · completado':'Comprobar la marca junto a las huertas';if(state.flags.campaignComplete)return 'Los nombres vuelven a Valdara';if(state.flags.umbralClosed)return 'Regresar con los rescatados';if(state.flags.namesUnbound)return state.place==='umbral'?'Detener al Coro':'Cruzar la puerta del Umbral';if(state.flags.mountainEcho)return 'Examinar el registro de la antesala';if(state.flags.mountainStarted)return 'Seguir el rastro de Sereth por la montaña';if(!['archivo','monasterio','enfermeria','capilla'].includes(state.place)&&state.flags.millAccepted&&!state.flags.millReward)return state.flags.millRecovered?'Entregar la carga a Tovin':'Recuperar la carga del molino';if(state.flags.chapelWon)return 'La ruta de la montaña · hablar con Ordan';if(state.flags.captivesFreed)return 'Buscar a Sereth en la capilla';if(state.flags.captivesFreed)return 'Cautivos a salvo · hablar con Darien';if(state.flags.infirmaryEcho)return 'Romper el vínculo de los cautivos';if(state.flags.darienMet)return 'Aislar el eco de la campana';if(state.flags.archiveCompared)return state.place==='archivo'?'Salir al patio → enfermería del claustro izquierdo':'Encontrar a Darien en la enfermería';if(state.flags.archiveOpen)return 'Averiguar qué oculta la Vigilia';if(state.flags.monasteryEntered)return 'Hablar con Sereth y preguntar por Darien';if(state.flags.forest)return 'Continuar al monasterio desde el mirador';if(state.flags.elara&&c02Pending())return 'Cerrar la reunión en Valdara antes de partir';if(state.flags.elara)return 'Cruzar el bosque con Elara';if(state.flags.custodian)return 'Volver a la plaza y hablar con Elara';if(state.flags.workshop)return 'Investigar el registro bajo el río';if(state.flags.branchDone)return 'Buscar respuestas con Ordan';if(state.branch)return state.branch==='maela'?'Proteger a los testigos con Maela':'Investigar el depósito';return 'Hablar con Maela sobre los desaparecidos';}
+function objective(){if(booksEdition&&state.place==='bosque'&&!state.flags.supplies)return state.book2.brooch||state.flags.forest?'Examinar el carro junto al fresno':'Comprobar la voz entre raíces';if(state.place==='plaza'&&needsValdaraCopy())return 'Dejar a Maela una copia del registro';if(booksEdition&&state.place==='explanada')return state.book2?.ending?'Libro II · completado':'Comprobar la marca junto a las huertas';if(state.flags.campaignComplete)return 'Los nombres vuelven a Valdara';if(state.flags.umbralClosed)return 'Regresar con los rescatados';if(state.flags.namesUnbound)return state.place==='umbral'?'Detener al Coro':'Cruzar la puerta del Umbral';if(state.flags.mountainEcho)return 'Examinar el registro de la antesala';if(state.flags.mountainStarted)return 'Seguir el rastro de Sereth por la montaña';if(!['archivo','monasterio','enfermeria','capilla'].includes(state.place)&&state.flags.millAccepted&&!state.flags.millReward)return state.flags.millRecovered?'Entregar la carga a Tovin':'Recuperar la carga del molino';if(state.flags.chapelWon)return 'La ruta de la montaña · hablar con Ordan';if(state.flags.captivesFreed)return 'Buscar a Sereth en la capilla';if(state.flags.captivesFreed)return 'Cautivos a salvo · hablar con Darien';if(state.flags.infirmaryEcho)return 'Romper el vínculo de los cautivos';if(state.flags.darienMet)return 'Aislar el eco de la campana';if(state.flags.archiveCompared)return state.place==='archivo'?'Salir al patio → enfermería del claustro izquierdo':'Encontrar a Darien en la enfermería';if(state.flags.archiveOpen)return 'Averiguar qué oculta la Vigilia';if(state.flags.monasteryEntered)return 'Hablar con Sereth y preguntar por Darien';if(state.flags.forest)return 'Continuar al monasterio desde el mirador';if(state.flags.elara&&c02Pending())return 'Cerrar la reunión en Valdara antes de partir';if(state.flags.elara)return 'Cruzar el bosque con Elara';if(state.flags.custodian)return 'Volver a la plaza y hablar con Elara';if(state.flags.workshop)return 'Investigar el registro bajo el río';if(state.flags.branchDone)return 'Buscar respuestas con Ordan';if(state.branch)return state.branch==='maela'?'Proteger a los testigos con Maela':'Investigar el depósito';return 'Hablar con Maela sobre los desaparecidos';}
 function hud(){window.CenizasMusic?.set(state.place==='explanada'?'bosque':state.flags.campaignComplete&&state.place==='plaza'?'epilogue':state.place,battle?.s.kind||false);$('name').textContent=heroProfile.name;$('character').setAttribute('aria-label','Abrir personaje: '+heroProfile.name);$('level').textContent=state.level;$('hp').textContent=`${battle?battle.hero.hp:state.hp} / ${heroProfile.max} PG · ${heroProfile.class}`;$('place').textContent=rooms[state.place].name;$('chapter-label').textContent=['montana','antesala','umbral'].includes(state.place)?'CAPÍTULO III':['bosque','lindero','embarcadero','molino','explanada','monasterio','archivo','enfermeria','capilla'].includes(state.place)?'CAPÍTULO II':'CAPÍTULO I';$('quest').textContent=objective()+' ›';}
 function dressHero(){const wearing=window.CenizasEquipment.wearing(state);document.body.classList.toggle('wearing-vigilia',wearing);if(scene?.hero)scene.applyHeroSprite?.(character);}
 function equipCape(){if(!window.CenizasEquipment.toggle(state))return;heroProfile=window.CenizasEquipment.profile(R,character,state);dressHero();save();hud();close('paper');inventory();}
@@ -152,6 +152,10 @@ function item(name){if(!Array.isArray(state.items))state.items=[];if(!state.item
 const umbralNames=['Mara','Liora','Ada','Tomás','Bren','Nilo','Sira','Oren'];
 async function umbralSilence(){if(state.flags.bellUmbral||state.flags.umbralSilenceSeen||state.place!=='umbral')return;state.flags.bellUmbral=true;state.flags.umbralSilenceSeen=true;state.flags.umbralWallNames=umbralNames.filter((_,index)=>index%2===0);state.flags.lastName=state.flags.umbralWallNames.at(-1)||'Mara';note('Al entrar en el Umbral, todas las campanas callan a la vez. La pared conserva nombres incompletos.');await runStage([{text:'El Umbral se queda sin aire. Las campanas dejan de responder.',focus:[770,320]}]);}
 function travel(place){if(battle||encounterBusy)return;const from=state.place;if(place==='montana'&&!state.flags.mountainStarted)return;if(place==='antesala'&&!state.flags.mountainEcho)return;if(place==='umbral'&&!state.flags.namesUnbound)return;if(place==='bosque'&&from==='plaza')place='lindero';if(place==='plaza'&&from==='bosque')place='lindero';if(place==='plaza'&&state.flags.custodian&&!state.flags.elara){state.place='plaza';state.position=null;scene.enter();reunion();return;}if(place==='taller'&&!state.flags.branchDone){toast('Primero resuelve la situación de los testigos.');return;}if(place==='criptas'&&!state.flags.workshop){toast('Habla con Ordan y resuelve el eco del taller.');return;}if(['bosque','lindero','embarcadero','molino'].includes(place)&&!forestRouteUnlocked()){if(state.place==='plaza'&&state.flags.elara&&c02Pending())offerC02();else toast(needsValdaraCopy()?'Deja a Maela una copia del registro antes de partir.':'Elara te espera en la plaza.');return;}if(place==='capilla'&&!state.flags.captivesFreed)return;if(place==='enfermeria'&&!state.flags.archiveCompared){toast('El novicio aún no se atreve a abrir este paso.');return;}state.place=place;if(place==='embarcadero')state.flags.dockVisited=true;state.position=from==='umbral'&&place==='antesala'?{x:770,y:390}:from==='antesala'&&place==='montana'?{x:1320,y:220}:from==='montana'&&place==='monasterio'?{x:800,y:900}:from==='capilla'&&place==='monasterio'?{x:1350,y:525}:from==='enfermeria'&&place==='monasterio'?{x:740,y:395}:from==='bosque'&&place==='monasterio'?{...MONASTERY_ENTRY}:['monasterio','explanada'].includes(from)&&place==='bosque'?{...FOREST_LOOKOUT}:from==='archivo'&&place==='monasterio'?{x:1140,y:385}:from==='molino'&&place==='embarcadero'?{x:1240,y:710}:from==='embarcadero'&&place==='bosque'?{x:1390,y:790}:from==='bosque'&&place==='lindero'?{x:1240,y:290}:from==='lindero'&&place==='plaza'?{x:465,y:385}:null;scene.enter();if(place==='umbral')umbralSilence().catch(error=>{console.error('umbralSilence',error);});toast(rooms[place].name);save();}
+function riverStory(){
+ return window.CenizasRiver({state,say,note,item,hud,refresh:()=>{scene.enter();hud();},
+  fight:()=>startBattle('whisper',{id:'fresno',flag:'forest',enemyName:'Eco del murmullo',x:600,y:550})});
+}
 async function interact(id){if(!ready||battle||encounterBusy||modal())return;
 if(state.place==='explanada'&&id==='subirLosa'){crossExteriorLedge(true);return;}
 if(state.place==='explanada'&&id==='bajarLosa'){crossExteriorLedge(false);return;}
@@ -211,6 +215,13 @@ if(['plaza','taller','bosque','lindero','embarcadero','molino','monasterio'].inc
   return;
  }
  if(state.flags.custodian){if(!state.flags.elara)reunion();else if(c02Pending())offerC02();else say('Maela','Los documentos están a salvo. Elara te espera para continuar hacia el bosque.',[['Ir al bosque',()=>travel('bosque')],['Comprar en la plaza',()=>showShop('maela')],['Quedarme en Valdara',()=>{}]]);return;}
+ if(booksEdition&&!state.branch){
+  say('Maela','Una vecina reconoce la letra del aviso. No quiere firmar. Si sigues al escriba, guardaré yo los recibos.',[
+   ['Proteger a los testigos con Maela',()=>{state.branch='maela';save();interact('maela');}],
+   ['Seguir los documentos al depósito',()=>{state.branch='depot';note('El escriba llevó los avisos al depósito.');hud();}],
+   ['Dejar los recibos y seguir al taller',()=>{state.branch='direct';state.flags.branchDone=true;note('Maela custodia los recibos. Ordan puede identificar el sello.');hud();}]
+  ]);return;
+ }
  if(!state.branch){say('Maela','Otra familia busca a alguien que la Orden dice que nunca vivió aquí. Sereth perdió a Mara durante la inundación, y desde entonces confunde conservar un nombre con conservar a la persona. Necesito reunir a quienes aún la recuerdan. El escriba está llevando los avisos al depósito: si lo sigues ahora, quizá encuentres pruebas.',[['Proteger a los testigos con Maela',()=>{state.branch='maela';save();interact('maela');}],['Seguir los documentos al depósito',()=>{state.branch='depot';save();toast('Investiga el depósito al este de la plaza.');hud();}]]);return;}
  if(state.flags.branchDone){say('Maela','Ordan, el campanero, puede reconocer ese sello. Su taller está al fondo de la plaza.',[['Comprar en la plaza',()=>showShop('maela')],['Seguir explorando',()=>{}]]);return;}
  if(state.branch==='depot'){say('Maela','Yo me quedaré con las familias. Sigue los avisos antes de que desaparezcan.');return;}
@@ -237,6 +248,10 @@ if(id==='register'){
  if(state.flags.custodian){say('La compuerta abierta','El registro confirma traslados hacia el Monasterio de Ceniza. Elara necesita verlo.',[['Volver a la plaza',()=>travel('plaza')]]);return;}
  const intro=()=>{syncValdaraEvidence(state,true);save();say('El Custodio de la compuerta','Al tocar el registro, la piedra despierta. Ordan señala dos ruedas: cerrarlas apagan al guardián. Sus golpes se anuncian antes de caer. Puedes cerrar ambas ruedas o derrotarlo con tus ataques.',[['Enfrentar al Custodio',()=>startBattle('custodian')],['Volver a prepararme al taller',()=>travel('taller')]]);};
  if(!state.flags.searched){const q=await skillCheck('Buscar',4,3,12);if(!q)return;state.flags.searched=true;state.flags.conduitHint=q.ok;save();say('Bajo el río',q.text+'\n\n'+(q.ok?'Encuentras el conducto defectuoso antes de retirar el registro. Podrás golpearlo para interrumpir una carga.':'Las notas de Darien siguen junto al registro: indican las dos ruedas de cierre. Ordan te explicará el conducto cuando se ilumine.'),[['Retirar el registro',intro]]);}else intro();return;
+}
+if(booksEdition&&state.place==='bosque'){
+ if(id==='echo')return riverStory().proof();
+ if(id==='supplies')return riverStory().cart();
 }
 if(id==='echo'){
  if(state.flags.forest){say('El bosque vuelve a respirar','El foco bajo las raíces está apagado. Puedes subir hacia el carro o cruzar el puente y seguir el sendero hasta la hornacina.');return;}
@@ -474,6 +489,11 @@ function enterMonastery(){
    say('Elara','Antes de acercarnos a la tapia, volvamos al carro del bosque. La orden de entrega puede ayudarnos a reconocer el lugar.',[['Volver al sendero',()=>{}]]);
    return;
   }
+  if(!state.book2.c03&&!state.book2.ending){
+   state.book2.route||='base';
+   state.book2.c03={version:1,status:'pending',beat:null,exterior:true};
+   save();offerC03();return;
+  }
   travel('explanada');return;
  }
  if(!state.flags.monasteryEntered){state.flags.monasteryEntered=true;state.level=Math.max(3,state.level);heroProfile=window.CenizasEquipment.profile(R,character,state);state.hp=heroProfile.max;state.spells=heroProfile.spells;note('Llegaste al Monasterio de Ceniza. Nivel 3: habla con Sereth y busca información sobre Darien.');}
@@ -597,7 +617,7 @@ let bellApproachOffered=false;
 function clearEnemyPreviews(){for(const group of scene?.enemyPreviews||[])group.destroy(true);if(scene)scene.enemyPreviews=[];}
  function previewName(e){return e.enemyName|| (e.kind==='ash'?'Guardián de ceniza':e.kind==='sentinel'?'Centinela':'Eco del murmullo');}
 function drawEnemyPreviews(){if(!scene)return;clearEnemyPreviews();const list=forestEncounters.filter(e=>e.visible&&e.place===state.place&&!state.flags[e.flag]);for(const e of list){const p=Nav.safe(rooms[state.place],{x:e.x,y:e.y}),kind=['sentinel','ash'].includes(e.kind)?'forest-sentinel':'forest-echo',group=scene.add.container(p.x,p.y),halo=scene.add.ellipse(0,24,140,42,0x100d18,.6).setStrokeStyle(2,0xe89b6d,.55),sprite=scene.add.image(0,0,kind).setFrame(kind==='forest-sentinel'?'__BASE':'idle').setOrigin(.5,.95).setDisplaySize(125,125),badge=scene.add.text(0,-108,'⚔ ENEMIGO VISIBLE',{fontFamily:'system-ui',fontSize:'11px',fontStyle:'bold',color:'#ffe3b0',backgroundColor:'#17222add',padding:{left:7,right:7,top:4,bottom:4},stroke:'#17222a',strokeThickness:3}).setOrigin(.5),label=scene.add.text(0,-136,previewName(e),{fontFamily:'system-ui',fontSize:'13px',color:'#ffe3b0',stroke:'#17222a',strokeThickness:4}).setOrigin(.5),hit=scene.add.zone(0,-30,180,200).setInteractive({useHandCursor:true});hit.on('pointerdown',()=>{if(Math.hypot(scene.hero.x-p.x,scene.hero.y-p.y)<=180&&Nav.clear(rooms[state.place],scene.hero,{x:p.x,y:p.y}))revealEncounter(e);else toast('Acércate al enemigo visible para enfrentarlo.');});group.add([halo,sprite,badge,label,hit]);group.setDepth(p.y+30);scene.tweens.add({targets:[halo,badge],alpha:.55,duration:850,yoyo:true,repeat:-1});scene.enemyPreviews.push(group);}}
-function checkForestEncounter(sc){if(state.place==='montana'&&!state.flags.bellCinemaSeen&&!bellApproachOffered&&Math.hypot(sc.hero.x-690,sc.hero.y-535)<155){bellApproachOffered=true;mountainVoice();return true;}const e=forestEncounters.find(e=>e.place===state.place&&!state.flags[e.flag]&&Math.hypot(sc.hero.x-e.x,sc.hero.y-e.y)<e.radius);if(!e)return false;revealEncounter(e);return true;}
+function checkForestEncounter(sc){if(state.place==='montana'&&!state.flags.bellCinemaSeen&&!bellApproachOffered&&Math.hypot(sc.hero.x-690,sc.hero.y-535)<155){bellApproachOffered=true;mountainVoice();return true;}const e=forestEncounters.find(e=>(!booksEdition||e.id!=='roots')&&e.place===state.place&&!state.flags[e.flag]&&Math.hypot(sc.hero.x-e.x,sc.hero.y-e.y)<e.radius);if(!e)return false;revealEncounter(e);return true;}
 function revealEncounter(e){if(encounterBusy||battle||modal()||state.flags[e.flag])return;
  if(advancedForest&&e.id==='bosque-willow-spirit'){
   say(e.title,e.text,[['Enfrentar al Espíritu del sauce',()=>startBattle(e.kind,e)],['Retroceder',()=>{state.position=Nav.safe(rooms.bosque,{x:1490,y:535});scene.enter();save();}]]);return;
@@ -616,7 +636,7 @@ if(!practice&&(kind==='j04'&&canPilotJ04()||advancedForest&&state.place==='bosqu
  startJ04Pilot(kind,encounter);return;
 }autoOnce=false;const checkpoint=JSON.parse(JSON.stringify(state));delete checkpoint.checkpoint;checkpoint.combat=null;state.checkpoint=checkpoint;battle=kind==='coro'?new window.CenizasUmbralBattle(heroProfile,state):new R.Battle(kind,heroProfile,state);battle.hero.playableId=character?.playableId||null;if(encounter){battle.s.encounter=encounter;battle.setVariant?.(encounter.variant,encounter);}prepareSideBattle(battle);battle.s.practice=!!practice;battle.s.targetId ||= battle.enemy.id;state.combat=battle.s;stop();$('battle').hidden=false;document.body.classList.add('fighting');autoAt=performance.now()+1000;window.CenizasBattleVisuals.reset();renderBattle();save();showCombatRolls('Iniciativa');}
  function canPilotJ04(){
- return pilotJ04&&J04&&state.place==='bosque'&&!state.book2?.j04Closure;
+ return pilotJ04&&J04&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&state.place==='bosque'&&!state.book2?.j04Closure;
 }
 function drawJ04Preview(){
  scene.j04Preview?.destroy();
@@ -779,7 +799,7 @@ async function finishBattle(){if(!battle?.s.result)return;const s=battle.s;if(s.
  state.hp=battle.hero.hp;state.spells=s.spells;state.potions=s.potions;state.pi=s.pi??state.pi;state.blockStreak=s.blockStreak??state.blockStreak;state.techsUsed=s.techsUsed??state.techsUsed;state.elaraHP=s.units.find(u=>u.id==='elara')?.hp??state.elaraHP;state.allyHP=Object.fromEntries(s.units.filter(u=>u.team==='party'&&u.id!=='hero').map(u=>[u.id,u.hp]));state.allyHP.elara=state.elaraHP;state.combat=null;delete state.checkpoint;battle=null;$('battle').hidden=true;document.body.classList.remove('fighting');
  if(s.kind==='j04'&&!state.book2?.j04Closure){
   const foci=s.j04Foci;
-  state.book2={...state.book2,j04Closure:{version:1,victory:foci.length===2?'foci':'damage',foci:{ceramica:foci.includes('ceramica')?'isolated':'open',pizarra:foci.includes('pizarra')?'isolated':'open'},artStatus:'provisional'},c03:{version:1,status:'pending',beat:null}};
+  state.book2={...state.book2,j04Closure:{version:1,victory:foci.length===2?'foci':'damage',foci:{ceramica:foci.includes('ceramica')?'isolated':'open',pizarra:foci.includes('pizarra')?'isolated':'open'},artStatus:'provisional'},...(!booksEdition?{c03:{version:1,status:'pending',beat:null}}:{})};
   state.position={...C03_RETURN};
   item('Amuleto del foco');note('J04: el Nudo se deshizo y dejó un amuleto de foco.');
   scene.enter();
@@ -792,15 +812,25 @@ async function finishBattle(){if(!battle?.s.result)return;const s=battle.s;if(s.
  if(s.kind==='custodian'){state.flags.custodian=true;if(!state.flags.c02Seen){state.flags.c02Pending=true;state.flags.forestUnlocked=false;}syncValdaraEvidence(state);item('Abrazadera de compuerta');state.level=2;heroProfile=window.CenizasEquipment.profile(R,character,state);state.hp=heroProfile.max;state.spells=heroProfile.spells;state.potions++;note('Nivel 2. Recuperaste el registro, 15 Brasas y una poción.');say('La guardia elige','La compuerta se detiene. El registro nombra a Darien y al Monasterio de Ceniza. Alcanzas nivel 2: aumentan tus PG y capacidades. Puedes repartir los nuevos puntos en la hoja de personaje.',[['Volver con Elara',()=>travel('plaza')],['Revisar nivel 2',()=>sheet()]]);}
  if(s.kind==='whisper'&&s.encounter&&s.encounter.flag!=='forest'&&s.encounter.flag!=='infirmaryEcho'){state.flags[s.encounter.flag]=true;state.elaraHP=Math.max(1,state.elaraHP);item('Residuo frío · '+s.encounter.id);note('Foco apagado: '+s.encounter.title+'. No reaparecerá al regresar.');say('Elara','El eco dependía de ese fragmento. Ya no resuena: podemos seguir. Conservas un residuo frío.',[['Continuar por el sendero',()=>{}]]);}
  if(s.kind==='whisper'&&s.encounter?.flag==='infirmaryEcho'){state.flags.infirmaryEcho=true;state.elaraHP=Math.max(1,state.elaraHP);note('Aislaste el eco de la enfermería. El conducto de la campana ya está accesible.');say('Darien','La voz se ha callado. Ahora desconecten la campana: Avisaré a Ordan para que traiga el plano.',[['Volver al mecanismo',()=>{}]]);}
- if(s.kind==='whisper'&&(!s.encounter||s.encounter.flag==='forest')){state.flags.forest=true;state.elaraHP=Math.max(1,state.elaraHP);await forestBell();item('Residuo del bosque');note('Elara y el protagonista despejaron juntos el primer sendero. La campana dobló sola en el bosque.');say('Elara','Cuando intentó repetir mi voz, ya estabas a mi lado. Esa cosa no puede inventar un recuerdo. Pero no lo está. Y yo sigo aquí. La campana dobla sola… esa no es la campana del monasterio. Es más vieja. El monasterio está al otro lado del bosque.',[['Ver el camino',()=>{}],['Revisar el diario',journal]]);}
+ if(s.kind==='whisper'&&(!s.encounter||s.encounter.flag==='forest')){state.flags.forest=true;
+ if(booksEdition&&s.encounter?.id==='fresno'){
+  state.book2.ash='combat';item('Residuo frío');note('El foco del fresno queda aislado. Revisa el carro.');hud();say('Elara','Ya no sube harina. Podemos abrir la caja.');return;
+ }
+ state.elaraHP=Math.max(1,state.elaraHP);await forestBell();item('Residuo del bosque');note('Elara y el protagonista despejaron juntos el primer sendero. La campana dobló sola en el bosque.');say('Elara','Cuando intentó repetir mi voz, ya estabas a mi lado. Esa cosa no puede inventar un recuerdo. Pero no lo está. Y yo sigo aquí. La campana dobla sola… esa no es la campana del monasterio. Es más vieja. El monasterio está al otro lado del bosque.',[['Ver el camino',()=>{}],['Revisar el diario',journal]]);}
  hud();save();if(lootText)toast(lootText);}
 function c03Pending(){
  const record=state.book2?.c03;
- return state.place==='bosque'&&!state.flags.monasteryEntered&&state.book2?.j04Closure&&record?.version===1&&record.status==='pending';
+ return state.place==='bosque'&&!state.flags.monasteryEntered&&(state.book2?.j04Closure||(booksEdition&&record?.exterior))&&record?.version===1&&record.status==='pending';
 }
 function finishC03(watched){
  if(!c03Pending())return;
- state.book2.c03={version:1,status:watched?'completed':'skipped'};
+ const exterior=state.book2.c03.exterior;
+ state.book2.c03={version:1,status:watched?'completed':'skipped',exterior};
+ if(exterior){
+  note('Las voces quedaron atrás. '+riverStory().summary());
+  if(!encounterBusy)travel('explanada');
+  return;
+ }
  state.position={...C03_RETURN};
  scene.enter();
  note('C03: el eco se apagó al dejar el claro. Elara preguntará quién dio la orden de entrega.');
@@ -812,17 +842,25 @@ async function playC03(replay=false){
  try{
   await window.CenizasPrologue.playC03({
    character,withIria:state.flags.iriaJoined===true,
+   exterior:!!state.book2.c03.exterior,defeated:!!state.book2.j04Closure,
+   outcome:booksEdition?riverStory().summary():'',
    hasOrder:state.items.includes('Orden de entrega al monasterio'),
    startAt:replay?0:state.book2.c03.beat,
    onBeat:beat=>{if(!replay&&c03Pending()){state.book2.c03.beat=beat;save();}},
    onComplete:watched=>{if(!replay)finishC03(watched);}
   });
  }catch(error){console.error('C03',error);toast('No se pudo reproducir la escena. Puedes reintentar u omitirla.');}
- finally{encounterBusy=false;if(!replay&&c03Pending())offerC03();else (replay||$('interact').disabled?$('journal'):$('interact')).focus();}
+ finally{encounterBusy=false;if(!replay&&state.book2?.c03?.exterior&&!c03Pending())travel('explanada');else if(!replay&&c03Pending())offerC03();else (replay||$('interact').disabled?$('journal'):$('interact')).focus();}
 }
 function offerC03(){
  if(!c03Pending()||battle||encounterBusy||modal()||!characterReady())return;
  const resume=Number.isInteger(state.book2.c03.beat);
+ if(state.book2.c03.exterior){
+  say('Las voces no saben responder',riverStory().summary()+' Elara despliega la orden frente a la tapia.',[
+   [resume?'Reanudar C03':'Ver C03 · Las voces no saben responder',()=>playC03()],
+   ['Omitir C03 y bajar a las huertas',()=>finishC03(false)]
+  ]);return;
+ }
  say(resume?'Las voces no saben responder':'El Nudo se deshace',
   resume?'El grupo espera en el sendero firme. Puedes retomar la escena o seguir hacia el mirador.':
    'Los focos dejan de vibrar. Entre las raíces queda un amuleto tibio; el sendero al monasterio sigue abierto.',
@@ -1156,15 +1194,15 @@ save=function(){originalSaveForTelemetry();if(state?.flags?.custodian&&!state.fl
  const j04Anchor=['j04','El Nudo de los Susurros · opcional',C03_RETURN.x,C03_RETURN.y];
  exitSpots.add('j04');
  const priorJ04Spots=spots;
- spots=function(){const entries=priorJ04Spots();if(state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure)entries.push(j04Anchor.slice());
+ spots=function(){const entries=priorJ04Spots();if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)entries.push(j04Anchor.slice());
   if(advancedForest&&state.place==='bosque')entries.push(['forestRoots','Raíces del puente',1040,667]);return entries;};
  const priorJ04Objective=objective;
- objective=function(){if(state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure)return 'Bosque: escucha el Nudo o continúa al monasterio';return priorJ04Objective();};
+ objective=function(){if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)return 'Bosque: escucha el Nudo o continúa al monasterio';return priorJ04Objective();};
  const priorJ04MissionTarget=missionTargetId;
- missionTargetId=function(){if(state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure)return 'j04';return priorJ04MissionTarget();};
+ missionTargetId=function(){if(state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure)return 'j04';return priorJ04MissionTarget();};
  const priorJ04Interact=interact;
  interact=async function(id){
-  if(id==='j04'&&state.place==='bosque'&&state.flags.forest&&!state.book2?.j04Closure){
+  if(id==='j04'&&state.place==='bosque'&&state.flags.forest&&(!booksEdition||state.flags.supplies&&!state.book2.c03)&&!state.book2?.j04Closure){
    say('El Nudo de los Susurros','Dos focos sostienen una maraña de raíces: cerámica y pizarra. El Nudo anuncia sus barridos antes de atacar. Puedes aislar ambos focos o vencerlo con tus golpes.',[['Enfrentar al Nudo',()=>startBattle('j04')],['Continuar al mirador',()=>{}]]);return;
   }
   if(advancedForest&&id==='forestRoots'&&state.place==='bosque'){
