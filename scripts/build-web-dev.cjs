@@ -85,6 +85,9 @@ for (const file of [
   'lab.css',
   'lab.js',
   'poses.js',
+  ...[...tracked]
+    .filter((file) => /^web-dev\/pixel\/enemy-[a-z-0-9]+\.png$/.test(file))
+    .map((file) => path.basename(file)),
   ...['cael', 'eiren', 'soren', 'kaira', 'vesper', 'nimra', 'elara', 'maela', 'ordan', 'nilo'].map(
     (id) => id + '-poses.png',
   ),

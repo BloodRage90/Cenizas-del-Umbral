@@ -682,7 +682,7 @@ function drawJ04Preview(){
  scene.willowPreview?.destroy();scene.willowPreview=null;
  if(advancedForest&&state.place==='bosque'&&!state.flags.willowSpirit&&!battle){
   const encounter=forestEncounters.find(e=>e.id==='bosque-willow-spirit');
-  const sprite=scene.willowPreview=J04.visibleEnemy(scene,Nav,rooms.bosque,{x:encounter.x,y:encounter.y},'forest-willow');
+  const sprite=scene.willowPreview=J04.visibleEnemy(scene,Nav,rooms.bosque,{x:encounter.x,y:encounter.y},booksPixel?'pixel-enemy-willow-spirit':'forest-willow');
   sprite.setInteractive({useHandCursor:true}).on('pointerdown',()=>{
    if(Math.hypot(scene.hero.x-sprite.x,scene.hero.y-sprite.y)<=145&&Nav.clear(rooms.bosque,scene.hero,sprite))revealEncounter(encounter);
    else toast('Acércate al sauce para enfrentarlo.');
@@ -690,7 +690,7 @@ function drawJ04Preview(){
  }
  if(!canPilotJ04()||!state.flags.forest||battle)return;
  $('scene').dataset.j04='visible';
- const sprite=scene.j04Preview=J04.visibleEnemy(scene,Nav,rooms.bosque);
+ const sprite=scene.j04Preview=J04.visibleEnemy(scene,Nav,rooms.bosque,J04.anchor,booksPixel?'pixel-enemy-j04':'forest-echo');
  sprite.setInteractive({useHandCursor:true});
  sprite.on('pointerdown',()=>{
   if(Math.hypot(scene.hero.x-J04.anchor.x,scene.hero.y-J04.anchor.y)>155||
@@ -964,8 +964,15 @@ class CampaignScene extends Phaser.Scene{
  }
   applyHeroSprite(c=character){if(!this.hero)return;const v=HV?.profile?.(c||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1],accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4',raceFeature:'round',genderFeature:'sash',mark:'shield'};const key=this.ensureHeroWalkVariant(v);this.prepareHeroTexture(key);const texture=this.textures.get(key),meta=texture?.__heroFrames||{columns:5,rows:4};if(this.textures.exists(key)&&this.hero.texture.key!==key){this.hero.setTexture(key,0);this.hero.walkFrame=0;this.hero.walkDistance=0;this.hero.walkIdle=0;}this.hero.walkColumns=meta.columns;this.hero.walkRows=meta.rows;this.hero.walkStride=14;this.hero.walkCycle=v.walkLoop||[1,2,3,4];this.hero.walkRest=v.walkRest??0;this.hero.walkDirections=v.walkDirections||null;this.hero.walkContacts=v.walkContacts||[1,3];this.hero.walkMirroredDirections=v.mirroredDirections||[];this.hero.walkSynthetic=Boolean(texture?.__heroWalkSynthetic);this.hero.walkDirectional=true;this.hero.heroProfile=v;const silhouette=v.silhouette||[1,1];this.hero.setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkBaseScaleX=this.hero.scaleX;this.hero.walkBaseScaleY=this.hero.scaleY;this.hero.setRotation(0);this.hero.setFlipX(false);this.hero.clearTint?.();this.heroAura??=this.add.graphics();this.heroFeatures??=this.add.graphics();this.heroMark??=this.add.graphics();const x=this.hero.x,y=this.hero.y,hex=h=>Phaser.Display.Color.HexStringToColor(h||'#d9b56c').color,raceAccent=hex(v.raceAccent||v.accent);this.heroAura.clear().lineStyle(2,raceAccent,.28).strokeEllipse(0,-54,62*silhouette[0],80*silhouette[1]).setPosition(x,y).setDepth(y-.25);this.heroFeatures.clear().setVisible(false);this.heroMark.clear().setVisible(false);}
  preload(){
-  if(booksPixel)for(const id of [...Object.values(pixelCast),'elara','maela','ordan','nilo'])
-   this.load.spritesheet('books-pixel-'+id,'../pixel/'+id+'.png',{frameWidth:48,frameHeight:56});
+  if(booksPixel){
+   this.pixelCast=pixelCast;
+   for(const id of [...Object.values(pixelCast),'elara','maela','ordan','nilo']){
+    for(const suffix of ['','-poses'])this.load.spritesheet('books-pixel-'+id+suffix,'../pixel/'+id+suffix+'.png',{frameWidth:48,frameHeight:56});
+   }
+   for(const id of ['j04','custodian','sentinel','echo','whisper',...forestEncounters.filter(e=>['lindero','bosque','molino','embarcadero','taller','criptas'].includes(e.place)).map(e=>e.variant)]){
+    this.load.spritesheet('pixel-enemy-'+id,'../pixel/enemy-'+id+'.png',{frameWidth:64,frameHeight:64});
+   }
+  }
   if(pilotJ04||state.combat?.j04Scene)this.load.image('j04-elara-combat','elara-combat.webp');
   if(advancedForest||state.combat?.forestAdvanced)this.load.image('forest-willow','enemies/willow-spirit.png');
   if(consolidated||state.combat?.sceneProfile==='campaign'){
@@ -1032,7 +1039,8 @@ CampaignScene.prototype.create=function(){originalSceneCreate.call(this);this.en
 CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally){
   useBooksWalk(this.ally,'elara',110);
   for(const npc of this.npcs||[]){
-   if(['maela','ordan','nilo'].includes(npc.npcId)&&npc.setTexture){useBooksWalk(npc,npc.npcId,110);npc.baseScaleX=npc.scaleX;npc.baseScaleY=npc.scaleY;}
+   const spriteId=npc.npcId==='courier'?'nilo':npc.npcId;
+   if(['maela','ordan','nilo'].includes(spriteId)&&npc.setTexture){useBooksWalk(npc,spriteId,110);npc.baseScaleX=npc.scaleX;npc.baseScaleY=npc.scaleY;}
   }
  }drawJ04Preview();};
 CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};

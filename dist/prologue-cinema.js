@@ -50,6 +50,11 @@
       hero:{file:hero.walkFile,grid:hero.walkGrid,row:hero.directions.down.row,column:hero.walkRest},
       elara:{file:'elara-walk.webp',grid:[4,4],row:0,column:1}
     };
+    if(window.CenizasWebDev?.isBooksPixel?.()){
+      const actor={guardia:'cael',explorador:'eiren',tejedor:'soren',berserker:'kaira',sombra:'vesper',arcanista:'nimra'}[character?.playableId];
+      if(actor)sources.hero={file:'../pixel/'+actor+'.png',grid:[8,4],row:0,column:0};
+      sources.elara={file:'../pixel/elara.png',grid:[8,4],row:0,column:0};
+    }
     if(withIria)sources.iria={file:'npc-atlas.webp',grid:[2,2],row:1,column:1};
     return Object.fromEntries(await Promise.all(Object.entries(sources).map(async ([kind,{file,grid,row,column}])=>{
       const image=new Image();

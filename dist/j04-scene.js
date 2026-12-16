@@ -175,6 +175,30 @@
           ];
         }),
     );
+    const pixelPoses = new Set();
+    if (scene.pixelCast) {
+      for (const [id, name] of Object.entries({
+        hero: scene.pixelCast[battle.hero.playableId],
+        elara: 'elara',
+        ordan: 'ordan',
+      })) {
+        const key = 'books-pixel-' + name + '-poses';
+        if (!actors[id] || !scene.textures.exists(key)) continue;
+        poses[id]?.destroy();
+        poses[id] = scene.add
+          .sprite(0, 0, key, 0)
+          .setOrigin(0.5, 52 / 56)
+          .setDisplaySize(94, 110)
+          .setVisible(false);
+        pixelPoses.add(id);
+      }
+      const enemyKey = 'pixel-enemy-' + (battle.s.encounter?.variant || battle.s.kind);
+      if (scene.textures.exists(enemyKey))
+        actors.enemy
+          .setTexture(enemyKey, 0)
+          .setOrigin(0.5, 60 / 64)
+          .setDisplaySize(124, 124);
+    }
     const clock = new Timeline(
       saved?.clock?.runId || crypto.randomUUID(),
       settle,
@@ -604,7 +628,49 @@
           .setAlpha(unit?.hp > 0 ? 1 : 0.34);
         if (id === 'hero' || id === 'elara') motion.frame(actor, dx, dy, dt);
         else if (consolidated && actor.npcId) allies.step(actor, dx, dy, dt);
-        if (poses[id]) {
+        const pixelEnemy = id === 'enemy' && actor.texture?.key?.startsWith('pixel-enemy-');
+        if (pixelPoses.has(id) || pixelEnemy) {
+          const acting = actor === active || assisting;
+          const struck = impact && actor === target;
+          const pose =
+            unit?.hp <= 0
+              ? 4
+              : struck
+                ? action.input?.kind === 'block'
+                  ? 2
+                  : 3
+                : acting && combo
+                  ? 5
+                  : acting && swing
+                    ? magic
+                      ? 1
+                      : 0
+                    : unit?.guard || (acting && action?.value === 'guard')
+                      ? 2
+                      : -1;
+          const frame =
+            pose === 4
+              ? 7
+              : reduced || !action
+                ? 4
+                : Math.max(0, Math.min(7, Math.floor((8 * age) / marks.end)));
+          if (pixelEnemy) {
+            const row = pose < 0 ? 0 : pose + 1;
+            actor.setFrame(
+              row * 8 +
+                (row === 0 ? (reduced ? 0 : Math.floor(clock.state.time / 140) % 8) : frame),
+            );
+            actor.setFlipX(bases.hero.x > point.x);
+          } else {
+            actor.setVisible(pose < 0);
+            poses[id]
+              .setVisible(pose >= 0)
+              .setFrame(Math.max(0, pose) * 8 + frame)
+              .setFlipX(bases.enemy.x < point.x)
+              .setPosition(point.x, point.y)
+              .setDepth(point.y);
+          }
+        } else if (poses[id]) {
           const animated =
             (actor === active || assisting) &&
             swing &&
