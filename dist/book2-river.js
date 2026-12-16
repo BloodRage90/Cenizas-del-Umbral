@@ -125,7 +125,7 @@
         );
         hud();
       }
-      if (b.route) return say('Orden de entrega', summary());
+      if (b.route) return b.water ? say('Orden de entrega', summary()) : chooseBank();
       say(
         'Elara',
         'Un arco con tres rayas. Guardemos la orden. Oigo tres golpes en el muelle y hay viajeros junto a la rueda rota. Solo nos dará tiempo a una parada.',
@@ -191,6 +191,9 @@
       if (route === 'sealed') item('Fragmento aislado para Ordan');
       note(summary());
       refresh();
+      chooseBank();
+    }
+    function chooseBank() {
       say(
         'Elara',
         summary() +

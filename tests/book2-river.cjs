@@ -37,6 +37,8 @@ for (const [path, route, wagon] of [
     state = JSON.parse(JSON.stringify(state));
     open().cart();
     choose(path);
+    state = JSON.parse(JSON.stringify(state));
+    open().cart();
     choose([+wagon]);
     assert.equal(state.book2.water, wagon ? 'high' : 'low');
     state = JSON.parse(JSON.stringify(state));
