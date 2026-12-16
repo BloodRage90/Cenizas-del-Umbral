@@ -1035,7 +1035,7 @@ CampaignScene.prototype.applyHeroSprite=function(c=character){
   useBooksWalk(this.hero,pixelCast[c.playableId],110);
 };
 const originalSceneCreate=CampaignScene.prototype.create,originalSceneEnter=CampaignScene.prototype.enter,originalSceneUpdate=CampaignScene.prototype.update;
-CampaignScene.prototype.create=function(){originalSceneCreate.call(this);this.environment=window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
+CampaignScene.prototype.create=function(){originalSceneCreate.call(this);if(booksEdition&&!this.failed)this.riverLayers=window.CenizasRiverLayers.create(this);this.environment=window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
 CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally){
   useBooksWalk(this.ally,'elara',110);
   for(const npc of this.npcs||[]){
@@ -1043,7 +1043,7 @@ CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHero
    if(['maela','ordan','nilo'].includes(spriteId)&&npc.setTexture){useBooksWalk(npc,spriteId,110);npc.baseScaleX=npc.scaleX;npc.baseScaleY=npc.scaleY;}
   }
  }drawJ04Preview();};
-CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
+CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);this.riverLayers?.update(state.place,t);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
 $('interact').onclick=()=>scene?.nearest&&interact(scene.nearest.id);$('journal').onclick=journal;$('bag').onclick=inventory;$('quest').onclick=map;$('character').onclick=inventory;
 $('battle-log').onclick=()=>paper('Tiradas del encuentro','<div class="logs">'+battle.s.history.slice(-30).map(t=>`<p>${esc(t)}</p>`).join('')+'</div>');
 $('control-mode').onclick=()=>{state.elaraMode=elaraAutomatic()?'manual':'auto';autoOnce=false;stop();autoAt=performance.now()+2000;renderBattle();save();};$('tactic').onchange=e=>{state.tactic=e.target.value;save();};$('auto').onclick=()=>{if(battle?.actor.id==='elara'&&!elaraBusy){autoOnce=true;renderBattle();autoAt=performance.now()+1800;}};

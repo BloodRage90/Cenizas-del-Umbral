@@ -334,3 +334,8 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .preview-character-stage.approved-combat-preview .preview-impact-sparks{display:none!important;}
 @keyframes approvedCombatPreviewCycle{0%,20%{background-position:0 0}25%,45%{background-position:20% 0}50%,70%{background-position:40% 0}75%,100%{background-position:60% 0}}
 @media(prefers-reduced-motion:reduce){.simple-card-art::after,.preview-character-stage.pixel-combat.approved-combat-preview .preview-player-sprite.pixel-sprite.approved-combat-sprite{animation:none;background-position:0 0}}
+
+.simple-creator .simple-archetype:focus-visible{outline:3px solid #ffd88f;outline-offset:4px}
+.simple-creator .simple-archetype[aria-pressed=true]{border-color:var(--simple-accent);box-shadow:inset 0 -4px var(--simple-accent)}
+.simple-creator .simple-archetype[aria-pressed=true] .simple-card-icon{background:var(--simple-accent);color:#152a25;border-radius:50%}
+@media(prefers-reduced-motion:reduce){.simple-creator *{transition:none!important;animation:none!important}}
