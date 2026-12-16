@@ -11,7 +11,13 @@ state.place='bosque';const count=notes;ctx.enterMonastery();assert.equal(notes,c
 ctx.booksEdition=true;state.place="bosque";
 ctx.enterMonastery();assert.equal(state.place,'bosque','la orden es necesaria para bajar');
 state.items.push('Orden de entrega al monasterio');state.level=2;delete state.flags.monasteryEntered;
-ctx.enterMonastery();assert.equal(state.place,'explanada');
+let offered=0;
+ctx.save=()=>{};
+ctx.offerC03=()=>{offered++;};
+ctx.riverStory=()=>({summary:()=>''});
+vm.runInContext(source.slice(source.indexOf('function c03Pending(){'),source.indexOf('async function playC03(')),ctx);
+ctx.enterMonastery();assert.equal(offered,1);assert(ctx.c03Pending());assert.equal(state.place,'bosque');
+ctx.finishC03(false);assert.equal(state.book2.c03.status,'skipped');assert.equal(state.place,'explanada');
 ctx.bookTwoEnding();options[0][1]();assert.equal(state.book2.ending.marker,'arch-three-lines');
 const endingNotes=notes;ctx.bookTwoEnding();options[0][1]();assert.equal(notes,endingNotes);
 assert.equal(state.level,2);assert.equal(state.flags.monasteryEntered,undefined);

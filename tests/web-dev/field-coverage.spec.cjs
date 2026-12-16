@@ -10,7 +10,8 @@ const field = Array.from(
 if (field.length !== 17) throw Error('Revisar catálogo de campo ' + field.length);
 const key = 'cenizas-web-dev:consolidated:cenizas-campaign-v2';
 const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
-for (const encounter of field)
+const chest = { id: 'chest-guardian', place: 'lindero', flag: 'chestDefeated', x: 800, y: 340 };
+for (const encounter of [...field, chest])
   test('17.C campo · ' + encounter.id, async ({ page }, info) => {
     test.setTimeout(180000);
     test.skip(info.project.name !== 'desktop', 'Matriz controlada de escritorio');
@@ -51,6 +52,9 @@ for (const encounter of field)
             level: flags.monasteryEntered ? 3 : 2,
             flags,
             items: [],
+            pi: 5,
+            blockStreak: 0,
+            chestLuck: e.id === 'chest-guardian' ? 4 : undefined,
             potions: 2,
             gold: 12,
             log: [],
@@ -61,7 +65,8 @@ for (const encounter of field)
     );
     await page.goto('/game/chapter.html');
     await expect(page.locator('#loading')).toBeHidden();
-    await page.keyboard.down('ArrowRight');
+    if (encounter === chest) await page.locator('#interact').click();
+    else await page.keyboard.down('ArrowRight');
     await expect(page.locator('#story')).toBeVisible();
     await page.keyboard.up('ArrowRight');
     await page.getByRole('button', { name: /^Enfrentar/ }).click({ timeout: 15000 });
@@ -74,15 +79,28 @@ for (const encounter of field)
     expect(first.noBoard).toBe(true);
     expect(first.scenePlacement).toBeTruthy();
 
-    const after = first;
+    await expect(panel).toContainText('Débil a');
+    await expect(panel).toContainText('Resiste');
+    await panel.getByRole('button', { name: 'Resonancia · 2 PI' }).click();
+    await expect(panel).toContainText('Resonancia preparada');
+    const after = (await read(page)).combat;
+    expect(after.forestResonance).toBe(true);
     await page.reload();
     await expect(panel).toBeVisible();
     const restored = (await read(page)).combat;
+    expect(restored.forestResonance).toBe(true);
     expect(restored.encounter.id).toBe(encounter.id);
     expect(restored.units.map((u) => u.hp)).toEqual(after.units.map((u) => u.hp));
     await panel.getByRole('button', { name: 'Reanudar encuentro' }).click();
     const end = panel.getByRole('button', { name: 'Terminar turno' });
     const won = panel.getByRole('button', { name: 'Continuar', exact: true });
+    await end.click();
+    await panel.getByRole('button', { name: /Juramento gemelo/ }).click();
+    await expect.poll(async () => (await read(page)).combat.techsUsed).toContain('elaraCombo');
+    if (!(await won.isVisible())) {
+      await expect(end.or(won)).toBeVisible();
+      if (await end.isVisible()) await end.click();
+    }
     for (let turn = 0; turn < 15; turn++) {
       await expect(attack.or(won)).toBeVisible();
       if (await won.isVisible()) break;
@@ -95,7 +113,7 @@ for (const encounter of field)
     await won.click();
     await expect.poll(async () => (await read(page)).flags[encounter.flag]).toBe(true);
     const reward = await read(page);
-    expect(reward.gold).toBe(17);
+    expect(reward.gold).toBe(encounter === chest ? 22 : 17);
     expect(reward.combat).toBeNull();
     await page.reload();
     await expect(page.locator('#loading')).toBeHidden();

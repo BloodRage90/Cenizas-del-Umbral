@@ -19,8 +19,13 @@ for(const encounter of encounters){
  const restored=new R.Battle('whisper',R.profile(),{combat:b.s});assert.equal(restored.s.encounter.flag,encounter.flag);
 }
 // Use the real trigger selector to verify completed foci never fire again.
-const ctx={state:{place:'lindero',flags:{}},forestEncounters:encounters,count:0};ctx.revealEncounter=e=>{ctx.count++;ctx.state.flags[e.flag]=true};
+const ctx={booksEdition:false,state:{place:'lindero',flags:{}},forestEncounters:encounters,count:0};ctx.revealEncounter=e=>{ctx.count++;ctx.state.flags[e.flag]=true};
 vm.createContext(ctx);vm.runInContext(code.slice(code.indexOf('function checkForestEncounter('),code.indexOf('function revealEncounter(')),ctx);
 for(const e of encounters.filter(e=>e.place==='lindero')){assert(ctx.checkForestEncounter({hero:e}));assert(!ctx.checkForestEncounter({hero:e}));}
 assert.equal(ctx.count,2);assert(!ctx.state.flags.forest);
+ctx.state.place='bosque';ctx.booksEdition=true;
+const root=encounters.find(e=>e.id==='roots');
+assert(!ctx.checkForestEncounter({hero:root}),'B02 es una prueba narrativa');
+ctx.booksEdition=false;
+assert(ctx.checkForestEncounter({hero:root}),'se conserva el encuentro de 17.C');
 console.log('PASS: forest routes, monastery bend, reachable ambushes, one-time triggers, E02 stats, focus alternative and saved combat.');
