@@ -83,6 +83,29 @@ const rooms={
  [[329,240],[375,225],[333,155],[280,111],[220,93],[194,124],[250,157],[298,198]]
  ],spots:[['echo','Voz entre raíces',460,400],['supplies','Carro abandonado',600,550],['tracks','Huellas de la Vigilia',270,150],['ranger','Iria · guardabosques',665,622],['trail','Mirador del monasterio',1400,435],['embarcadero','Bajar al embarcadero',1480,805],['lindero','Lindero · Valdara ↓',430,730]]}
 };
+const dryForest=rooms.bosque;
+function drawCrossing(sc){
+ sc.crossing?.destroy();sc.crossing=null;
+ if(!booksEdition)return;
+ const high=state.book2.water==='high';
+ rooms.bosque=window.CenizasRiver.terrain(dryForest,high);
+ if(state.place==='bosque'&&high){
+  const g=sc.crossing=sc.add.graphics().setDepth(1);
+  g.fillStyle(0x245465,.94).fillRect(958,605,53,82);
+  for(let i=0;i<10;i++)g.fillStyle(0x98d1c4,.72).fillRect(960+(i*17)%28,608+i*8,17,2);
+  const line=rooms.bosque.polys.at(-1).map(([x,y])=>({x,y}));
+  g.fillStyle(0x574736).fillPoints(line,true);
+  for(let i=0;i<19;i++){
+   const x=905+9*i,y=573+Math.max(0,954-x,x-1006)*1.28;
+   g.fillStyle(i%2?0xb5a077:0x918768).fillRoundedRect(x-10,y-10,21,21,5);
+   g.fillStyle(0xd6c59c).fillRect(x-8,y-9,13,2);
+  }
+ }
+ if(state.place==='explanada'){
+  const g=sc.crossing=sc.add.graphics().setDepth(1);
+  for(const y of [392,449])g.fillStyle(0x594f3c).fillRect(504,y,64,9).fillStyle(0xd8be89).fillRect(506,y,60,4);
+ }
+}
 const waySigns={explanada:{at:[930,750],text:'La losa lleva a la tapia de las huertas. El sendero de vuelta baja al mirador.'},montana:{at:[505,845],text:'↙ Monasterio.\n↗ Sigue el sendero de piedra hasta la entrada en la montaña.'},antesala:{at:[920,810],text:'↓ Sendero de la montaña.\n↑ Puerta del Umbral.'},umbral:{at:[925,810],text:'↓ Antesala.\n↑ Piedra ancla y conductores.'},capilla:{at:[950,780],text:'↓ Patio del monasterio.\n↑ Capilla y campanas del sello.'},enfermeria:{at:[1120,710],text:'← Camas y zona de atención.\n↗ Plataforma de la campana.\n↘ Umbral abierto hacia el patio.'},monasterio:{at:[1000,690],text:'↖ Enfermería: arco del claustro izquierdo.\n↑ Sereth recibe a los viajeros en el patio.\n← Novicio: pregunta por Darien.\n↗ Archivo: puerta grande del fondo.\n→ Capilla: puerta iluminada con vitral y campana, al extremo derecho.\n↓ Regreso al mirador y al bosque.'},archivo:{at:[1220,780],text:'Archivo de la Vigilia.\nConserva el orden de los libros.\n→ Salida al patio.'},molino:{at:[320,835],text:'↙ Embarcadero y Tovin.\n↗ Molino y carga: sigue el sendero de la garganta. Hay ecos en el camino.'},embarcadero:{at:[1040,530],text:'↗ Bosque de los Susurros: sube por el camino.\n← Tovin y el embarcadero.\n↓ Descanso. Más abajo: sendero a la garganta del molino.'},lindero:{at:[780,590],text:'↙ Valdara: sigue el camino de regreso.\n↗ Claro de Iria: atraviesa el lindero. Los fragmentos de campana pueden atraer ecos.\n↖ Cofre: entra al claro por el desvío de la derecha y bordea las raíces.'},plaza:{at:[920,755],text:'↙ Taller de Ordan: puerta bajo el toldo azul, en la parte baja izquierda.\n↖ Bosque: sigue el sendero de piedra hacia el arco entre los árboles, arriba a la izquierda.\n← Puente de Valdara: acceso de regreso.'},taller:{at:[855,620],text:'← Ordan y zona de descanso.\n↙ Escalera a las criptas, junto al fondo del taller.\n→ Salida a la plaza.'},criptas:{at:[930,690],text:'← Puesto de la Vigilia.\n↖ Registro y compuerta.\n→ Escalera de regreso al taller.'},bosque:{at:[720,618],text:'↙ Abajo: regreso al Lindero de Valdara y, después, a la plaza.\n↖ Voz entre raíces y carro abandonado: sube por la senda de piedra.\n↗ Arriba a la derecha: camino al monasterio, pasando el puente y Bren. Acércate al mirador y elige «Continuar al monasterio».\n↖ Arriba a la izquierda: raíces, carro y huellas; esa senda no lleva al monasterio.\n↘ Abajo a la derecha, después del puente: embarcadero de la Vigilia.'}};
 const residents={montana:[['ordanChapel',1,410,885]],antesala:[['ordanChapel',1,595,585]],umbral:[['ordanChapel',1,640,685],['serethFinal',0,1030,600]],capilla:[['serethChapel',0,760,365],['mara',0,770,260],['ordanChapel',1,590,480],['darienChapel','darien',630,610]],enfermeria:[['darien','darien',540,435],['nurse',0,440,435],['attendant','darien',720,350],['patientA','darien',525,335],['patientB','darien',825,295],['patientC','darien',985,305]],monasterio:[['sereth',0,880,390],['novice',2,550,500]],embarcadero:[['boatman',2,800,580]],plaza:[['maela',0,520,610],['depot',2,1100,650]],taller:[['ordan',1,620,540]],criptas:[['guard','elara',530,615]],bosque:[['ranger',3,665,622]]};
 const villagers={courier:{name:'Nilo · mensajero',place:'plaza',route:[[620,790],[750,800]],color:0xb8d6ff,text:'Llevo cartas de una punta a otra de la plaza. Últimamente devuelven sobres diciendo que sus destinatarios nunca existieron.',after:'Maela me pidió que guarde una copia de cada carta. Esta vez no van a desaparecer todos los nombres.'},apprentice:{name:'Tessa · aprendiz',place:'taller',route:[[700,620],[825,590]],color:0xffd49c,text:'Ordan dice que una campana recuerda todos sus golpes. Yo creo que esta recuerda algo que quisiera olvidar.',after:'Por fin puedo trabajar sin escuchar esa voz en el conducto. Gracias por ayudar a Ordan.'},pilgrim:{name:'Bren · peregrino',place:'bosque',route:[[1190,755],[1240,742]],color:0xd8c3ed,text:'Iba al monasterio, pero escuché a mi madre llamarme desde el río. Murió hace diez años. Prefiero esperar aquí.',after:'Ya no oigo esa voz. Iria tenía razón: el camino es más seguro que cualquier atajo.'}};
@@ -99,6 +122,7 @@ spots=function(){
  const entries=exteriorSpots();
  if(state.place!=='explanada'||!scene?.hero)return entries;
  const upper=scene.hero.y<425;
+ entries.push(['jump','Saltar el canal',536,upper?395:451]);
  return entries.filter(([id])=>upper?!['bosque','subirLosa'].includes(id):!['bajarLosa','b06'].includes(id));
 };
 const baseSpots=spots;spots=function(){const entries=baseSpots();const key=state.place+':'+(character?.race||'Humano');const locations={plaza:['racialSecret','Hendidura tras la fuente',650,560],bosque:['racialSecret','Secreto entre las raíces',570,520],monasterio:['racialSecret','Piedra de los ocho relatos',600,420]};const at=locations[state.place];if(at&&!state.flags.racialSecrets?.includes(key))entries.push(at);const classSpots={Guerrero:{plaza:['classVerbEmbate','Pared agrietada · Embate',720,650],taller:['classVerbEmbate','Atajo de servicio · Embate',780,650]},Pícaro:{bosque:['classVerbRegistro','Marcas ocultas · Registro',520,540],lindero:['classVerbRegistro','Trampa cubierta · Registro',640,500]},Mago:{archivo:['classVerbDiscernir','Glifo sellado · Discernir',680,430],monasterio:['classVerbDiscernir','Piedra arcana · Discernir',760,450]}};const classAt=classSpots[character?.class]?.[state.place];if(classAt&&!state.flags[classAt[0]])entries.push(classAt);if(state.flags.extraChest&&state.place==='lindero'&&!state.flags.extraChestOpened)entries.push(['extraChest','Cofre oculto',720,460]);return entries;};
@@ -157,6 +181,7 @@ function riverStory(){
   fight:()=>startBattle('whisper',{id:'fresno',flag:'forest',enemyName:'Eco del murmullo',x:600,y:550})});
 }
 async function interact(id){if(!ready||battle||encounterBusy||modal())return;
+if(state.place==='explanada'&&id==='jump'){crossExteriorLedge(scene.hero.y>=425,true);return;}
 if(state.place==='explanada'&&id==='subirLosa'){crossExteriorLedge(true);return;}
 if(state.place==='explanada'&&id==='bajarLosa'){crossExteriorLedge(false);return;}
 if(state.place==='explanada'&&id==='b06'){bookTwoEnding();return;}
@@ -499,10 +524,11 @@ function enterMonastery(){
  if(!state.flags.monasteryEntered){state.flags.monasteryEntered=true;state.level=Math.max(3,state.level);heroProfile=window.CenizasEquipment.profile(R,character,state);state.hp=heroProfile.max;state.spells=heroProfile.spells;note('Llegaste al Monasterio de Ceniza. Nivel 3: habla con Sereth y busca información sobre Darien.');}
  travel('monasterio');
 }
-function crossExteriorLedge(up){
+function crossExteriorLedge(up,jump=false){
+ const x=jump?536:768;
  const map=rooms.explanada;
  const landing=Nav.surfaceTransition(map,scene.hero,{
-  takeoff:{x:768,y:up?451:395},landing:{x:768,y:up?395:451},radius:58
+  takeoff:{x,y:up?451:395},landing:{x,y:up?395:451},radius:58
  });
  if(!landing)return;
  stop();encounterBusy=true;
@@ -513,6 +539,13 @@ function crossExteriorLedge(up){
   scene.enter();
  };
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+ if(jump){
+  const from={x:scene.hero.x,y:scene.hero.y};
+  scene.tweens.addCounter({from:0,to:1,duration:420,onUpdate:t=>{
+   const u=t.getValue();
+   scene.hero.setPosition(from.x+(landing.x-from.x)*u,from.y+(landing.y-from.y)*u-144*u*(1-u));
+  },onComplete:finish});return;
+ }
  scene.tweens.add({targets:scene.hero,x:landing.x,y:landing.y,duration:280,ease:'Sine.easeInOut',onComplete:finish});
 }
 
@@ -935,7 +968,7 @@ class CampaignScene extends Phaser.Scene{
  if(!state.flags.intro&&!battle&&state.place==='plaza'){state.flags.intro=true;save();plazaArrival().catch(error=>{console.error('plazaArrival',error);encounterBusy=false;});}}
   resize(){this.cameras.main.setZoom(Math.max(.82,Math.min(1.3,Math.max(this.scale.width/1536,this.scale.height/1024))));stop();}
  enter(){
-   const key=state.place,r=rooms[key];if(!r)return;
+   drawCrossing(this);const key=state.place,r=rooms[key];if(!r)return;
    if(!this.textures.exists(key)){if(this._loadingPlace===key)return;this._loadingPlace=key;this.load.image(key,sceneAsset(r.img));this.load.once('complete',()=>{this._loadingPlace=null;this.enter();});this.load.start();return;}
    stop();dressHero();this.bg.setTexture(state.place);const safe=Nav.safe(r,state.position),p=[safe.x,safe.y];state.position=safe;this.follower=new Motion.Follower(safe.x,safe.y);this.ally.setPosition(safe.x,safe.y);this.hero.setPosition(...p).setDepth(safe.y);publishFoot(safe);this.cameras.main.centerOn(...p);this.chestProp?.destroy();this.signProp?.destroy();this.encounterSprite?.destroy();clearEnemyPreviews();this.labels.forEach(x=>x.destroy());this.cues?.destroy();this.cues=window.CenizasInteractionCues.create(this);this.npcs.forEach(x=>x.destroy());this.bellQuiet=!!state.flags.captivesFreed;this.npcs=stagedCast().map(([id,frame,x,y])=>{const n=NPCs.create(this,id,x,y,frame).setInteractive({useHandCursor:true});if(id==='mara')n.setTint(0xaddcff).setAlpha(state.flags.chapelRevealed?.18:.48);if(id==='attendant'&&state.place==='enfermeria'){n.route=[[720,350],[850,390],[920,335]];n.waypoint=1;n.pause=1200;}n.npcId=id;n.baseScaleX=n.scaleX;n.baseScaleY=n.scaleY;n.on('pointerdown',()=>{if(Math.hypot(this.hero.x-n.x,this.hero.y-n.y)<=115&&Nav.clear(r,this.hero,n))interact(id);else toast('Acércate por el sendero para conversar.');});return n;});for(const [id,v]of Object.entries(villagers)){if(v.place!==state.place)continue;const [x,y]=v.route[0],n=NPCs.create(this,id,x,y).setInteractive({useHandCursor:true});n.npcId=id;n.waypoint=1;n.pause=1000;n.route=v.route;n.baseScaleX=n.scaleX;n.baseScaleY=n.scaleY;n.on('pointerdown',()=>{if(Math.hypot(this.hero.x-n.x,this.hero.y-n.y)<115&&Nav.clear(r,this.hero,n))interact(id);else toast('Acércate para conversar.');});this.npcs.push(n);}this.labels=spots().filter(p=>p[0]==='elara'||exitSpots.has(p[0])||this.npcs.some(n=>n.npcId===p[0])).map(([id,label,x,y])=>{const t=this.add.text(x,y-40,label,{fontFamily:'Georgia',fontSize:'14px',color:'#eee8d5',stroke:'#203329',strokeThickness:3}).setOrigin(.5).setDepth(2000).setAlpha(.85).setVisible(false).setInteractive({useHandCursor:true});t.npcId=id;t.on('pointerdown',()=>{const target=this.npcs.find(n=>n.npcId===id)||{x,y};if(Math.hypot(this.hero.x-target.x,this.hero.y-target.y)<=130&&Nav.clear(r,this.hero,target))interact(id);});return t;});if(state.place==='molino'){const cp=rooms.molino.spots.find(x=>x[0]==='millCargo');this.chestProp=this.add.image(cp[2],cp[3],'chest').setOrigin(.5,.84).setDisplaySize(125,105).setDepth(cp[3]).setInteractive({useHandCursor:true});this.chestProp.on('pointerdown',()=>interact('millCargo'));if(state.flags.millRecovered)this.chestProp.setTint(0x888888);}if(state.place==='embarcadero'){this.chestProp=this.add.image(1230,505,'chest').setOrigin(.5,.84).setDisplaySize(135,115).setDepth(505).setInteractive({useHandCursor:true});this.chestProp.on('pointerdown',()=>interact('cargo'));}if(state.place==='lindero'){this.chestProp=this.add.image(800,340,'chest').setOrigin(.5,.84).setDisplaySize(160,135).setDepth(340).setInteractive({useHandCursor:true});if(state.flags.chestOpened)this.chestProp.setTint(0x858575);this.chestProp.on('pointerdown',()=>interact('chest'));const label=this.labels.find(t=>t.npcId==='chest');if(label&&state.flags.chestOpened)label.setText('✓ Cofre vacío');}const sign=waySigns[state.place];this.signProp=this.add.image(...sign.at,'trail-sign').setOrigin(.5,.94).setDisplaySize(104,126).setDepth(sign.at[1]).setInteractive({useHandCursor:true});this.layoutLabels();this.signProp.on('pointerdown',()=>{if(Math.hypot(this.hero.x-sign.at[0],this.hero.y-sign.at[1])<=135)interact('signpost');else toast('Acércate al poste para leer las direcciones.');});this.ally.setVisible(!!state.flags.elara).setInteractive({useHandCursor:true});this.ally.removeAllListeners('pointerdown');this.ally.on('pointerdown',()=>{if(Math.hypot(this.hero.x-this.ally.x, this.hero.y-this.ally.y)<115)interact('elara');});drawEnemyPreviews();hud();save();}
  layoutLabels(){

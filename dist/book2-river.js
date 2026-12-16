@@ -191,7 +191,24 @@
       if (route === 'sealed') item('Fragmento aislado para Ordan');
       note(summary());
       refresh();
-      say('Elara', summary());
+      say(
+        'Elara',
+        summary() +
+          ' Los surcos acaban en una pasarela rota. El desagüe está lleno de ramas. Podemos liberar las losas o subir por la grava.',
+        [
+          ['Despejar el desagüe', () => channel('low')],
+          ['Limpiar el carril alto', () => channel('high')],
+        ],
+      );
+      function channel(level) {
+        b.water = level;
+        note(
+          level === 'low'
+            ? 'El cauce bajó y dejó las losas al aire.'
+            : 'El agua cubre el rebaje. La grava firme rodea el paso por arriba.',
+        );
+        refresh();
+      }
     }
     function summary() {
       return (
@@ -209,5 +226,34 @@
     }
     return { proof, cart, summary };
   }
+  // La grava conecta las dos orillas por encima del rebaje inundable.
+  river.terrain = function (room, high) {
+    if (!high) return room;
+    return {
+      ...room,
+      polys: [
+        ...room.polys,
+        [
+          [885, 623],
+          [945, 552],
+          [1020, 552],
+          [1090, 670],
+          [1065, 690],
+          [997, 593],
+          [962, 593],
+          [914, 638],
+        ],
+      ],
+      blockedPolys: [
+        ...(room.blockedPolys || []),
+        [
+          [959, 601],
+          [1010, 601],
+          [1010, 699],
+          [959, 699],
+        ],
+      ],
+    };
+  };
   root.CenizasRiver = river;
 })(typeof window === 'undefined' ? module.exports : window);

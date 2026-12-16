@@ -489,7 +489,7 @@ for (const books of [false, true])
         await interact(page, 'Carro abandonado');
         await choice(page, 'Envolver el foco con el paño').click();
         await choice(page, 'Seguir explorando').click();
-        await choice(page, 'Continuar').click();
+        await choice(page, 'Despejar el desagüe').click();
         expect((await read(page)).flags.forest).toBe(true);
       }
       await walkRoute(page, [

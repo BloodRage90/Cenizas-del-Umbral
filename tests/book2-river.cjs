@@ -37,6 +37,8 @@ for (const [path, route, wagon] of [
     state = JSON.parse(JSON.stringify(state));
     open().cart();
     choose(path);
+    choose([+wagon]);
+    assert.equal(state.book2.water, wagon ? 'high' : 'low');
     state = JSON.parse(JSON.stringify(state));
     open().cart();
     assert.equal(options, undefined);
@@ -51,3 +53,25 @@ for (const [path, route, wagon] of [
     assert.equal(state.potions, 2);
   });
 }
+test('B04 · la crecida corta las losas y abre un paso de ida y vuelta', () => {
+  const nav = require('../dist/navigation.js');
+  const text = require('node:fs').readFileSync('dist/chapter.js', 'utf8');
+  const room = require('node:vm').runInNewContext(
+    '(' + text.split('const rooms=')[1].split('\n};')[0] + '\n})',
+  ).bosque;
+  const high = CenizasRiver.terrain(room, true);
+  const low = CenizasRiver.terrain(room, false);
+  assert(nav.walkable(low, 980, 644));
+  assert(!nav.walkable(high, 980, 644));
+  assert(!nav.walkable(low, 980, 571));
+  const route = [
+    [900, 630],
+    [953, 572],
+    [1009, 572],
+    [1077, 681],
+  ].map(([x, y]) => ({ x, y }));
+  for (let i = 1; i < route.length; i++) {
+    assert(nav.clear(high, route[i - 1], route[i]));
+    assert(nav.clear(high, route[i], route[i - 1]));
+  }
+});
