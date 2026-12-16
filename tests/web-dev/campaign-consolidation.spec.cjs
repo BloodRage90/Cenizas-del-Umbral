@@ -90,6 +90,7 @@ async function clearPrompt(page, read) {
 }
 
 async function walk(page, waypoints, read = save) {
+  await expect(page.locator('#joystick')).toBeVisible();
   const box = await page.locator('#joystick').boundingBox();
   const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   for (const [x, y] of waypoints) {
@@ -340,6 +341,8 @@ for (const books of [false, true])
       await choice(page, /Pedir que permanezcan juntos/).click();
       await choice(page, 'Tirar dados').click();
       await choice(page, 'Continuar').click();
+      if (books && (await read(page)).flags.statement === 'pending')
+        await choice(page, 'Ofrecer una firma reservada').click();
       await choice(page, /Buscar a Ordan/).click();
       await expect(page.locator('#interact')).toHaveText('Ordan');
       await page.locator('#interact').click({ timeout: 10000 });
