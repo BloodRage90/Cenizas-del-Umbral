@@ -1014,7 +1014,7 @@ CampaignScene.prototype.create=function(){originalSceneCreate.call(this);this.en
 CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally){
   useBooksWalk(this.ally,'elara',110);
   for(const npc of this.npcs||[]){
-   if(['maela','ordan','nilo'].includes(npc.npcId)&&npc.setTexture)useBooksWalk(npc,npc.npcId,110);
+   if(['maela','ordan','nilo'].includes(npc.npcId)&&npc.setTexture){useBooksWalk(npc,npc.npcId,110);npc.baseScaleX=npc.scaleX;npc.baseScaleY=npc.scaleY;}
   }
  }drawJ04Preview();};
 CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};

@@ -14,6 +14,6 @@ window.CenizasNPCs=(()=>{
   }
   n.npcId=id;n.npcSpeed=52;n.npcStride=n.npcSpeed/8;n.baseScaleX=n.scaleX;n.baseScaleY=n.scaleY;n.setDepth(y);return n;
  }
- function step(n,dx,dy,dt=16){const d=Math.hypot(dx,dy);if(n.npcRow===undefined)return false;n.npcDistance=(n.npcDistance||0)+d;const frame=d>.001?n.npcRow*4+Math.floor(n.npcDistance/(n.npcStride||6.5))%4:n.npcRow*4;if(d>.001)n.setFlipX(dx<-.01);if(n.npcFrame!==frame){n.setFrame(frame);n.npcFrame=frame;return true;}return false;}
+ function step(n,dx,dy,dt=16){if(n.walkColumns===8&&n.texture?.key?.startsWith('books-pixel-'))return window.CenizasLocomotion.frame(n,dx,dy,dt);const d=Math.hypot(dx,dy);if(n.npcRow===undefined)return false;n.npcDistance=(n.npcDistance||0)+d;const frame=d>.001?n.npcRow*4+Math.floor(n.npcDistance/(n.npcStride||6.5))%4:n.npcRow*4;if(d>.001)n.setFlipX(dx<-.01);if(n.npcFrame!==frame){n.setFrame(frame);n.npcFrame=frame;return true;}return false;}
  return {register,create,step,rows};
 })();
