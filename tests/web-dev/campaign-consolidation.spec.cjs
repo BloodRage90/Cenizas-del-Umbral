@@ -296,222 +296,271 @@ async function resolveChapel(page, read) {
   expect((await read(page)).flags.chapelWon).toBe(true);
 }
 
-test('Juego nuevo completa Valdara, el Bosque y el Monasterio', async ({ page }, info) => {
-  test.skip(
-    !['desktop', 'mobile-390'].includes(info.project.name),
-    'Recorridos dirigidos en escritorio y móvil vertical',
-  );
-  test.setTimeout(info.project.name === 'desktop' ? 960000 : 480000);
-  page.setDefaultTimeout(15000);
-  const start = Date.now();
-  await page.goto('/');
-  await page.locator('#consolidated-link').click();
-  await page.waitForURL(/\/game\/(?:index\.html)?$/);
-  await page.waitForLoadState('load');
-  await choice(page, 'Juego nuevo').click();
-  await choice(page, 'Continuar al creador').click();
-  const creator = page.locator('#sheet-frame').contentFrame();
-  await creator.locator('[data-simple-archetype="guardia"]').click();
-  await creator.locator('#simple-start').click();
-  await page.getByRole('button', { name: 'Conversar con Elara' }).click();
-  await choice(page, /Mostrar la carta sellada/).click();
-  await choice(page, /Sí\. Dice que mi nombre/).click();
-  await choice(page, /Iré a buscarlo/).click();
-  await choice(page, /Acercarme a la puerta/).click();
-  await page.locator('#continue-adventure').click();
-  await choice(page, 'Saltar').or(choice(page, 'Explorar la plaza')).first().waitFor();
-  if (await choice(page, 'Saltar').isVisible()) await choice(page, 'Saltar').click();
-  await choice(page, 'Explorar la plaza').click();
-  await expect(page.locator('#interact')).toHaveText('Maela');
-  await page.locator('#interact').click();
-  await choice(page, /Proteger a los testigos/).click();
-  await choice(page, /Pedir que permanezcan juntos/).click();
-  await choice(page, 'Tirar dados').click();
-  await choice(page, 'Continuar').click();
-  await choice(page, /Buscar a Ordan/).click();
-  await expect(page.locator('#interact')).toHaveText('Ordan');
-  await page.locator('#interact').click();
-  await choice(page, 'Prepararme para el encuentro').click();
-  await choice(page, 'Comenzar').click();
-  await expect(page.locator('#place')).toContainText(/taller/i);
-  await expect(page.locator('#battle')).toBeHidden();
-  if (info.project.name === 'mobile-390') await action(page, 'Cerrar válvula').tap();
-  else await action(page, 'Cerrar válvula').click();
-  await expect.poll(async () => (await save(page)).combat?.valve).toBe(true);
-  await page.reload();
-  await action(page, 'Reanudar encuentro').click();
-  expect((await save(page)).combat.valve).toBe(true);
-  await action(page, 'Terminar turno').click();
-  await winBattle(page);
-  await action(page, 'Continuar').click();
-  await choice(page, 'Bajar a las criptas').click();
-  await expect(page.locator('#place')).toHaveText('Las criptas del río');
-  await approach(page, 'Puesto de la Vigilia', 530, 615);
-  await interact(page, 'Puesto de la Vigilia');
-  await choice(page, 'Hablar de Darien y los desaparecidos').click();
-  await choice(page, 'Continuar').click();
-  const serpent = choice(page, /Enfrentar a Serpiente de vidrio/);
-  await approach(page, 'Registro y compuerta', 790, 545, serpent);
-  const dice = choice(page, 'Tirar dados');
-  const register = page.locator('#interact');
-  try {
-    await register.click({ timeout: 2000 });
-  } catch (error) {
-    if (error.name !== 'TimeoutError' || !(await serpent.isVisible())) throw error;
-  }
-  await expect(serpent.or(dice)).toBeVisible();
-  if (await serpent.isVisible()) {
-    await serpent.click();
-    await winBattle(page);
-    await action(page, 'Continuar').click();
-    await choice(page, 'Continuar por el sendero').click();
-    await approach(page, 'Registro y compuerta', 790, 545);
-    await interact(page, 'Registro y compuerta');
-  }
-  await dice.click();
-  await choice(page, 'Continuar').click();
-  await choice(page, 'Retirar el registro').click();
-  await choice(page, 'Enfrentar al Custodio').click();
-  await action(page, 'Cerrar rueda').click();
-  await action(page, 'Terminar turno').click();
-  await action(page, 'Cerrar rueda').click();
-  await action(page, 'Continuar').click();
-  await choice(page, 'Volver con Elara').click();
-  await page.locator('.story-stage').getByRole('button', { name: 'Saltar' }).click();
-  await choice(page, 'Ver la secuencia de la plaza').click();
-  const cinema = page.locator('#cinematic-c02');
-  for (let beat = 0; beat < 4; beat++) {
-    await cinema.getByRole('button', { name: 'Continuar' }).click();
-  }
-  await choice(page, 'Partir al bosque').click();
-  await expect(page.locator('#place')).toHaveText('Lindero de Valdara');
-  expect((await save(page)).flags).toMatchObject({
-    workshop: true,
-    custodian: true,
-    c02Seen: true,
-  });
-  await approach(page, 'Mojón de crecida', 280, 827);
-  await interact(page, 'Mojón de crecida');
-  await choice(page, 'Marcar el nivel').click();
-  await approach(page, 'Cabo en el saliente', 330, 792);
-  await interact(page, 'Cabo en el saliente');
-  await choice(page, 'Pedir ayuda a Elara').click();
-  await approach(page, 'Orilla firme', 397, 755);
-  await interact(page, 'Orilla firme');
-  await choice(page, 'Cruzar el Lindero').click();
-  expect((await save(page)).book2.b01Crossing).toEqual({ phase: 'complete', method: 'elara' });
-  const duration = Date.now() - start;
-  info.annotations.push({
-    type: 'duración',
-    description: 'Juego nuevo → cruce B01: ' + duration + ' ms',
-  });
-  console.log('Juego nuevo → cruce B01 (' + info.project.name + '): ' + duration + ' ms');
-  await walk(page, [[390, 730]]);
-  await interact(page, 'Muesca seca');
-  await choice(page, 'Escuchar con el diapasón').click();
-  await walk(page, [[399, 756]]);
-  await approach(page, 'Entrada de la senda alta', 393, 738);
-  await interact(page, 'Entrada de la senda alta');
-  await choice(page, 'Tomar la senda alta').click();
-  if (await choice(page, 'Continuar').isVisible()) await choice(page, 'Continuar').click();
-  await walk(page, [
-    [375, 760],
-    [445, 710],
-    [525, 680],
-    [665, 616],
-    [770, 574],
-    [900, 507],
-    [1050, 425],
-    [1150, 363],
-    [1220, 309],
-    [1260, 265],
-    [1300, 240],
-  ]);
-  await interact(page, 'Claro de Iria');
-  await expect(page.locator('#place')).toHaveText('Bosque de los Susurros');
+for (const books of [false, true])
+  test(
+    books
+      ? 'Juego nuevo cierra el Libro II en las huertas'
+      : 'Juego nuevo completa Valdara, el Bosque y el Monasterio',
+    async ({ page }, info) => {
+      test.skip(
+        !['desktop', 'mobile-390'].includes(info.project.name),
+        'Recorridos dirigidos en escritorio y móvil vertical',
+      );
+      test.setTimeout(info.project.name === 'desktop' ? 960000 : 480000);
+      page.setDefaultTimeout(15000);
+      const start = Date.now();
+      const read = books
+        ? (page) =>
+            page.evaluate(() =>
+              JSON.parse(localStorage.getItem('cenizas-web-dev:books:cenizas-campaign-v2')),
+            )
+        : save;
+      const walkRoute = (page, points) => walk(page, points, read);
+      await page.goto('/');
+      await page.locator(books ? '#books-link' : '#consolidated-link').click();
+      await page.waitForURL(/\/game\/(?:index\.html)?$/);
+      await page.waitForLoadState('load');
+      await choice(page, 'Juego nuevo').click();
+      await choice(page, 'Continuar al creador').click();
+      const creator = page.locator('#sheet-frame').contentFrame();
+      await creator.locator('[data-simple-archetype="guardia"]').click();
+      await creator.locator('#simple-start').click();
+      await page.getByRole('button', { name: 'Conversar con Elara' }).click();
+      await choice(page, /Mostrar la carta sellada/).click();
+      await choice(page, /Sí\. Dice que mi nombre/).click();
+      await choice(page, /Iré a buscarlo/).click();
+      await choice(page, /Acercarme a la puerta/).click();
+      await page.locator('#continue-adventure').click();
+      await choice(page, 'Saltar').or(choice(page, 'Explorar la plaza')).first().waitFor();
+      if (await choice(page, 'Saltar').isVisible()) await choice(page, 'Saltar').click();
+      await choice(page, 'Explorar la plaza').click();
+      await expect(page.locator('#interact')).toHaveText('Maela');
+      await page.locator('#interact').click();
+      await choice(page, /Proteger a los testigos/).click();
+      await choice(page, /Pedir que permanezcan juntos/).click();
+      await choice(page, 'Tirar dados').click();
+      await choice(page, 'Continuar').click();
+      await choice(page, /Buscar a Ordan/).click();
+      await expect(page.locator('#interact')).toHaveText('Ordan');
+      await page.locator('#interact').click();
+      await choice(page, 'Prepararme para el encuentro').click();
+      await choice(page, 'Comenzar').click();
+      await expect(page.locator('#place')).toContainText(/taller/i);
+      await expect(page.locator('#battle')).toBeHidden();
+      if (info.project.name === 'mobile-390') await action(page, 'Cerrar válvula').tap();
+      else await action(page, 'Cerrar válvula').click();
+      await expect.poll(async () => (await read(page)).combat?.valve).toBe(true);
+      await page.reload();
+      await action(page, 'Reanudar encuentro').click();
+      expect((await read(page)).combat.valve).toBe(true);
+      await action(page, 'Terminar turno').click();
+      await winBattle(page, read);
+      await action(page, 'Continuar').click();
+      await choice(page, 'Bajar a las criptas').click();
+      await expect(page.locator('#place')).toHaveText('Las criptas del río');
+      await approach(page, 'Puesto de la Vigilia', 530, 615);
+      await interact(page, 'Puesto de la Vigilia');
+      await choice(page, 'Hablar de Darien y los desaparecidos').click();
+      await choice(page, 'Continuar').click();
+      const serpent = choice(page, /Enfrentar a Serpiente de vidrio/);
+      await approach(page, 'Registro y compuerta', 790, 545, serpent);
+      const dice = choice(page, 'Tirar dados');
+      const register = page.locator('#interact');
+      try {
+        await register.click({ timeout: 2000 });
+      } catch (error) {
+        if (error.name !== 'TimeoutError' || !(await serpent.isVisible())) throw error;
+      }
+      await expect(serpent.or(dice)).toBeVisible();
+      if (await serpent.isVisible()) {
+        await serpent.click();
+        await winBattle(page, read);
+        await action(page, 'Continuar').click();
+        await choice(page, 'Continuar por el sendero').click();
+        await approach(page, 'Registro y compuerta', 790, 545);
+        await interact(page, 'Registro y compuerta');
+      }
+      await dice.click();
+      await choice(page, 'Continuar').click();
+      await choice(page, 'Retirar el registro').click();
+      await choice(page, 'Enfrentar al Custodio').click();
+      await action(page, 'Cerrar rueda').click();
+      await action(page, 'Terminar turno').click();
+      await action(page, 'Cerrar rueda').click();
+      await action(page, 'Continuar').click();
+      await choice(page, 'Volver con Elara').click();
+      await page.locator('.story-stage').getByRole('button', { name: 'Saltar' }).click();
+      await choice(page, 'Ver la secuencia de la plaza').click();
+      const cinema = page.locator('#cinematic-c02');
+      for (let beat = 0; beat < 4; beat++) {
+        await cinema.getByRole('button', { name: 'Continuar' }).click();
+      }
+      if (books) {
+        await choice(page, 'Buscar a Maela').click();
+        await interact(page, 'Maela');
+        await choice(page, 'Entregar la copia cotejada').click();
+        expect((await read(page)).flags.valdaraCopyDeposited).toBe(true);
+      }
+      await choice(page, 'Partir al bosque').click();
+      await expect(page.locator('#place')).toHaveText('Lindero de Valdara');
+      expect((await read(page)).flags).toMatchObject({
+        workshop: true,
+        custodian: true,
+        c02Seen: true,
+      });
+      await approach(page, 'Mojón de crecida', 280, 827);
+      await interact(page, 'Mojón de crecida');
+      await choice(page, 'Marcar el nivel').click();
+      await approach(page, 'Cabo en el saliente', 330, 792);
+      await interact(page, 'Cabo en el saliente');
+      await choice(page, 'Pedir ayuda a Elara').click();
+      await approach(page, 'Orilla firme', 397, 755);
+      await interact(page, 'Orilla firme');
+      await choice(page, 'Cruzar el Lindero').click();
+      expect((await read(page)).book2.b01Crossing).toEqual({ phase: 'complete', method: 'elara' });
+      const duration = Date.now() - start;
+      info.annotations.push({
+        type: 'duración',
+        description: 'Juego nuevo → cruce B01: ' + duration + ' ms',
+      });
+      console.log('Juego nuevo → cruce B01 (' + info.project.name + '): ' + duration + ' ms');
+      await walkRoute(page, [[390, 730]]);
+      await interact(page, 'Muesca seca');
+      await choice(page, 'Escuchar con el diapasón').click();
+      await walkRoute(page, [[399, 756]]);
+      await approach(page, 'Entrada de la senda alta', 393, 738);
+      await interact(page, 'Entrada de la senda alta');
+      await choice(page, 'Tomar la senda alta').click();
+      if (await choice(page, 'Continuar').isVisible()) await choice(page, 'Continuar').click();
+      await walkRoute(page, [
+        [375, 760],
+        [445, 710],
+        [525, 680],
+        [665, 616],
+        [770, 574],
+        [900, 507],
+        [1050, 425],
+        [1150, 363],
+        [1220, 309],
+        [1260, 265],
+        [1300, 240],
+      ]);
+      await interact(page, 'Claro de Iria');
+      await expect(page.locator('#place')).toHaveText('Bosque de los Susurros');
 
-  await walk(page, [
-    [530, 665],
-    [610, 630],
-    [625, 585],
-    [618, 548],
-    [568, 490],
-    [507, 437],
-    [460, 400],
-  ]);
-  if (!(await save(page)).flags.forest) {
-    await interact(page, 'Voz entre raíces');
-    await clearPrompt(page);
-  }
-  expect((await save(page)).flags.forest).toBe(true);
-  await walk(page, [
-    [507, 437],
-    [568, 490],
-    [618, 548],
-    [625, 585],
-    [640, 636],
-    [750, 640],
-    [823, 630],
-  ]);
-  await interact(page, /Nudo/);
-  await choice(page, 'Enfrentar al Nudo').click();
-  await choice(page, 'Yo controlo a Elara').click();
-  await action(page, 'Aislar foco de cerámica').click();
-  await action(page, 'Terminar turno').click();
-  await action(page, 'Aislar foco de pizarra').click();
-  await action(page, 'Continuar').click();
-  await choice(page, 'Omitir C03 y continuar al mirador').click();
-  await walk(page, [
-    [1040, 667],
-    [1080, 688],
-    [1160, 726],
-    [1290, 690],
-    [1390, 651],
-    [1500, 580],
-    [1490, 520],
-    [1450, 472],
-    [1400, 435],
-  ]);
-  await interact(page, 'Mirador del monasterio');
-  await choice(page, 'Continuar al monasterio').click();
-  await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
-  await page.reload();
-  await expect(page.locator('#loading')).toBeHidden();
-  const completed = await save(page);
-  expect(completed.flags).toMatchObject({ forest: true, monasteryEntered: true });
-  expect(completed.book2.c03.status).toBe('skipped');
-  expect(completed.items.filter((item) => item === 'Amuleto del foco')).toHaveLength(1);
-  console.log(
-    'Juego nuevo → Monasterio (' + info.project.name + '): ' + (Date.now() - start) + ' ms',
+      await walkRoute(page, [
+        [530, 665],
+        [610, 630],
+        [625, 585],
+        [618, 548],
+        [568, 490],
+        [507, 437],
+        [460, 400],
+      ]);
+      if (!(await read(page)).flags.forest) {
+        await interact(page, 'Voz entre raíces');
+        await clearPrompt(page, read);
+      }
+      expect((await read(page)).flags.forest).toBe(true);
+      await walkRoute(page, [
+        [507, 437],
+        [568, 490],
+        [618, 548],
+        [625, 585],
+      ]);
+      if (books) {
+        await interact(page, 'Carro abandonado');
+        await choice(page, 'Seguir explorando').click();
+      }
+      await walkRoute(page, [
+        [640, 636],
+        [750, 640],
+        [823, 630],
+      ]);
+      await interact(page, /Nudo/);
+      await choice(page, 'Enfrentar al Nudo').click();
+      await choice(page, 'Yo controlo a Elara').click();
+      await action(page, 'Aislar foco de cerámica').click();
+      await action(page, 'Terminar turno').click();
+      await action(page, 'Aislar foco de pizarra').click();
+      await action(page, 'Continuar').click();
+      await choice(page, 'Omitir C03 y continuar al mirador').click();
+      await walkRoute(page, [
+        [1040, 667],
+        [1080, 688],
+        [1160, 726],
+        [1290, 690],
+        [1390, 651],
+        [1500, 580],
+        [1490, 520],
+        [1450, 472],
+        [1400, 435],
+      ]);
+      await interact(page, 'Mirador del monasterio');
+      if (books) {
+        await choice(page, 'Bajar a las huertas').click();
+        await expect(page.locator('#place')).toHaveText('Explanada de las huertas');
+        await walkRoute(page, [[768, 451]]);
+        await interact(page, 'Subir a la losa');
+        await walkRoute(page, [[944, 333]]);
+        await interact(page, 'Comprobar la marca del arco');
+        await choice(page, 'Cerrar el Libro II').click();
+        await page.reload();
+        await expect(page.locator('#loading')).toBeHidden();
+        const end = await read(page);
+        expect(end.place).toBe('explanada');
+        expect(end.level).toBe(2);
+        expect(end.flags.monasteryEntered).toBeFalsy();
+        expect(end.book2.ending).toEqual({ version: 1, marker: 'arch-three-lines' });
+        expect(end.items.filter((item) => item === 'Orden de entrega al monasterio')).toHaveLength(
+          1,
+        );
+        expect(end.book2.c03.status).toBe('skipped');
+        console.log(
+          'Juego nuevo → cierre B06 (' + info.project.name + '): ' + (Date.now() - start) + ' ms',
+        );
+        return;
+      }
+      await choice(page, 'Continuar al monasterio').click();
+      await expect(page.locator('#place')).toHaveText('Monasterio de Ceniza · patio');
+      await page.reload();
+      await expect(page.locator('#loading')).toBeHidden();
+      const completed = await read(page);
+      expect(completed.flags).toMatchObject({ forest: true, monasteryEntered: true });
+      expect(completed.book2.c03.status).toBe('skipped');
+      expect(completed.items.filter((item) => item === 'Amuleto del foco')).toHaveLength(1);
+      console.log(
+        'Juego nuevo → Monasterio (' + info.project.name + '): ' + (Date.now() - start) + ' ms',
+      );
+      if (info.project.name !== 'desktop') return;
+      await investigateMonastery(page, save);
+      await rescueCaptives(page, save);
+      await walk(
+        page,
+        [
+          [810, 385],
+          [1000, 405],
+          [1120, 422],
+          [1260, 446],
+          [1410, 505],
+        ],
+        save,
+      );
+      await interact(page, 'Entrar a la capilla');
+      await expect(page.locator('#place')).toHaveText('Capilla de los nombres');
+      await resolveChapel(page, save);
+      await page.reload();
+      await expect(page.locator('#loading')).toBeHidden();
+      const finalSave = await read(page);
+      expect(finalSave.flags).toMatchObject({
+        archiveCompared: true,
+        captivesFreed: true,
+        chapelWon: true,
+      });
+      expect(finalSave.items.filter((item) => item === 'Núcleo frío')).toHaveLength(1);
+      console.log('Juego nuevo → cierre de Capilla: ' + (Date.now() - start) + ' ms');
+    },
   );
-  if (info.project.name !== 'desktop') return;
-  await investigateMonastery(page, save);
-  await rescueCaptives(page, save);
-  await walk(
-    page,
-    [
-      [810, 385],
-      [1000, 405],
-      [1120, 422],
-      [1260, 446],
-      [1410, 505],
-    ],
-    save,
-  );
-  await interact(page, 'Entrar a la capilla');
-  await expect(page.locator('#place')).toHaveText('Capilla de los nombres');
-  await resolveChapel(page, save);
-  await page.reload();
-  await expect(page.locator('#loading')).toBeHidden();
-  const finalSave = await save(page);
-  expect(finalSave.flags).toMatchObject({
-    archiveCompared: true,
-    captivesFreed: true,
-    chapelWon: true,
-  });
-  expect(finalSave.items.filter((item) => item === 'Núcleo frío')).toHaveLength(1);
-  console.log('Juego nuevo → cierre de Capilla: ' + (Date.now() - start) + ' ms');
-});
 
 async function openScenario(page, hero, scenario) {
   await page.goto('/');
