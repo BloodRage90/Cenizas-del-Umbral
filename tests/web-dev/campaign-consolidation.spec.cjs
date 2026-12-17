@@ -326,7 +326,8 @@ for (const [books, damage] of [
         : save;
       const walkRoute = (page, points) => walk(page, points, read);
       await page.goto('/');
-      await page.locator(books ? '#books-link' : '#consolidated-link').click();
+      const edition = damage ? '#books-pixel-link' : books ? '#books-link' : '#consolidated-link';
+      await page.locator(edition).click();
       await page.waitForURL(/\/game\/(?:index\.html)?$/);
       await page.waitForLoadState('load');
       await choice(page, 'Juego nuevo').click();

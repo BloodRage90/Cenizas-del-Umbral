@@ -1,4 +1,4 @@
-/* global Audio, AudioContext, MediaRecorder, Blob, localStorage, window, btoa */
+/* global AudioNode, Audio, AudioContext, MediaRecorder, Blob, localStorage, window, btoa */
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,10 +7,13 @@ const output = process.env.AV18_DIR;
 const points = {
   previa: ['plaza', 545, 745],
   valdara: ['plaza', 545, 745],
-  elara: ['bosque', 440, 728],
+  elara: ['bosque', 1375, 655],
+  bosque: ['bosque', 430, 730],
   normal: ['molino', 500, 720],
   j01: ['criptas', 790, 545],
   j04: ['bosque', 823, 630],
+  c01: ['plaza', 545, 745],
+  c02: ['plaza', 545, 745],
   c03: ['bosque', 1400, 435],
   b06: ['explanada', 768, 451],
 };
@@ -24,7 +27,7 @@ for (const [id, [place, x, y]] of Object.entries(points))
     await page.goto('/');
     await page.locator(id === 'previa' ? '#books-link' : '#books-pixel-link').click();
     await page.evaluate(
-      ({ id, place, x, y }) => {
+      ({ id, place, x, y, mix }) => {
         const prefix = 'cenizas-web-dev:books:';
         function put(k, v) {
           localStorage.setItem(prefix + k, JSON.stringify(v));
@@ -45,6 +48,10 @@ for (const [id, [place, x, y]] of Object.entries(points))
           level: id === 'j01' || place === 'plaza' ? 1 : 2,
           flags: {
             intro: true,
+            gateIntro: true,
+            marshHag: true,
+            valdaraCopyDeposited: true,
+            branchDone: true,
             combatTutorialSeen: true,
             workshop: true,
             guard: true,
@@ -72,12 +79,13 @@ for (const [id, [place, x, y]] of Object.entries(points))
           gold: 12,
         });
         put('cenizas-music-enabled', true);
+        put('cenizas-effects-volume', 0.42);
         localStorage.setItem(
           prefix + 'cenizas-music-preview-v1',
-          id === 'previa' ? 'production' : 'river',
+          id === 'previa' ? 'production' : mix,
         );
       },
-      { id, place, x, y },
+      { id, place, x, y, mix: process.env.AV18_MIX || 'river' },
     );
     // Tap the active soundtrack channels. Canvas and DOM are captured together via Chromium.
     await page.addInitScript(() => {
@@ -93,6 +101,22 @@ for (const [id, [place, x, y]] of Object.entries(points))
         await ctx.resume();
         const dest = ctx.createMediaStreamDestination();
         for (const channel of channels) ctx.createMediaElementSource(channel).connect(dest);
+        // Tap final Web Audio connections in their own contexts, retaining the game gains.
+        const connect = AudioNode.prototype.connect;
+        const taps = new Map();
+        window.effectEvents = 0;
+        AudioNode.prototype.connect = function (target, ...args) {
+          if (target === this.context.destination) {
+            if (!taps.has(this.context)) {
+              const tap = this.context.createMediaStreamDestination();
+              taps.set(this.context, tap);
+              ctx.createMediaStreamSource(tap.stream).connect(dest);
+            }
+            window.effectEvents++;
+            connect.call(this, taps.get(this.context));
+          }
+          return connect.call(this, target, ...args);
+        };
         const chunks = [];
         const recorder = new MediaRecorder(dest.stream, { mimeType: 'audio/webm' });
         recorder.ondataavailable = (e) => chunks.push(e.data);
@@ -134,15 +158,47 @@ for (const [id, [place, x, y]] of Object.entries(points))
       times.push(frame.metadata.timestamp);
     });
     await page.evaluate(() => window.recordMusic());
-    await session.send('Page.startScreencast', { format: 'jpeg', quality: 88, everyNthFrame: 1 });
+    await session.send('Page.startScreencast', { format: 'jpeg', quality: 87, everyNthFrame: 2 });
     await page.waitForTimeout(550);
-    if (id === 'c03') {
+    if (id === 'c01' || id === 'c02') {
+      // Exercise the production player directly, omitting the unchanged introductory film.
+      await page.evaluate((id) => {
+        window.CenizasPrologue.play(id.toUpperCase(), {
+          startAt: id === 'c01' ? 1 : 0,
+          character: JSON.parse(localStorage.getItem('cenizas-web-dev:books:cenizas-character-v1')),
+        });
+      }, id);
+      const film = page.locator('#cinematic-' + id);
+      await expect(film).toBeVisible();
+      for (let i = 0; i < 3; i++) {
+        await page.waitForTimeout(1550);
+        await film.locator('[data-next-c01]').click();
+      }
+    } else if (id === 'c03') {
       await click(/^Ver C03/);
       for (let n = 0; n < 4; n++) {
         await page.waitForTimeout(1900);
         await page.locator('#cinematic-c03 [data-next-c01]').click();
       }
       await expect(page.locator('#place')).toHaveText('Explanada de las huertas');
+    } else if (id === 'elara') {
+      await expect(page.locator('#interact')).toHaveText(/Elara/);
+      await page.locator('#interact').click();
+      await expect(page.locator('#story')).toContainText('Elara');
+      if (process.env.AV18_MIX === 'symphony') {
+        expect(await page.evaluate(() => window.CenizasMusic.getPreviewSource())).toContain(
+          '/elara.mp3',
+        );
+      }
+      await page.waitForTimeout(3250);
+      await click('Continuar');
+    } else if (id === 'bosque') {
+      await page.keyboard.down('ArrowRight');
+      await page.keyboard.down('ArrowUp');
+      await page.waitForTimeout(1720);
+      await page.keyboard.up('ArrowUp');
+      await page.waitForTimeout(800);
+      await page.keyboard.up('ArrowRight');
     } else if (id === 'b06') {
       await click(/Subir a la losa/);
       await expect(page.locator('#scene')).toHaveAttribute('data-foot-y', '395');
@@ -162,6 +218,11 @@ for (const [id, [place, x, y]] of Object.entries(points))
       ).toBeVisible();
       if (await finish.isVisible()) await finish.click();
       await page.waitForTimeout(1800);
+      if (
+        id === 'normal' &&
+        (await page.getByRole('button', { name: 'Atacar', exact: true }).isVisible())
+      )
+        await click('Atacar');
       if (id === 'j04') await click('Aislar foco de pizarra');
     } else {
       for (const direction of ['ArrowRight', 'ArrowLeft']) {
@@ -201,7 +262,9 @@ for (const [id, [place, x, y]] of Object.entries(points))
         '-c:v',
         'libx264',
         '-preset',
-        'ultrafast',
+        'veryfast',
+        '-crf',
+        '23',
         '-threads',
         '1',
         '-c:a',
@@ -217,6 +280,6 @@ for (const [id, [place, x, y]] of Object.entries(points))
       id,
       times.length,
       'frames',
-      await page.evaluate(() => window.CenizasMusic.getPreviewSource()),
+      await page.evaluate(() => [window.CenizasMusic.getPreviewSource(), window.effectEvents]),
     );
   });

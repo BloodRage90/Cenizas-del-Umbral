@@ -11,6 +11,7 @@ assert.notEqual(end, -1, 'the story wrapper has a stable boundary');
 const dialog = { open: false, onkeydown: null, onclick: null, querySelector: () => buttons[0] };
 let buttons = [];
 const context = {
+  booksEdition: false,
   say: (_who, _text, options) => {
     buttons = options.map(([label, fn]) => ({ label, click: fn }));
     dialog.open = true;
@@ -44,5 +45,19 @@ dialog.onkeydown({
 assert.deepEqual(picked, ['continue'], 'single-option contextual advance still works with Enter');
 dialog.onclick({ target: dialog });
 assert.deepEqual(picked, ['continue', 'continue'], 'single-option background tap still advances');
+
+// Check the same keyboard path with the candidate's separate, noninteractive class tip.
+context.booksEdition = true;
+context.battle = null;
+context.window = {};
+context.character.class = 'Guerrero';
+context.CD.classVerbs = { Guerrero: { example: 'Provocar' } };
+context.document = { createElement: () => ({ style: {} }) };
+let children;
+context.$ = id => id === 'story' ? dialog : { replaceChildren: (...nodes) => { children = nodes; } };
+context.say('Elara', 'Seguimos.', [['Continuar', () => {}]]);
+assert.equal(children[0], 'Seguimos.');
+assert.equal(children[1].textContent, 'Provocar');
+assert.equal(typeof dialog.onkeydown, 'function');
 
 console.log('PASS: los diálogos respetan la opción elegida y solo aceleran decisiones únicas.');

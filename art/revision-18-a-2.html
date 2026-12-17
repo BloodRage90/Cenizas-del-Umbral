@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cenizas del Umbral · Sala de revisión</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #091614;
+      color: #efe6cc;
+      font: 1rem/1.55 system-ui;
+    }
+    body {
+      margin: auto;
+      max-width: 70rem;
+      padding: clamp(1rem, 4vw, 3rem);
+    }
+    header,
+    nav,
+    section {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #526152;
+      margin-bottom: 1.4rem;
+    }
+    h1 {
+      font: clamp(2rem, 5vw, 3.5rem) Georgia;
+      margin: 0 0 1rem;
+      color: #fbdfa1;
+    }
+    small,
+    footer {
+      font-size: 0.86rem;
+      color: #a5c7ba;
+    }
+    small {
+      letter-spacing: 0.14em;
+    }
+    button,
+    select {
+      color: inherit;
+      background: #152f2b;
+      border: 1px solid #667963;
+      border-radius: 0.4rem;
+      padding: 0.72rem;
+      font: inherit;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #bfeee6;
+    }
+    [aria-pressed='true'] {
+      background: #f4d48d;
+      color: #172727;
+      border-color: #e8cd93;
+    }
+    select {
+      flex: 1 1 15rem;
+    }
+    section {
+      margin-top: 1rem;
+      align-items: start;
+    }
+    figure {
+      margin: 0;
+      flex: 1 1 23rem;
+    }
+    figcaption {
+      padding: 0.5rem 0;
+      font: 1.24rem Georgia;
+      color: #d8c69a;
+    }
+    video {
+      width: 100%;
+      border-radius: 0.35rem;
+      background: #07100e;
+      aspect-ratio: 16/9;
+      display: block;
+    }
+    .music video {
+      aspect-ratio: auto;
+      height: 62px;
+    }
+    p {
+      max-width: 63ch;
+    }
+    footer {
+      border-top: 1px solid #526152;
+      margin-top: 1.4rem;
+      padding-top: 1rem;
+    }
+  </style>
+  <header>
+    <div>
+      <small>LIBROS I Y II · 18.A.2</small>
+      <h1>Cenizas del Umbral</h1>
+    </div>
+    <small>REVISIÓN AUDIOVISUAL</small>
+  </header>
+  <nav>
+    <select aria-label="Escena o partitura"></select
+    ><button id="play">Reproducir ambas</button><button id="reset">Reiniciar</button>
+  </nav>
+  <p role="status"></p>
+  <section>
+    <figure>
+      <figcaption>A · Antes</figcaption>
+      <video controls preload="metadata" playsinline></video>
+    </figure>
+    <figure>
+      <figcaption>B · Candidato</figcaption>
+      <video controls preload="metadata" playsinline></video>
+    </figure>
+  </section>
+  <nav style="margin-top: 1rem">
+    Escuchar <button aria-pressed="true">A · 18.A.1</button
+    ><button aria-pressed="false">B · 18.A.2</button>
+  </nav>
+  <footer>
+    El botón superior reproduce las dos tomas desde el mismo segundo. Alterna el sonido con A y B.
+    Cada reproductor permite detenerse en un gesto concreto. Las acciones, tiradas y tiempos de
+    carga pueden variar entre partidas.<br /><br />Capturas de Chromium a 960 × 540 con estados
+    preparados para inspección. C01 y C02 usan el reproductor del juego. Los extractos musicales
+    parten de la orquesta 18.A. La mezcla y el arte requieren aprobación creativa.
+  </footer>
+  <script>
+    const scenes = [
+      [
+        'valdara',
+        'Valdara',
+        'Observa el espacio entre los dos caminantes y escucha las pisadas cerca de la fuente.',
+      ],
+      [
+        'elara',
+        'Elara',
+        'Escucha la entrada del violonchelo al abrir el diálogo y comprueba la separación de la ayuda de clase.',
+      ],
+      [
+        'bosque',
+        'Bosque',
+        'Compara el contacto al pasar de diagonal a horizontal y el roce de las hojas.',
+      ],
+      [
+        'normal',
+        'Combate',
+        'Sigue la primera carga y la recuperación. La tirada puede cambiar el resultado del golpe.',
+      ],
+      [
+        'j01',
+        'Custodio',
+        'Compara el peso del brazo, el tamaño de la sombra y el cierre de la rueda.',
+      ],
+      [
+        'j04',
+        'Nudo',
+        'Observa el espacio libre del puente, la extensión de las raíces y la señal de los focos.',
+      ],
+      [
+        'c01',
+        'C01 · Prólogo',
+        'Planos posteriores al vídeo inicial. Revisa la distancia entre la carta, Elara y los subtítulos.',
+      ],
+      [
+        'c02',
+        'C02 · Valdara',
+        'Observa las miradas entre los personajes y la posición de la carta.',
+      ],
+      [
+        'c03',
+        'C03 · La orden',
+        'Compara la conversación junto al agua y el encuadre del acceso exterior.',
+      ],
+      [
+        'b06',
+        'B06 · Explanada',
+        'Sigue los pies en los peldaños y la separación del grupo al llegar a la losa.',
+      ],
+    ];
+    const tracks = ['Tema principal', 'Valdara', 'Elara', 'Bosque', 'Combate', 'Custodio', 'Nudo'];
+    const keys = ['intro', 'plaza', 'elara', 'bosque', 'battle', 'custodian', 'j04'];
+    const menu = document.querySelector('select'),
+      pair = [...document.querySelectorAll('video')],
+      buttons = [...document.querySelectorAll('[aria-pressed]')];
+    const play = document.querySelector('#play');
+    function stop() {
+      pair.forEach((v) => v.pause());
+      play.textContent = 'Reproducir ambas';
+    }
+    function listen(i) {
+      pair.forEach((v, j) => {
+        v.muted = i !== j;
+        buttons[j].setAttribute('aria-pressed', String(i === j));
+      });
+    }
+    for (const [label, rows] of [
+      ['Partida', scenes],
+      ['Orquesta', tracks.map((t, i) => [keys[i], t])],
+    ]) {
+      const g = document.createElement('optgroup');
+      g.label = label;
+      rows.forEach(([id, title]) => g.append(new Option(title, id)));
+      menu.append(g);
+    }
+    menu.onchange = () => {
+      stop();
+      const i = menu.selectedIndex,
+        music = i >= scenes.length;
+      document.body.classList.toggle('music', music);
+      document.querySelector('p').textContent = music
+        ? 'Orquesta · ' +
+          tracks[i - scenes.length] +
+          ' · 18 segundos desde ' +
+          (menu.value === 'intro' ? '1:14' : '0:09') +
+          ' en cada versión.'
+        : scenes[i][2];
+      pair.forEach((v, j) => {
+        v.src = (j ? 'B/' : 'A/') + menu.value + (music ? '.mp3' : '.mp4');
+      });
+    };
+    play.onclick = async () => {
+      if (pair.some((v) => !v.paused)) return stop();
+      const t = pair.some((v) => v.ended) ? 0 : Math.min(...pair.map((v) => v.currentTime));
+      pair.forEach((v) => (v.currentTime = t));
+      try {
+        await Promise.all(pair.map((v) => v.play()));
+        play.textContent = 'Pausar ambas';
+      } catch {
+        stop();
+        document.querySelector('p').textContent =
+          'Abre el comparador con las carpetas A y B descomprimidas a su lado.';
+      }
+    };
+    document.querySelector('#reset').onclick = () => {
+      stop();
+      pair.forEach((v) => (v.currentTime = 0));
+    };
+    pair.forEach((v, i) => {
+      buttons[i].onclick = () => listen(i);
+      v.onended = () => {
+        if (pair.every((p) => p.paused)) stop();
+      };
+    });
+    listen(0);
+    menu.onchange();
+  </script>
+</html>
