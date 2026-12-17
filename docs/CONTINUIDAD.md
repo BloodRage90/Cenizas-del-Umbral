@@ -2,6 +2,8 @@
 
 ## Estado recuperable
 
+- **18.A · candidato parcial** en [feature/bloque-18-a-professional-quality](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-professional-quality). [Matrices y pruebas](production/BLOQUE-18-A.md) y [música](production/BLOQUE-18-A-MUSICA.md).
+
 - Último despliegue estable de Web DEV en `feature/intervencion-16-3-web-dev-workers` — `c17a85bdcb6c5b4a3cde0e38e993c8b640f41092`. [Actions de 17.C](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/49694460716)
 - Candidato parcial de Libros I–II en `feature/bloque-18-books-1-2-production` — `91cff5885ff7a93bdd92b041fb9a17dcb300ddcf`. Cuatro commits de juego sobre 17.C. Consultar la punta remota antes de continuar y conservar los commits de documentación posteriores.
 - El cierre B06 ocurre en la explanada exterior a nivel 2. El patio y la Capilla pertenecen al Libro III. La modalidad anterior conserva su recorrido para comparación. Las dos variantes de arte de 18 comparten progreso aislado.
@@ -23,6 +25,8 @@ En cada traspaso actualizar este corte y enlazar las evidencias. Registrar ID, r
 
 ## 18.A · rama feature/bloque-18-a-professional-quality
 
-Base 7438ef01, corte de implementación 5a74589. B02–B04, cierre exterior C03 con y sin J04, decisiones de Valdara y diario, salto lateral en las huertas, modo pixel, combate, música y mando. El paquete se prepara con scripts/build-web-dev.cjs. Para capturas locales definir AV18_DIR fuera del repositorio y ejecutar av18.spec.cjs en escritorio. Las tomas y los WAV de trabajo no se incluyen en el Worker.
+Base 7438ef01. Motor y campaña a79f2ca, paquete con correcciones de galería 500d850, QA-23 acfedae. El SHA del informe se recupera con `git log -1 --format=%H -- docs/production/BLOQUE-18-A.md`. Sin cambios de producción pendientes de confirmar en este corte.
 
-En Chromium con Canvas se completaron 17 casos de campo de 17.C por interfaz, con estado inicial controlado, formación, recarga, victoria y comprobación de botín tras reabrir. No acredita todas las mecánicas. El recorrido continuo móvil sin J04 cerró B06 en 140367 ms en 92967b9. El escritorio detectó una carrera al pedir la posición del joystick durante el regreso de J04. Se espera ahora a su visibilidad. Tras ampliar 1A/1B se requiere repetir ambos recorridos. Pendientes de cierre QA-23, evaluación audiovisual y aceptación de producción. Sin actualización de Web DEV. Recuperar el último SHA con git log -1 en la rama.
+- B1/B2 y QA-23. [Matriz y límites](production/BLOQUE-18-A.md). Dos recorridos permanentes hasta B06 con y sin J04. En 17.C, 98 casos dirigidos de escritorio aprobados por grupos. Se usa la formación propia de J04. J02 entrega 20 brasas de combate y 20 del nicho. La iniciativa controlada evita que el héroe de 1 PG caiga antes de poder reaccionar en las pruebas aisladas de ambos jefes. Quedan la puesta en escena de las secundarias, las variantes de habilidades y el recorrido integral del fresno por combate.
+- EXP/ART, audio y UX/AV. [Inventario y mediciones](production/BLOQUE-18-A-MUSICA.md). Mantener ambos estilos. Revisar reparto restante, empalmes y timbres a oído, controles físicos, rendimiento móvil, inventario, cámara y equilibrio. MIDI versionado. WAV separados y vídeos en los ZIP de entrega fuera del repositorio.
+- DEV. Node 162/162 y E2E general 96/96. Worker local 500d850 verificado. CI y preflight correctos en a79f2ca. La ejecución 49776758774 pasó el empaquetado y omitió el despliegue. No se promovió el candidato a la rama del Worker. Pendientes el cierre de producción y la prueba integral del Worker sobre el candidato definitivo.
