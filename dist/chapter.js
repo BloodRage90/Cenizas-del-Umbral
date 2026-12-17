@@ -704,7 +704,13 @@ const forestEncounters=[
 let bellApproachOffered=false;
 function clearEnemyPreviews(){for(const group of scene?.enemyPreviews||[])group.destroy(true);if(scene)scene.enemyPreviews=[];}
  function previewName(e){return e.enemyName|| (e.kind==='ash'?'Guardián de ceniza':e.kind==='sentinel'?'Centinela':'Eco del murmullo');}
-function drawEnemyPreviews(){if(!scene)return;clearEnemyPreviews();const list=forestEncounters.filter(e=>e.visible&&e.place===state.place&&!state.flags[e.flag]);for(const e of list){const p=Nav.safe(rooms[state.place],{x:e.x,y:e.y}),kind=['sentinel','ash'].includes(e.kind)?'forest-sentinel':'forest-echo',group=scene.add.container(p.x,p.y),halo=scene.add.ellipse(0,24,140,42,0x100d18,.6).setStrokeStyle(2,0xe89b6d,.55),sprite=scene.add.image(0,0,kind).setFrame(kind==='forest-sentinel'?'__BASE':'idle').setOrigin(.5,.95).setDisplaySize(125,125),badge=scene.add.text(0,-108,'⚔ ENEMIGO VISIBLE',{fontFamily:'system-ui',fontSize:'11px',fontStyle:'bold',color:'#ffe3b0',backgroundColor:'#17222add',padding:{left:7,right:7,top:4,bottom:4},stroke:'#17222a',strokeThickness:3}).setOrigin(.5),label=scene.add.text(0,-136,previewName(e),{fontFamily:'system-ui',fontSize:'13px',color:'#ffe3b0',stroke:'#17222a',strokeThickness:4}).setOrigin(.5),hit=scene.add.zone(0,-30,180,200).setInteractive({useHandCursor:true});hit.on('pointerdown',()=>{if(Math.hypot(scene.hero.x-p.x,scene.hero.y-p.y)<=180&&Nav.clear(rooms[state.place],scene.hero,{x:p.x,y:p.y}))revealEncounter(e);else toast('Acércate al enemigo visible para enfrentarlo.');});group.add([halo,sprite,badge,label,hit]);group.setDepth(p.y+30);scene.tweens.add({targets:[halo,badge],alpha:.55,duration:850,yoyo:true,repeat:-1});scene.enemyPreviews.push(group);}}
+function drawEnemyPreviews(){if(!scene)return;clearEnemyPreviews();const list=forestEncounters.filter(e=>e.visible&&e.place===state.place&&!state.flags[e.flag]);for(const e of list){const p=Nav.safe(rooms[state.place],{x:e.x,y:e.y}),kind=['sentinel','ash'].includes(e.kind)?'forest-sentinel':'forest-echo',group=scene.add.container(p.x,p.y),halo=scene.add.ellipse(0,24,140,42,0x100d18,.6).setStrokeStyle(2,0xe89b6d,.55),sprite=scene.add.image(0,0,kind).setFrame(kind==='forest-sentinel'?'__BASE':'idle').setOrigin(.5,.95).setDisplaySize(125,125),badge=scene.add.text(0,-108,'⚔ ENEMIGO VISIBLE',{fontFamily:'system-ui',fontSize:'11px',fontStyle:'bold',color:'#ffe3b0',backgroundColor:'#17222add',padding:{left:7,right:7,top:4,bottom:4},stroke:'#17222a',strokeThickness:3}).setOrigin(.5),label=scene.add.text(0,-136,previewName(e),{fontFamily:'system-ui',fontSize:'13px',color:'#ffe3b0',stroke:'#17222a',strokeThickness:4}).setOrigin(.5),hit=scene.add.zone(0,-30,180,200).setInteractive({useHandCursor:true});hit.on('pointerdown',()=>{if(Math.hypot(scene.hero.x-p.x,scene.hero.y-p.y)<=180&&Nav.clear(rooms[state.place],scene.hero,{x:p.x,y:p.y}))revealEncounter(e);else toast('Acércate al enemigo visible para enfrentarlo.');});if(booksPixel){
+ const texture='pixel-enemy-'+(e.variant||e.kind);
+ if(scene.textures.exists(texture))sprite.setTexture(texture,0).setOrigin(.5,60/64).setDisplaySize(124,124);
+ halo.setPosition(0,0).setScale(.68,.53);
+ badge.setVisible(false);
+ label.setY(-120);
+}group.add([halo,sprite,badge,label,hit]);group.setDepth(p.y+30);scene.tweens.add({targets:[halo,badge],alpha:.55,duration:850,yoyo:true,repeat:-1});scene.enemyPreviews.push(group);}}
 function checkForestEncounter(sc){if(state.place==='montana'&&!state.flags.bellCinemaSeen&&!bellApproachOffered&&Math.hypot(sc.hero.x-690,sc.hero.y-535)<155){bellApproachOffered=true;mountainVoice();return true;}const e=forestEncounters.find(e=>(!booksEdition||e.id!=='roots')&&e.place===state.place&&!state.flags[e.flag]&&Math.hypot(sc.hero.x-e.x,sc.hero.y-e.y)<e.radius);if(!e)return false;revealEncounter(e);return true;}
 function revealEncounter(e){if(encounterBusy||battle||modal()||state.flags[e.flag])return;
  if(advancedForest&&e.id==='bosque-willow-spirit'){
@@ -1208,9 +1214,15 @@ say=function(who,text,options=[['Continuar',()=>{}]]){
   const speaker=String(who).split(' · ')[0],contextualSpeakers=new Set(['Elara','Maela','Ordan','Iria','Darien','Sereth','Tovin']);
   state.flags.identityGreetings=state.flags.identityGreetings||{};
   const alreadyGreeted=state.flags.identityGreetings[speaker]||speaker==='Elara'&&state.flags.identityGreeting;
-  if(contextualSpeakers.has(speaker)&&!alreadyGreeted){const rv=CD.raceVerbs?.[character?.race]||{},cv=CD.classVerbs?.[character?.class]||{};if(rv.dialogue||cv.example){enriched+=`\n\n${rv.dialogue||''} ${cv.example||''}`.trim();state.flags.identityGreetings[speaker]=true;if(speaker==='Elara')state.flags.identityGreeting=true;save();}}
+  if(contextualSpeakers.has(speaker)&&!alreadyGreeted){const rv=CD.raceVerbs?.[character?.race]||{},cv=CD.classVerbs?.[character?.class]||{};if(rv.dialogue||cv.example){enriched+='\n\n'+`${rv.dialogue||''} ${cv.example||''}`.trim();state.flags.identityGreetings[speaker]=true;if(speaker==='Elara')state.flags.identityGreeting=true;save();}}
  priorSay(who,enriched,options);
  const dialog=$('story');
+ if(booksEdition && enriched!==String(text)){
+  const aside=document.createElement('small');
+  aside.textContent=enriched.slice(String(text).length).trim();
+  aside.style.cssText='display:block;margin-top:.55em;color:#e8cc98;line-height:1.35';
+  $('speech').replaceChildren(String(text),aside);
+ }
  if(booksEdition&&speaker==='Elara'&&!battle&&window.CenizasMusic?.getPreviewMode?.()==='symphony'){
   window.CenizasMusic.set(state.place,false,'elara');
   dialog.addEventListener('close',()=>{if(!dialog.open&&!encounterBusy)score();},{once:true});

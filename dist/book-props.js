@@ -2,6 +2,7 @@
 window.CenizasBookProps = (scene, Motion) => {
   const figures = Array.from({ length: 3 }, () => scene.add.graphics());
   const [prop, person, other] = figures;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let follower,
     last,
     step = 0;
@@ -24,12 +25,14 @@ window.CenizasBookProps = (scene, Motion) => {
     const foot = moving ? Math.round(5 * Math.sin(step * 0.14)) : 0;
     g.fillStyle(0x17141a, 0.38).fillEllipse(0, 1, 40, 10);
     for (const s of [-1, 1]) {
-      beam(g, 6 * s, -25, 7 * s + foot, -3, 10, 0x403334);
-      rect(g, 7 * s + foot - 6, -5 - Math.max(0, s * foot), 12, 6, 0x211f28);
+      beam(g, 6 * s, -25, 7 * s + foot * s, -3, 10, 0x403334);
+      rect(g, 7 * s + foot * s - 6, -5 - Math.max(0, s * foot), 12, 6, 0x211f28);
     }
     const body = woman ? 0x774457 : 0x254051;
     rect(g, -14, -56, 28, 36, 0x291d29);
     rect(g, -12, -54, 24, 33, body);
+    rect(g, -11, -53, 5, 29, woman ? 0xa46062 : 0x3f656f);
+    rect(g, 8, -52, 4, 26, woman ? 0x562e44 : 0x182b43);
     if (woman) {
       rect(g, -18, -37, 36, 24, body);
       rect(g, -11, -38, 20, 22, 0xd2ac76);
@@ -37,12 +40,15 @@ window.CenizasBookProps = (scene, Motion) => {
     rect(g, -14, -42, 28, 5, 0x553626);
     rect(g, -6, -42, 7, 5, 0xe8bb66);
     for (const s of [-1, 1]) {
-      beam(g, s * 12, -50, s * 17 - foot, -32, 10, woman ? 0xbf8851 : 0x658178);
-      rect(g, s * 17 - foot - 4, -33, 8, 7, 0xcf8759);
+      beam(g, s * 12, -50, s * 17 - foot * s, -32, 10, woman ? 0xbf8851 : 0x658178);
+      rect(g, s * 17 - foot * s - 4, -33, 8, 7, 0xcf8759);
     }
     rect(g, -12, -75, 24, 22, 0x332129);
     rect(g, -9, -70, 18, 16, 0xd48d63);
     rect(g, -9, -69, 15, 11, 0xf2bb81);
+    rect(g, -9, -67, 5, 2, 0x663936);
+    rect(g, 3, -67, 5, 2, 0x663936);
+    rect(g, -2, -58, 5, 2, 0x873936);
     rect(g, -8, -64, 3, 4, 0x39282c);
     rect(g, 4, -64, 3, 4, 0x39282c);
     if (woman) {
@@ -75,7 +81,7 @@ window.CenizasBookProps = (scene, Motion) => {
     if (last !== key) {
       last = key;
       follower = null;
-      figures.forEach((g) => g.clear());
+      figures.forEach((g) => g.clear().setAlpha(1));
       if (battle) return;
       if (id === 'portal') {
         place(person, 529, 483);
@@ -105,6 +111,7 @@ window.CenizasBookProps = (scene, Motion) => {
       }
       if (state.place === 'bosque' && (b.repair || b.wagon)) {
         place(prop, 600, 550);
+        prop.fillStyle(0x261a14, 0.32).fillEllipse(0, 0, 125, 20);
         for (let k = 0; k < 3; k++) beam(prop, -45, -55 + 10 * k, 38, -55 + 10 * k, 12, 0xac7043);
         wheel(prop, -34, -23);
         wheel(prop, b.wagon ? 30 : 61, b.wagon ? -23 : 5);
@@ -115,12 +122,21 @@ window.CenizasBookProps = (scene, Motion) => {
         place(person, 1220, 507);
         citizen(person, false, false);
         place(prop, 1220, 511);
+        prop.fillStyle(0x21191e, 0.29).fillEllipse(0, 3, 100, 14);
         if (b.rescue !== 'free') beam(prop, -46, -11, 46, -20, 14, 0x876346);
         place(other, 1050, 520);
         beam(other, 0, 0, 0, -65, 16, 0x835134);
         ring(other, 0, -37, 13, 0xe4c487);
         if (b.rescue === 'rigged') beam(other, 0, -35, 161, -31, 5, 0xe4c487);
       }
+    }
+    if (
+      !battle &&
+      !still &&
+      ['board', 'axle', 'mount', 'post', 'freeDriver', 'botica', 'courtyardGate'].includes(id)
+    ) {
+      const highlight = ['post', 'courtyardGate'].includes(id) ? other : prop;
+      highlight.setAlpha(0.94 + 0.06 * Math.sin(t * 0.004));
     }
     if (!follower || battle) return;
     follower.record(scene.hero.x, scene.hero.y);
@@ -179,7 +195,7 @@ window.CenizasGateIntro = async (scene, pixel, play) => {
         .setDepth(435)
         .setVisible(false),
     );
-    gate.setScale(148 / gate.height);
+    gate.setScale((pixel ? 166 : 148) / gate.height);
     await play([
       {
         text: 'El registro queda a salvo bajo el vidrio. El peso de la verja dobla los barrotes.',

@@ -126,6 +126,9 @@ const assert = require('node:assert/strict'),
   assert(current.src.includes('valdara-mix.mp3'), 'opt-in preview uses calibrated Valdara mix');
   assert.equal(ctx.window.CenizasMusic.getPreviewMode(), 'orchestral');
   assert.equal(storage.get('cenizas-music-preview-v1'), 'orchestral');
+  ctx.window.CenizasMusic.volume(0.25);
+  assert.equal(ctx.window.CenizasMusic.getVolume(), 0.25);
+  assert.equal(storage.get('cenizas-music-volume'), '0.25');
   for (const mode of ['river', 'symphony']) {
     ctx.window.CenizasMusic.setPreviewMode(mode);
     for (const [place, battle, cue, track] of [

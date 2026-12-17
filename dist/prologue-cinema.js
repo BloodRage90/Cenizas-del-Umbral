@@ -36,20 +36,24 @@
       '.c01-copy{display:grid;gap:6px;padding:16px 20px 18px;background:linear-gradient(180deg,#0d261ef5,#071410fa);border-top:1px solid #c9a85d77}.c01-copy small{font:10px/1.3 system-ui,sans-serif;letter-spacing:.2em;color:#e2bd72}.c01-copy h2{margin:0;font:clamp(22px,3vw,34px) Georgia,serif;color:#f8edd4}.c01-copy p{margin:0;max-width:900px;color:#c5d2c5;font:15px/1.45 system-ui,sans-serif;min-height:2.9em}.c01-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.c01-controls button{min-height:44px;padding:9px 15px;border:1px solid #d6b56a;background:#173a2f;color:#f8e8bd;border-radius:9px;font-weight:600}.c01-controls button.primary{background:linear-gradient(180deg,#f4d581,#c18a41);color:#172b22;border-color:#ffe6a4}.c01-controls label{display:flex;align-items:center;gap:7px;color:#b7c9b9;font:12px system-ui,sans-serif;margin-left:auto}.c01-controls input{accent-color:#d8b568}.c01-progress{position:absolute;left:18px;right:18px;bottom:12px;height:3px;border-radius:4px;background:#ffffff26;overflow:hidden}.c01-progress i{display:block;height:100%;width:0;background:#e4c274;transition:width .2s}.c01-captions{position:absolute;left:7%;right:7%;bottom:7%;padding:8px 14px;border-radius:8px;background:#050b09b8;color:#fff6df;text-align:center;font:clamp(14px,2vw,19px)/1.35 Georgia,serif;text-shadow:0 2px 4px #000;min-height:1.4em}.c01-dialog video{width:100%;height:100%;object-fit:cover}.c01-dialog video::cue{background:#050b09dd;color:#fff6df}.c01-dialog .close-c01{position:absolute;right:12px;top:10px;z-index:4;min-width:40px;min-height:40px;border:1px solid #f8eac4aa;border-radius:50%;background:#0b2119cc;color:#fff2cc;font-size:22px}.c01-dialog [hidden]{display:none!important}@keyframes c01-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}',
       '@media(max-width:650px){.c01-dialog{width:calc(100vw - 12px);height:calc(100dvh - 12px);border-radius:12px}.c01-copy{padding:11px 12px 13px}.c01-copy p{font-size:13px;min-height:3.3em}.c01-controls label{margin-left:0}.c01-captions{left:4%;right:4%;bottom:9%;font-size:14px}.c01-actor.hero{left:25%}.c01-actor.elara{right:18%}}',
       '#cinematic-c03 .c01-scene-bg{animation:c03-pan 8s ease-out both;transform-origin:var(--c03-focus,50% 58%)}#cinematic-c03 .c01-scene[data-shot=roots]{--c03-focus:49% 77%}#cinematic-c03 .c01-scene[data-shot=river]{--c03-focus:23% 60%}#cinematic-c03 .c01-scene[data-shot=trail]{--c03-focus:87% 49%}#cinematic-c03 .c01-scene[data-shot=patio]{--c03-focus:50% 21%}#cinematic-c03 .c01-scene[data-paused=true] .c01-scene-bg{animation-play-state:paused}#cinematic-c03 .c01-actor{bottom:28%}#cinematic-c03 .c01-actor.iria{right:13%;bottom:24%;width:clamp(65px,11vw,136px)}@media(max-width:650px) and (orientation:portrait){#cinematic-c03 .c01-actor{bottom:41%}#cinematic-c03 .c01-actor.iria{right:6%;bottom:39%}}#cinematic-c03 .close-c01{min-width:44px;min-height:44px}@keyframes c03-pan{from{transform:scale(1.19)}to{transform:scale(1.04)}}',
+      '.c01-scene canvas.c01-actor{image-rendering:pixelated;filter:drop-shadow(0 5px 3px #060e12ac)}#cinematic-c01 .c01-actor.elara{bottom:33%;right:24%}#cinematic-c01 .c01-actor.letter{bottom:39%;transform:translateX(-50%)}#cinematic-c01 .c01-scene[data-beat="2"] .c01-scene-bg{transform-origin:68% 57%}#cinematic-c02 .c01-actor.letter{left:45%;bottom:24%}#cinematic-c02 .c01-scene[data-beat="2"] .c01-scene-bg{transform-origin:65% 62%}#cinematic-c03 .c01-scene[data-shot=river] .hero{left:22%;opacity:.85}#cinematic-c03 .c01-scene[data-shot=river] .elara{right:33%;bottom:21%}#cinematic-c03 .c01-scene[data-shot=trail] .hero{left:25%}#cinematic-c03 .c01-scene[data-shot=trail] .elara{right:39%}.c01-scene[data-shot=exterior] .c01-scene-bg{object-position:50% 22%}@media(max-width:650px){#cinematic-c03 .c01-scene[data-shot=river] .hero{left:12%}#cinematic-c03 .c01-scene[data-shot=river] .elara{right:22%;bottom:35%}#cinematic-c03 .c01-scene[data-shot=trail] .hero{left:9%}#cinematic-c01 .c01-actor.elara{bottom:45%}#cinematic-c01 .c01-actor.letter{bottom:53%}}',
       '@media(prefers-reduced-motion:reduce){.c01-scene-bg,#cinematic-c03 .c01-scene-bg{animation:none!important;transition:none!important;transform:none!important}}'
     ].join('');document.head.append(css);
   }
   const sourceForActor=(kind,character)=>kind==='elara'?'guard.webp':kind==='hero'?(window.CenizasHeroVisuals?.profile?.(character||{class:'Guerrero'})?.textureKey==='hero-mage'?'identity-mage-pixel.webp':'hero-vigilia.webp'):kind==='letter'?'scenes/intro-pixel-umbral.webp':null;
   function actorImg(kind,character){const src=sourceForActor(kind,character);if(!src)return '';return '<img class="c01-actor '+kind+'" src="'+src+'" alt="'+(kind==='elara'?'Elara':kind==='hero'?'Protagonista':'Registro de nombres')+'">';}
-  async function approvedFrames(character,withIria){
+  async function approvedFrames(character,withIria,prologue=false){
     const visuals=window.CenizasHeroVisuals;
+    let sources={};
+    if(!prologue){
     await visuals.atlasReady;
     const profile=visuals.profile(character||{});
     const hero=visuals.approvedAtlas.heroes[profile.fixedId||visuals.slug(profile.subclass)];
-    const sources={
+    sources={
       hero:{file:hero.walkFile,grid:hero.walkGrid,row:hero.directions.down.row,column:hero.walkRest},
       elara:{file:'elara-walk.webp',grid:[4,4],row:0,column:1}
     };
+    }
     if(window.CenizasWebDev?.isBooksPixel?.()){
       const actor={guardia:'cael',explorador:'eiren',tejedor:'soren',berserker:'kaira',sombra:'vesper',arcanista:'nimra'}[character?.playableId];
       if(actor)sources.hero={file:'../pixel/'+actor+'.png',grid:[8,4],row:0,column:0};
@@ -65,7 +69,12 @@
       frame.width=width;frame.height=height;
       frame.className='c01-actor '+kind;
       frame.setAttribute('aria-hidden','true');
-      frame.getContext('2d').drawImage(image,column*width,row*height,width,height,0,0,width,height);
+      const ctx=frame.getContext('2d');
+      frame.face=shot=>{
+        const facing=grid[0]!==8 ? row : shot==='trail' ? 3 : kind==='hero' ? 2 : 1;
+        ctx.clearRect(0,0,width,height);
+        ctx.drawImage(image,column*width,facing*height,width,height,0,0,width,height);
+      };
       return [kind,frame];
     })));
   }
@@ -83,7 +92,7 @@
     if(active)return false;
     active=true;
     let frames={};
-    try{if(id!=='C01')frames=await approvedFrames(character,id==='C03'&&withIria);}
+    try{if(id!=='C01'||window.CenizasWebDev?.isBooksPixel?.())frames=await approvedFrames(character,id==='C03'&&withIria,id==='C01');}
     catch(error){active=false;throw error;}
     const list=id==='C03'&&exterior?[
       {...beats.C03[0],eyebrow:'BOSQUE · MARGEN SEGURO',text:(defeated?'Entre las raíces queda ceniza inerte.':'Dejáis los focos atrás por el margen de piedra. El Nudo queda fuera de alcance.')+' La orden sigue seca.'},
@@ -97,7 +106,7 @@
     const legacySkip=root?.querySelector?.('#skip-intro');if(legacySkip)legacySkip.hidden=true;
     if(root){root.hidden=false;root.setAttribute('aria-hidden','false');root.dataset.cinematic=id;}
     const finish=async(value)=>{if(finished)return;finished=true;clearInterval(timer);document.removeEventListener('visibilitychange',syncSuspension);video?.pause();window.CenizasTelemetry?.cinematic(id,'complete');if(dialog.open)dialog.close();dialog.remove();if(legacySkip)legacySkip.hidden=false;if(root){root.hidden=true;root.setAttribute('aria-hidden','true');delete root.dataset.cinematic;}active=false;try{await onComplete(value);settle(value);}catch(error){reject(error);}};
-    const render=()=>{beatStarted=performance.now();const beat=list[index];scene.dataset.beat=String(index);scene.dataset.shot=beat.shot||'';if(id==='C03'&&exterior)window.CenizasSfx?.play(['water','page','stepStone','page'][index]);eyebrow.textContent=beat.eyebrow;title.textContent=beat.title;text.textContent=(hasOrder&&beat.orderText||beat.text)+(withIria&&beat.iriaText||'');if(caption)caption.textContent=text.textContent;bar.style.width='0%';actors.innerHTML=(beat.actors||[]).filter(kind=>!frames[kind]).map(kind=>actorImg(kind,character)).join('');for(const kind of beat.actors||[]){if(frames[kind])actors.append(frames[kind]);}if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C01'?beat.title:'';if(id==='C03'&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation='';}next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
+    const render=()=>{beatStarted=performance.now();const beat=list[index];scene.dataset.beat=String(index);scene.dataset.shot=beat.shot||'';if(id==='C03'&&exterior)window.CenizasSfx?.play(['water','page','stepStone','page'][index]);eyebrow.textContent=beat.eyebrow;title.textContent=beat.title;text.textContent=(hasOrder&&beat.orderText||beat.text)+(withIria&&beat.iriaText||'');if(caption)caption.textContent=text.textContent;bar.style.width='0%';actors.innerHTML=(beat.actors||[]).filter(kind=>!frames[kind]).map(kind=>actorImg(kind,character)).join('');for(const kind of beat.actors||[]){if(frames[kind]){frames[kind].face(beat.shot);actors.append(frames[kind]);}}if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C01'?beat.title:'';if(id==='C03'&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation='';}next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
     const nextBeat=()=>{if(video&&!video.ended&&!reduced)return;if(index>=list.length-1){finish(true);return;}index++;render();};
     function syncSuspension(){
       const suspended=paused||(id==='C03'&&document.hidden),now=performance.now();
@@ -118,6 +127,7 @@
     }
     let previousButtons=id==='C03'?gamepadButtons():[];
     if(id==='C03')document.addEventListener('visibilitychange',syncSuspension);
+    volume.value=String(window.CenizasMusic?.getVolume?.()??.7);
     next.onclick=nextBeat;skip.textContent=id==='C01'?'Continuar al creador':'Saltar escena';skip.onclick=()=>finish(false);pause.onclick=togglePause;volume.oninput=()=>{const level=Number(volume.value);window.CenizasMusic?.volume?.(level);};dialog.querySelector('[data-close-c01]').onclick=()=>finish(false);
     const onKey=e=>{if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&!(id!=='C01'&&e.key!=='ArrowRight'&&e.target.tagName==='BUTTON')){e.preventDefault();if(!next.disabled)nextBeat();}};window.addEventListener('keydown',onKey);
     const finishCleanup=finish;dialog.addEventListener('close',()=>{window.removeEventListener('keydown',onKey);if(!finished)finishCleanup(false);});dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
