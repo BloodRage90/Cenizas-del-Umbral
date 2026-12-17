@@ -9,7 +9,8 @@ const field = Array.from(
 ).filter((e) => !['montana', 'antesala', 'umbral'].includes(e.place));
 if (field.length !== 17) throw Error('Revisar catálogo de campo ' + field.length);
 const key = 'cenizas-web-dev:consolidated:cenizas-campaign-v2';
-const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+const bookKey = key.replace('consolidated', 'books');
+const read = (page, slot = key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), slot);
 const chest = { id: 'chest-guardian', place: 'lindero', flag: 'chestDefeated', x: 800, y: 340 };
 const fixed = [
   {
@@ -50,7 +51,8 @@ const fixed = [
     steps: ['Enfrentar al Guardián de ceniza'],
   },
 ];
-async function start(page, encounter, fragile = false, hero) {
+async function start(page, encounter, fragile = false, hero, books = false) {
+  const slot = books ? bookKey : key;
   // Casos aislados de afinidad, interrupción o caída ante un jefe con ataque inicial. Una semilla
   // deja la primera acción al protagonista y permite observar un impacto.
   if (hero || (fragile && ['ash', 'j04'].includes(encounter.id)))
@@ -71,7 +73,7 @@ async function start(page, encounter, fragile = false, hero) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await page.locator('#consolidated-link').click();
+  await page.locator(books ? '#books-pixel-link' : '#consolidated-link').click();
   await page.evaluate(
     ({ key, e, field, fragile, hero }) => {
       const flags = {
@@ -117,11 +119,11 @@ async function start(page, encounter, fragile = false, hero) {
         }),
       );
     },
-    { key, e: encounter, field, fragile, hero },
+    { key: slot, e: encounter, field, fragile, hero },
   );
   await page.goto('/game/chapter.html');
   await expect(page.locator('#loading')).toBeHidden();
-  if (encounter === chest || encounter.steps) await page.locator('#interact').click();
+  if (encounter.id === chest.id || encounter.steps) await page.locator('#interact').click();
   else await page.keyboard.down('ArrowRight');
   await expect(page.locator('#story')).toBeVisible();
   await page.keyboard.up('ArrowRight');
@@ -131,7 +133,7 @@ async function start(page, encounter, fragile = false, hero) {
   const panel = page.locator('#j04-controls');
   const attack = panel.getByRole('button', { name: 'Atacar', exact: true });
   await expect(attack).toBeVisible();
-  const first = (await read(page)).combat;
+  const first = (await read(page, slot)).combat;
   expect(first.encounter?.id || first.kind).toBe(encounter.id);
   expect(first.noBoard).toBe(true);
   if (first.kind === 'j04') {
@@ -391,42 +393,62 @@ for (const e of interruptible)
 
 // El reloj controla únicamente la cadencia de los fotogramas. La orden se
 // pulsa en el control mostrado y se valida el resultado registrado por Battle.
-for (const partial of [false, true])
-  for (const e of partial ? interruptible : [...field, chest, ...fixed, nudo])
-    test(
-      '17.C defensa 18 · ' + (partial ? 'parcial ' : 'perfecta ') + e.id,
-      async ({ page }, info) => {
-        test.skip(info.project.name !== 'desktop', 'Prueba aislada con reloj virtual');
-        await page.clock.install();
-        const { panel, errors } = await start(page, e, false, heroes.slash);
-        await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
-        for (let i = 0; i < 340; i++) {
-          const input = await panel.evaluate((root, partial) => {
-            const age = root.querySelector('progress').value;
-            const next = [...root.querySelectorAll('button')].find(
-              (b) =>
-                !b.disabled &&
-                (b.textContent === 'Terminar turno' ||
-                  (age >= 576 &&
-                    age < 660 &&
-                    b.textContent.startsWith(partial ? 'Debilitar' : 'Bloquear'))),
-            );
-            if (!next) return;
-            const command = next.textContent;
-            next.click();
-            return command;
-          }, partial);
-          if (input && input !== 'Terminar turno') {
-            await page.clock.runFor(360);
-            const history = (await read(page)).combat.history;
-            expect(history.join(' ')).toContain(
-              partial ? 'Interrupción parcial' : 'Bloqueo perfecto',
-            );
-            expect(errors).toEqual([]);
-            return;
+const inBooks = (e) =>
+  e.id !== 'roots' && !['monasterio', 'archivo', 'enfermeria', 'capilla'].includes(e.place);
+for (const books of [false, true])
+  for (const partial of [false, true])
+    for (const e of (partial ? interruptible : [...field, chest, ...fixed, nudo]).filter(
+      (e) => !books || inBooks(e),
+    ))
+      test(
+        (books ? 'Libros' : '17.C') +
+          ' defensa 18 · ' +
+          (partial ? 'parcial ' : 'perfecta ') +
+          e.id,
+        async ({ page }, info) => {
+          test.skip(info.project.name !== 'desktop', 'Prueba aislada con reloj virtual');
+          await page.clock.install();
+          const scenario = books
+            ? {
+                ...e,
+                setup: {
+                  ...e.setup,
+                  croquis: true,
+                  gateIntro: true,
+                  valdaraCopyDeposited: true,
+                  ...(e === nudo ? { supplies: true } : {}),
+                },
+              }
+            : e;
+          const { panel, errors } = await start(page, scenario, false, heroes.slash, books);
+          await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
+          for (let i = 0; i < 340; i++) {
+            const input = await panel.evaluate((root, partial) => {
+              const age = root.querySelector('progress').value;
+              const next = [...root.querySelectorAll('button')].find(
+                (b) =>
+                  !b.disabled &&
+                  (b.textContent === 'Terminar turno' ||
+                    (age >= 576 &&
+                      age < 660 &&
+                      b.textContent.startsWith(partial ? 'Debilitar' : 'Bloquear'))),
+              );
+              if (!next) return;
+              const command = next.textContent;
+              next.click();
+              return command;
+            }, partial);
+            if (input && input !== 'Terminar turno') {
+              await page.clock.runFor(360);
+              const history = (await read(page, books ? bookKey : key)).combat.history;
+              expect(history.join(' ')).toContain(
+                partial ? 'Interrupción parcial' : 'Bloqueo perfecto',
+              );
+              expect(errors).toEqual([]);
+              return;
+            }
+            await page.clock.fastForward(56);
           }
-          await page.clock.fastForward(56);
-        }
-        throw Error('Sin reacción disponible en ' + e.id + ' ' + (await panel.innerText()));
-      },
-    );
+          throw Error('Sin reacción disponible en ' + e.id + ' ' + (await panel.innerText()));
+        },
+      );

@@ -90,6 +90,7 @@ async function clearPrompt(page, read) {
 }
 
 async function walk(page, waypoints, read = save) {
+  await expect(page.locator('#scene')).toHaveAttribute('data-foot-x', /[0-9]/);
   await expect(page.locator('#joystick')).toBeVisible();
   const box = await page.locator('#joystick').boundingBox();
   const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -297,16 +298,23 @@ async function resolveChapel(page, read) {
   expect((await read(page)).flags.chapelWon).toBe(true);
 }
 
-for (const books of [false, true])
+for (const [books, damage] of [
+  [false, false],
+  [true, false],
+  [true, true],
+])
   test(
-    books
-      ? 'Juego nuevo cierra el Libro II en las huertas'
-      : 'Juego nuevo completa Valdara, el Bosque y el Monasterio',
+    damage
+      ? 'Juego nuevo con J04 por daño y rescate en el muelle hasta B06'
+      : books
+        ? 'Juego nuevo cierra el Libro II en las huertas'
+        : 'Juego nuevo completa Valdara, el Bosque y el Monasterio',
     async ({ page }, info) => {
       test.skip(
         !['desktop', 'mobile-390'].includes(info.project.name),
         'Recorridos dirigidos en escritorio y móvil vertical',
       );
+      test.skip(damage && info.project.name !== 'mobile-390', 'Tercera ruta en móvil');
       test.setTimeout(info.project.name === 'desktop' ? 960000 : 480000);
       page.setDefaultTimeout(15000);
       const start = Date.now();
@@ -414,7 +422,7 @@ for (const books of [false, true])
           for (let n = 0; n < 4; n++)
             await stage.getByRole('button', { name: 'Continuar' }).click();
         } else await stage.getByRole('button', { name: 'Saltar' }).click();
-        expect((await read(page)).flags.gateIntro).toBe(true);
+        await expect.poll(async () => (await read(page)).flags.gateIntro).toBe(true);
       }
       await choice(page, 'Enfrentar al Custodio').click();
       await action(page, 'Cerrar rueda').click();
@@ -551,7 +559,7 @@ for (const books of [false, true])
           expect((await read(page)).book2).toMatchObject({ wagon: true, route: 'captives' });
         } else {
           await choice(page, 'Envolver el foco con el paño').click();
-          await choice(page, 'Seguir explorando').click();
+          await choice(page, damage ? 'Investigar el muelle' : 'Seguir explorando').click();
           await choice(page, 'Despejar el desagüe').click();
         }
         expect((await read(page)).flags.forest).toBe(true);
@@ -561,7 +569,49 @@ for (const books of [false, true])
         [750, 640],
         [823, 630],
       ]);
-      if (!books || info.project.name === 'desktop') {
+      if (damage) {
+        await interact(page, /Nudo/);
+        await choice(page, 'Enfrentar al Nudo').click();
+        await choice(page, 'Elara actúa automáticamente').click();
+        await winBattle(page, read, true);
+        await action(page, 'Continuar').click();
+        await expect.poll(async () => (await read(page)).book2.j04Closure?.victory).toBe('damage');
+        await walkRoute(page, [
+          [1040, 667],
+          [1080, 688],
+          [1160, 726],
+          [1270, 749],
+          [1390, 790],
+        ]);
+        await interact(page, 'Bajar al embarcadero');
+        await expect(page.locator('#place')).toContainText('Embarcadero');
+        const bank = [
+          [1050, 226],
+          [961, 378],
+          [966, 442],
+          [1020, 510],
+        ];
+        await walkRoute(page, [...bank, [1210, 505]]);
+        await interact(page, 'Cargamento perdido');
+        await choice(page, /Pedir dos golpes/).click();
+        await choice(page, /Usar palanca/).click();
+        await walkRoute(page, [[1060, 519]]);
+        await interact(page, 'Fijar la cuerda al poste');
+        await choice(page, 'Continuar').click();
+        await page.reload();
+        await walkRoute(page, [[1200, 505]]);
+        await interact(page, 'Liberar al arriero');
+        await choice(page, /Levantar la viga/).click();
+        await choice(page, 'Apagar el fragmento').click();
+        await choice(page, 'Continuar').click();
+        await walkRoute(page, [...bank.reverse(), [1170, 148]]);
+        await interact(page, 'Volver al bosque');
+        await expect(page.locator('#place')).toContainText('Bosque');
+        await walkRoute(page, [
+          [1270, 749],
+          [1160, 726],
+        ]);
+      } else if (!books || info.project.name === 'desktop') {
         await interact(page, /Nudo/);
         await choice(page, 'Enfrentar al Nudo').click();
         await choice(page, 'Yo controlo a Elara').click();
@@ -571,10 +621,13 @@ for (const books of [false, true])
         await action(page, 'Continuar').click();
       }
       if (!books) await choice(page, 'Omitir C03 y continuar al mirador').click();
+      if (!damage)
+        await walkRoute(page, [
+          [1040, 667],
+          [1080, 688],
+          [1160, 726],
+        ]);
       await walkRoute(page, [
-        [1040, 667],
-        [1080, 688],
-        [1160, 726],
         [1290, 690],
         [1390, 651],
         [1500, 580],
@@ -586,7 +639,9 @@ for (const books of [false, true])
       if (books) {
         await choice(page, 'Bajar a las huertas').click();
         await choice(page, 'Omitir C03 y bajar a las huertas').click();
-        expect(Boolean((await read(page)).book2.j04Closure)).toBe(info.project.name === 'desktop');
+        expect((await read(page)).book2.j04Closure?.victory).toBe(
+          damage ? 'damage' : info.project.name === 'desktop' ? 'foci' : undefined,
+        );
         await expect(page.locator('#place')).toHaveText('Explanada de las huertas');
         await walkRoute(page, [[768, 451]]);
         await interact(page, 'Subir a la losa');
@@ -598,6 +653,9 @@ for (const books of [false, true])
         await expect(page.locator('#loading')).toBeHidden();
         const end = await read(page);
         expect(end.place).toBe('explanada');
+        expect(end.book2.route).toBe(
+          damage ? 'guide' : info.project.name === 'desktop' ? 'captives' : 'base',
+        );
         expect(end.level).toBe(2);
         expect(end.flags.monasteryEntered).toBeFalsy();
         expect(end.book2.ending).toEqual({ version: 1, marker: 'arch-three-lines' });
