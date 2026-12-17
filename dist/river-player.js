@@ -22,7 +22,7 @@
     player.onloadedmetadata = () => {
       player.currentTime = fraction * player.duration;
     };
-    player.src = 'music/' + (side ? 'river/' + id : old) + '.mp3';
+    player.src = 'music/' + (side === 2 ? 'symphony/' + id : side ? 'river/' + id : old) + '.mp3';
     document.querySelector('#detail').textContent =
       title + ' · ' + (side ? detail : 'Resonancias II · ' + old);
     if (play) player.play().catch(() => {});

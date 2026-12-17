@@ -128,7 +128,7 @@ test('Mezcla A/B · siete parejas reproducibles', async ({ page }, info) => {
   await page.goto('/game/river.html');
   for (const id of ['intro', 'plaza', 'elara', 'bosque', 'battle', 'custodian', 'j04']) {
     await page.locator('#piece').selectOption(id);
-    for (const side of ['A', 'B']) {
+    for (const side of ['A', 'B', 'C']) {
       await page.getByRole('button', { name: new RegExp('^' + side + ' ·') }).click();
       await expect
         .poll(() => page.locator('audio').evaluate((el) => el.readyState))
@@ -136,6 +136,8 @@ test('Mezcla A/B · siete parejas reproducibles', async ({ page }, info) => {
       expect(await page.locator('audio').evaluate((el) => el.currentSrc.includes('/river/'))).toBe(
         side === 'B',
       );
+      if (side === 'C')
+        await expect(page.locator('audio')).toHaveAttribute('src', 'music/symphony/' + id + '.mp3');
       await page.locator('audio').evaluate(async (el) => {
         await el.play();
         el.pause();

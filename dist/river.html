@@ -48,6 +48,7 @@
       }
       section {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.5rem;
       }
       button {
@@ -70,13 +71,14 @@
       ><select id="piece"></select>
       <section>
         <button aria-pressed="true">A · Vigente</button
-        ><button aria-pressed="false">B · Orquesta</button>
+        ><button aria-pressed="false">B · Orquesta 18.A</button>
+        <button aria-pressed="false">C · 18.A.2</button>
       </section>
       <audio controls loop preload="metadata"></audio>
       <p id="detail" role="status"></p>
       <p>
         Al cambiar de versión se conserva la posición relativa en la pieza. El volumen es común a
-        las dos tomas.
+        las tres tomas.
       </p>
       <small>MAQUETAS ORIGINALES</small>
       <p>

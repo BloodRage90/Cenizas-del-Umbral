@@ -126,15 +126,20 @@ const assert = require('node:assert/strict'),
   assert(current.src.includes('valdara-mix.mp3'), 'opt-in preview uses calibrated Valdara mix');
   assert.equal(ctx.window.CenizasMusic.getPreviewMode(), 'orchestral');
   assert.equal(storage.get('cenizas-music-preview-v1'), 'orchestral');
-  ctx.window.CenizasMusic.setPreviewMode('river');
-  for (const [place, battle, cue, track] of [
-    ['bosque', 'j04', null, 'j04'],
-    ['bosque', 'whisper', null, 'battle'],
-    ['plaza', false, 'elara', 'elara'],
-    ['plaza', false, null, 'plaza'],
-  ]) {
-    ctx.window.CenizasMusic.set(place, battle, cue);
-    assert.equal(ctx.window.CenizasMusic.getPreviewSource(), 'music/river/' + track + '.mp3');
+  for (const mode of ['river', 'symphony']) {
+    ctx.window.CenizasMusic.setPreviewMode(mode);
+    for (const [place, battle, cue, track] of [
+      ['bosque', 'j04', null, 'j04'],
+      ['bosque', 'whisper', null, 'battle'],
+      ['plaza', false, 'elara', 'elara'],
+      ['plaza', false, null, 'plaza'],
+    ]) {
+      ctx.window.CenizasMusic.set(place, battle, cue);
+      assert.equal(
+        ctx.window.CenizasMusic.getPreviewSource(),
+        'music/' + mode + '/' + track + '.mp3',
+      );
+    }
   }
   ctx.window.CenizasMusic.setPreviewMode('production');
   await Promise.resolve();
