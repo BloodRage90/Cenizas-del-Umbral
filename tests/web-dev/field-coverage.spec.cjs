@@ -452,3 +452,52 @@ for (const books of [false, true])
           throw Error('Sin reacción disponible en ' + e.id + ' ' + (await panel.innerText()));
         },
       );
+
+// A visual sample at contact, isolated from natural campaign runs and game balance.
+const { playableCharacters } = require('../../dist/character-data.js');
+for (const hero of playableCharacters) {
+  test('18.A.2 · pose en el puente · ' + hero.name, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'Inspección del reparto con cámara común');
+    await page.setViewportSize({ width: 960, height: 540 });
+    await page.clock.install();
+    const { panel, attack, errors } = await start(
+      page,
+      { ...nudo, setup: { forest: true, supplies: true } },
+      false,
+      { ...hero, playableId: hero.id },
+      true,
+    );
+    await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
+    await expect(panel).toHaveAttribute('data-actor', 'hero');
+    const combo = {
+      guardia: ['elaraCombo', /^Juramento gemelo · Elara/],
+      explorador: ['caceriaSincronizada', /^Cacería sincronizada · Elara/],
+      arcanista: ['convergenciaCeniza', /^Convergencia.* · Elara/],
+    }[hero.id];
+    const button = combo ? panel.getByRole('button', { name: combo[1] }) : attack;
+    await button.evaluate((b) => b.click());
+    const before = (await read(page, bookKey)).combat;
+    expect(before.j04Scene.clock.pending.value).toBe(
+      combo?.[0] ?? (hero.class === 'Mago' ? 'missile' : 'attack'),
+    );
+    for (const [phase, ms] of [
+      ['carga', 352],
+      ['contacto', 352],
+      ['retorno', 432],
+    ]) {
+      await page.clock.runFor(ms);
+      if (process.env.AV18_CAST)
+        await page.screenshot({
+          path: process.env.AV18_CAST + '/' + hero.name + '-' + phase + '.png',
+        });
+    }
+    const { hero: lead, elara, enemy } = before.j04Scene.formation;
+    expect(elara.x).toBeLessThan(lead.x - 40);
+    expect(enemy.x).toBeGreaterThan(lead.x + 70);
+    const receipt = (await read(page, bookKey)).combat.j04Scene.clock.last;
+    expect(receipt.id).toBe(before.j04Scene.clock.pending.id);
+    expect(receipt.ok).toBe(true);
+    await expect(panel).toHaveAttribute('data-phase', 'selection');
+    expect(errors).toEqual([]);
+  });
+}

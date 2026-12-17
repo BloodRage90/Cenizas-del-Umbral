@@ -121,6 +121,9 @@
       actors[unit.id] = actor;
       temporary.push(actor);
     }
+    // The bridge bends. From the east bank the direct segment to Elara's
+    // mark can leave the walkable polygon even when both ends are valid.
+    let bend;
     const bases = Object.fromEntries(
       Object.entries(actors).map(([id, actor]) => {
         const from = nav.safe(room, position(actor));
@@ -129,6 +132,18 @@
         if (restored && nav.walkable(room, restored.x, restored.y)) return [id, restored];
         const to =
           scene.pixelCast && placements === formation && id === 'enemy' ? anchor : placements[id];
+        if (
+          scene.pixelCast &&
+          placements === formation &&
+          id === 'elara' &&
+          !nav.clear(room, from, to)
+        ) {
+          const via = { x: 900, y: 635 };
+          if (nav.clear(room, from, via) && nav.clear(room, via, to)) {
+            bend = via;
+            return [id, to];
+          }
+        }
         return [id, to && nav.clear(room, from, to) ? to : from];
       }),
     );
@@ -609,6 +624,11 @@
         const to = bases[id];
         const ratio = scene.pixelCast ? ease(entrance / 740) : Math.min(1, entrance / 740);
         let point = { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
+        if (id === 'elara' && bend && ratio < 1) {
+          const [a, b, u] =
+            ratio < 0.4 ? [from, bend, ratio / 0.4] : [bend, to, (ratio - 0.4) / 0.6];
+          point = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+        }
         const combo =
           advanced &&
           action?.kind === 'tech' &&
