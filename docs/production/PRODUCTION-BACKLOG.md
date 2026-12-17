@@ -1,5 +1,17 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.2
+
+[Inventario y evaluación por plano y pieza](BLOQUE-18-A-2.md). Se conserva el cierre funcional de 18.A.1 con sus reservas.
+
+| ID | Evidencia del candidato | Decisión pendiente |
+|---|---|---|
+| ART/MOV · P0 | Reparto en el puente, ataque físico y mágico, tres combinaciones, J01, J04, cambios de superficie y planos C01–C03 | Aceptación visual de detalles de equipo, siluetas, caídas y solapamientos en pasos angostos |
+| MUS/SFX · P0 | Siete arreglos optativos, tres fuentes por tema y diez pares de vídeo con mezcla del navegador | Escucha humana de metales, vibrato, transitorios, continuidad de bucles y balance con altavoces y auriculares |
+| UX/QA · P0 | Tres campañas automatizadas hasta B06, cuatro tamaños emulados o de escritorio y dos controles de defensa en cada jefe | Lectura y respuesta en hardware real. Mantener aparte las pruebas preparadas de QA-23 |
+
+No se autoriza promoción ni producción posterior.
+
 ## Revisión 18.A.1
 
 La [matriz de aceptación](BLOQUE-18-A-1.md) distingue campaña, pruebas controladas y evidencia histórica. No implica autorización para continuar producción.

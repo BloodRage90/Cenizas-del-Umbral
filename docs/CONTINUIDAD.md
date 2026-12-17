@@ -1,6 +1,9 @@
-# Continuidad · entrega 18.A.1
+# Continuidad · entrega 18.A.2
 
 ## Estado recuperable
+
+- **18.A.2 · candidato audiovisual** en [feature/bloque-18-a-2-audiovisual-quality](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-audiovisual-quality). Base aprobada de 18.A.1 `210b75152eda4375e8abdd9e7369a7a171841c74`, paquete `76f78b4f5851d87f91d861aee9ce247fe695ee52`. [Inventario, escucha, alcance y pruebas](production/BLOQUE-18-A-2.md) · [Diferencias](https://github.com/BloodRage90/Cenizas-del-Umbral/compare/210b751...feature/bloque-18-a-2-audiovisual-quality) · [CI por SHA](https://github.com/BloodRage90/Cenizas-del-Umbral/actions?query=branch%3Afeature%2Fbloque-18-a-2-audiovisual-quality). Obtener el SHA del traspaso con `git log -1 --format=%H -- docs/CONTINUIDAD.md`.
+- Elegir la edición pixel de Libros y «Orquesta 18.A.2» para revisar. La versión anterior sigue disponible. La revisión humana de mezcla, interpretación, pantallas y tacto sigue pendiente. Sin cambios de publicación, de canon ni de estadísticas. Fin de la intervención.
 
 - **18.A.1 · revisión funcional** en [feature/bloque-18-a-1-functional-closure](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-1-functional-closure). Base autorizada `f9d0abdf2a44bed12f5cdd7df2056b09f9074067`, paquete `325c5f93638cfc6abd61648310818d39b44aa205`, ampliación de pruebas `5995cabe2e5aef14f143e897ca22d90cb284019b`. [Cambios](https://github.com/BloodRage90/Cenizas-del-Umbral/compare/f9d0abd...feature/bloque-18-a-1-functional-closure) · [Matriz narrativa, QA-23, equilibrio y validación](production/BLOQUE-18-A-1.md) · [Actions de la rama](https://github.com/BloodRage90/Cenizas-del-Umbral/actions?query=branch%3Afeature%2Fbloque-18-a-1-functional-closure).
 - La escolta, el patio **del depósito de Valdara**, el rescate y el montaje tienen puntos de interacción y fases persistentes. El patio del monasterio sigue fuera del corte. No se cambió Web DEV. No hay producción ni promoción posterior autorizada. Recuperar el SHA del traspaso con `git log -1 --format=%H -- docs/CONTINUIDAD.md` y verificar la punta remota antes de cualquier intervención.
