@@ -1,6 +1,18 @@
 # Backlog maestro de producción
 
-## Pendientes priorizados desde 18.A
+## Revisión 18.A.1
+
+La [matriz de aceptación](BLOQUE-18-A-1.md) distingue campaña, pruebas controladas y evidencia histórica. No implica autorización para continuar producción.
+
+| ID | Estado comprobado | Pendiente |
+|---|---|---|
+| B1/B2 · P0 | Botica, patio de Valdara, J01, fresno, muelle, eje y llegada exterior jugables. Guardados V2 ampliados | Validación editorial de variantes y revisión con jugadores de la señalización y el ritmo. Falta recorrer todas las combinaciones de diálogo |
+| QA-23 · P0 | 17.C acumula evidencia de las condiciones aplicables. Bloqueo perfecto 23/23 e interrupción parcial 6/6. Libros aislados 16/16 y 5/5 respectivamente | Separar siempre los seis posteriores y la polilla de 17.C. Falta campaña natural por cada desvío opcional y medición humana de defensa |
+| DEV · P0 | Autenticación del Worker local verificada | Sin promoción. Suite completa bajo Worker y comprobación en vivo sujetas al alcance del encargo correspondiente |
+| EXP/ART y UX/AV | Cuatro perfiles de navegador y comparador de siete parejas | Revisión visual y auditiva, dispositivos físicos y mando. Android sin APK |
+| BAL · P3 | Seis perfiles estudiados. Corregido el cobro al llegar a nueve pociones | Contrastar los consumibles de Nimra y Vesper y la progresión completa con jugadores antes de retocar estadísticas |
+
+## Criterios priorizados desde 18.A
 
 Consultar [estado y SHA](../CONTINUIDAD.md), [módulos y pruebas](AGENT-COORDINATION.md) y [cobertura narrativa](BLOQUE-18-BOOKS-1-2.md). Cada fila orienta el próximo encargo dentro del alcance autorizado.
 

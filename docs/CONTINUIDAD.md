@@ -1,6 +1,9 @@
-# Continuidad · entrada a 18.A
+# Continuidad · entrega 18.A.1
 
 ## Estado recuperable
+
+- **18.A.1 · revisión funcional** en [feature/bloque-18-a-1-functional-closure](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-1-functional-closure). Base autorizada `f9d0abdf2a44bed12f5cdd7df2056b09f9074067`, paquete `325c5f93638cfc6abd61648310818d39b44aa205`, ampliación de pruebas `5995cabe2e5aef14f143e897ca22d90cb284019b`. [Cambios](https://github.com/BloodRage90/Cenizas-del-Umbral/compare/f9d0abd...feature/bloque-18-a-1-functional-closure) · [Matriz narrativa, QA-23, equilibrio y validación](production/BLOQUE-18-A-1.md) · [Actions de la rama](https://github.com/BloodRage90/Cenizas-del-Umbral/actions?query=branch%3Afeature%2Fbloque-18-a-1-functional-closure).
+- La escolta, el patio **del depósito de Valdara**, el rescate y el montaje tienen puntos de interacción y fases persistentes. El patio del monasterio sigue fuera del corte. No se cambió Web DEV. No hay producción ni promoción posterior autorizada. Recuperar el SHA del traspaso con `git log -1 --format=%H -- docs/CONTINUIDAD.md` y verificar la punta remota antes de cualquier intervención.
 
 - **18.A · candidato parcial** en [feature/bloque-18-a-professional-quality](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-professional-quality). [Matrices y pruebas](production/BLOQUE-18-A.md) y [música](production/BLOQUE-18-A-MUSICA.md).
 
