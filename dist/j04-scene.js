@@ -127,7 +127,8 @@
         actor.setPosition(from.x, from.y);
         const restored = saved?.formation?.[id];
         if (restored && nav.walkable(room, restored.x, restored.y)) return [id, restored];
-        const to = placements[id];
+        const to =
+          scene.pixelCast && placements === formation && id === 'enemy' ? anchor : placements[id];
         return [id, to && nav.clear(room, from, to) ? to : from];
       }),
     );

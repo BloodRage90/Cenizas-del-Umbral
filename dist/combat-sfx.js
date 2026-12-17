@@ -59,7 +59,7 @@ window.CenizasSfx = (() => {
         src.start(at);
       }
       env.gain.setValueAtTime(0.00001, at);
-      env.gain.linearRampToValueAtTime(volume * level, at + attack);
+      env.gain.linearRampToValueAtTime(volume * level * (foot ? 0.54 : 1), at + attack);
       env.gain.exponentialRampToValueAtTime(0.00001, at + time);
       env.connect(audio.destination);
       src.stop(at + time + 0.01);
@@ -86,8 +86,8 @@ window.CenizasSfx = (() => {
         air(2210, 0.052, 1.1, 0.32, 0.23);
         break;
       case 'page':
-        air(2500, 0.15, 0.21, 0, 0.05);
-        air(1520, 0.19, 0.2, 0.087);
+        air(2500, 0.1, 0.21, 0, 0.05);
+        air(1520, 0.125, 0.2, 0.087);
         break;
       case 'mechanism':
         for (let i = 0; i < 3; i++) {

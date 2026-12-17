@@ -174,7 +174,16 @@
       water.destroy();
       shadow.destroy();
     });
-    return { update };
+    let nextRipple = 0;
+    function listen(place, feet) {
+      const now = performance.now();
+      if (now < nextRipple) return;
+      if (sites[place]?.water.some(([x, y]) => Math.hypot(x - feet.x, y - feet.y) < 164)) {
+        nextRipple = now + 5800;
+        window.CenizasSfx?.play('water');
+      }
+    }
+    return { update, listen };
   }
   root.CenizasRiverLayers = { create };
 })(window);
