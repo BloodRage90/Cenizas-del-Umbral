@@ -312,6 +312,7 @@
           )[0];
         const sweep = battle.s.warning?.type === 'j04-sweep' && !battle.s.cancelNext;
         const executing = Boolean(target && !battle.s.cancelNext);
+        if (scene.pixelCast && executing) sfx?.play('telegraph');
         clock.start({
           kind,
           actor: a.id,
@@ -755,11 +756,19 @@
         );
         if (cue !== action.id) {
           cue = action.id;
-          sfx?.play(action.value === 'guard' ? 'block' : 'tech');
+          sfx?.play(
+            action.value === 'guard'
+              ? 'block'
+              : action.value === 'mechanism'
+                ? battle.s.kind === 'j04'
+                  ? 'focus'
+                  : 'mechanism'
+                : 'tech',
+          );
         }
       } else if (clock.phase === 'interrupted' && cue !== action.id) {
         cue = action.id;
-        sfx?.play('block');
+        sfx?.play('interrupt');
       }
     }
 

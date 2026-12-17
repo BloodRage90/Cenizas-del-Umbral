@@ -188,12 +188,16 @@ window.CenizasGateIntro = async (scene, pixel, play) => {
       {
         text: 'La presión vuelve a las dos ruedas laterales. El agua golpea los conductos.',
         focus: [672, 461],
-        enter: () => wheels.forEach((w) => animate(w, { angle: 135, duration: 650 })),
+        enter: () => {
+          window.CenizasSfx?.play('mechanism');
+          wheels.forEach((w) => animate(w, { angle: 135, duration: 650 }));
+        },
       },
       {
         text: 'La piedra se incorpora. Las juntas se encienden una tras otra.',
         focus: [875, 420],
         enter: () => {
+          window.CenizasSfx?.play('telegraph');
           gate.setVisible(true);
           if (!still) {
             gate.y += 45;
