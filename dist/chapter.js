@@ -117,7 +117,8 @@ const castNames={serethFinal:'Sereth',darien:'Darien',nurse:'Liora · sanadora',
 const exitSpots=new Set(['montana','antesala','anteDoor','umbralDoor','chapelDoor','taller','bosque','bridge','plaza','crypt','trail','embarcadero','molino','monasterio','infirmaryDoor','archiveDoor','forestReturn','lindero']);
 const cueDone={mountainVoice:'mountainEcho',originalRegister:'namesUnbound',finalAnchor:'umbralClosed',bell:'captivesFreed',chest:'chestOpened',millCargo:'millRecovered',cargo:'dockManifest',supplies:'supplies',tracks:'forestTracks',echo:'forest',register:'custodian',oath:'archiveOath',captives:'archiveCaptives',copies:'archiveCopies',maraRecord:'maraDeath',raceInscription:'racialMythRead'};
 const cueAnchors={montana:{mountainVoice:[805,495]},antesala:{originalRegister:[450,405]},umbral:{finalAnchor:[770,160]},enfermeria:{bell:[1305,118]},archivo:{oath:[450,260],captives:[830,265],copies:[1150,355]},lindero:{chest:[800,295]},embarcadero:{cargo:[1230,465]},molino:{millCargo:[1210,235]}};
-function spots(){const entries=rooms[state.place].spots.filter(p=>!(state.place==='enfermeria'&&state.flags.captivesFreed&&p[0]==='darien')&&!(state.place==='capilla'&&state.flags.chapelWon&&p[0]==='serethChapel')&&!(state.place==='monasterio'&&state.flags.captivesFreed&&p[0]==='sereth')).map(p=>p.slice());const sign=waySigns[state.place];for(const p of entries){if(p[0]==='infirmaryDoor'&&state.flags.archiveCompared)p[1]='Enfermería · Darien';}entries.push(['signpost','↔ Señal del camino',...sign.at]);for(const n of scene?.npcs||[]){const found=entries.find(p=>p[0]===n.npcId);if(found){found[2]=n.x;found[3]=n.y;}else entries.push([n.npcId,villagers[n.npcId]?.name||castNames[n.npcId]||n.npcId,n.x,n.y]);}if(state.flags.elara&&scene?.ally)entries.push(['elara','Hablar con Elara',scene.ally.x,scene.ally.y]);return entries;}
+function bookSpot(){if(booksEdition)return window.CenizasPaths?.target(state)||window.CenizasRiver?.target?.(state);}
+function spots(){const entries=rooms[state.place].spots.filter(p=>!(state.place==='enfermeria'&&state.flags.captivesFreed&&p[0]==='darien')&&!(state.place==='capilla'&&state.flags.chapelWon&&p[0]==='serethChapel')&&!(state.place==='monasterio'&&state.flags.captivesFreed&&p[0]==='sereth')).map(p=>p.slice());const task=bookSpot();if(task)entries.push(task);const sign=waySigns[state.place];for(const p of entries){if(p[0]==='infirmaryDoor'&&state.flags.archiveCompared)p[1]='Enfermería · Darien';}entries.push(['signpost','↔ Señal del camino',...sign.at]);for(const n of scene?.npcs||[]){const found=entries.find(p=>p[0]===n.npcId);if(found){found[2]=n.x;found[3]=n.y;}else entries.push([n.npcId,villagers[n.npcId]?.name||castNames[n.npcId]||n.npcId,n.x,n.y]);}if(state.flags.elara&&scene?.ally)entries.push(['elara','Hablar con Elara',scene.ally.x,scene.ally.y]);return entries;}
 const exteriorSpots=spots;
 spots=function(){
  const entries=exteriorSpots();
@@ -148,6 +149,7 @@ function c02Pending(){const f=state.flags;return !!(f.custodian&&f.c02Pending&&!
 function needsValdaraCopy(){return booksEdition&&state.flags.c02Seen&&!state.flags.valdaraCopyDeposited;}
 function forestRouteUnlocked(){return !!state.flags.elara&&!c02Pending()&&!needsValdaraCopy();}
 function riverTarget(){
+ const task=bookSpot();if(task)return task;
  if(!booksEdition||!state.book2?.errand)return;
  if(state.place==='bosque'){
   if(!state.book2.water)return ['supplies','Elegir el paso junto al carro'];
@@ -191,12 +193,17 @@ function riverStory(){
   fight:()=>startBattle('whisper',{id:'fresno',flag:'forest',enemyName:'Eco del murmullo',x:600,y:550})});
 }
 async function interact(id){if(!ready||battle||encounterBusy||modal())return;
+const task=bookSpot();
+if(task&&id===task[0]){
+ if(Math.hypot(scene.hero.x-task[2],scene.hero.y-task[3])>65||!Nav.clear(rooms[state.place],scene.hero,{x:task[2],y:task[3]}))return;
+ return state.place==='plaza'?cityPaths().visit(id):riverStory().visit(id);
+}
 if(state.place==='explanada'&&id==='jump'){crossExteriorLedge(scene.hero.y>=425,true);return;}
 if(state.place==='explanada'&&id==='subirLosa'){crossExteriorLedge(true);return;}
 if(state.place==='explanada'&&id==='bajarLosa'){crossExteriorLedge(false);return;}
 if(state.place==='explanada'&&id==='b06'){bookTwoEnding();return;}
 if(id==='racialSecret'){const key=state.place+':'+(character?.race||'Humano'),data=CS?.racialSecret?.(character?.race||'Humano',state.place)||{verb:'Recordar',promise:'Conservas una marca del lugar.',dialogue:'El Umbral reconoce tu voz.'};state.flags.racialSecrets=Array.isArray(state.flags.racialSecrets)?state.flags.racialSecrets:[];if(state.flags.racialSecrets.includes(key)){say('Secreto racial','Ya dejaste una marca aquí. El camino recuerda que pasaste.');return;}state.flags.racialSecrets.push(key);state.flags.racialSecretsCount=state.flags.racialSecrets.length;item(`Recuerdo de ${character.race} · ${state.place}`);state.gold+=3;note(`${character.race}: ${data.verb} en ${state.place}. +3 ${CURRENCY}.`);save();hud();say(`${data.verb} · secreto reconocido`,`${data.dialogue} ${data.promise} Encuentras 3 ${CURRENCY} y un recuerdo que queda registrado en el diario.`,[['Guardar el recuerdo',()=>{}]]);return;}
-if(id==='classVerbEmbate'){if(character?.class!=='Guerrero'){say('Pared agrietada','Solo un Guerrero puede abrir este atajo con un Embate.');return;}state.flags.classVerbEmbate=true;state.flags.workshop=true;item('Atajo de servicio');note('Embate: abriste el atajo hacia las criptas sin depender de Ordan.');save();hud();say('Embate · atajo abierto','La pared cede con un golpe preciso. El paso de servicio conduce a las criptas.',[['Entrar en las criptas',()=>travel('criptas')],['Volver a la ruta',()=>{}]]);return;}
+if(id==='classVerbEmbate'){if(booksEdition&&!state.flags.workshop)return say('Ordan','Antes de abrir el paso hay que apagar el eco de la válvula.');if(character?.class!=='Guerrero'){say('Pared agrietada','Solo un Guerrero puede abrir este atajo con un Embate.');return;}state.flags.classVerbEmbate=true;state.flags.workshop=true;item('Atajo de servicio');note('Embate: abriste el atajo hacia las criptas sin depender de Ordan.');save();hud();say('Embate · atajo abierto','La pared cede con un golpe preciso. El paso de servicio conduce a las criptas.',[['Entrar en las criptas',()=>travel('criptas')],['Volver a la ruta',()=>{}]]);return;}
 if(id==='classVerbRegistro'){if(character?.class!=='Pícaro'){say('Marcas ocultas','Solo un Pícaro puede leer el patrón de esta trampa.');return;}state.flags.classVerbRegistro=true;state.flags.hiddenTraps=true;state.flags.extraChest=true;note('Registro: encontraste las trampas ocultas y un cofre fuera de ruta.');save();hud();say('Registro · ruta revelada','Sigues las marcas sin activar el mecanismo. El mapa muestra un cofre oculto junto a las raíces.',[['Buscar el cofre',()=>{}],['Continuar',()=>{}]]);return;}
 if(id==='classVerbDiscernir'){if(character?.class!=='Mago'){say('Glifo sellado','Solo un Mago puede discernir la escritura arcana.');return;}state.flags.classVerbDiscernir=true;state.flags.racialMythRead=true;state.flags.racialMythVersion=(racialMyths[character?.race]||racialMyths.Humano)+' El glifo confirma que la Vigilia alteró el relato original.';item('Glifo descifrado');note('Discernir: leíste el mito completo y descubriste la alteración del registro.');save();hud();say('Discernir · mito completo',state.flags.racialMythVersion,[['Guardar la traducción',()=>{}]]);return;}
 if(id==='extraChest'){if(!state.flags.extraChest){return;}if(state.flags.extraChestOpened){say('Cofre oculto','Ya recogiste lo que había dentro.');return;}state.flags.extraChestOpened=true;state.gold+=12;item('Piedra de ruta oculta');note('Cofre de la ruta del Pícaro: 12 Brasas y una piedra de ruta.');save();hud();say('Cofre oculto','La ruta alternativa recompensa la atención: encuentras 12 Brasas y una piedra de ruta.',[['Guardar el botín',()=>{}]]);return;}
@@ -254,6 +261,10 @@ if(['plaza','taller','bosque','lindero','embarcadero','molino','monasterio'].inc
  }
  if(state.flags.custodian){if(!state.flags.elara)reunion();else if(c02Pending())offerC02();else say('Maela','Los documentos están a salvo. Elara te espera para continuar hacia el bosque.',[['Ir al bosque',()=>travel('bosque')],['Comprar en la plaza',()=>showShop('maela')],['Quedarme en Valdara',()=>{}]]);return;}
  if(booksEdition&&!state.branch){
+  if(!state.flags.escort)return say('Maela','La mujer del cesto espera en el portal de los tintoreros, al norte. Acompáñala a la botica. Deja que decida qué contar.',[
+    ['Ir al portal de los tintoreros',()=>{state.flags.escort='portal';note('La vecina aguarda al norte de Maela.');hud();}]
+  ]);
+  if(state.flags.escort!=='safe')return say('Maela',bookSpot()?.[1]||'Volvamos a la botica.');
   say('Maela','Una vecina reconoce la letra del aviso. No quiere firmar. Si sigues al escriba, guardaré yo los recibos.',[
    ['Proteger a los testigos con Maela',()=>{state.branch='maela';save();interact('maela');}],
    ['Seguir los documentos al depósito',()=>{state.branch='depot';note('El escriba llevó los avisos al depósito.');hud();}],
@@ -274,6 +285,13 @@ if(id==='depot'){
 }
  if(id==='ordan'){state.flags.ordanMet=true;save();
  if(state.flags.workshop){say('Ordan','La campana no está llamando a los muertos. Alguien la alimenta con nombres. Baja a las criptas y recupera el registro. Yo abriré el mantenimiento de la compuerta. Puedes descansar aquí antes de bajar.',[['Bajar a las criptas',()=>travel('criptas')],['Descansar',()=>rest()],['Comprar en el taller',()=>showShop('ordan')]]);return;}
+ if(booksEdition&&!state.flags.croquis){
+  return say('Ordan','Aún tengo que terminar la aldaba de la vecina. Mira este croquis. ¿Por dónde cortarías la presión?',[
+    ['Seguir la tubería hasta la válvula',()=>{state.flags.croquis=true;note('El croquis de Ordan muestra cómo cortar la presión del conducto.');interact('ordan');}],
+    ['Preguntar por el herraje',()=>say('Ordan','Una casa sigue necesitando una puerta aunque hayan borrado un nombre. La aldaba estará lista hoy.',[['Mirar el croquis',()=>interact('ordan')]])],
+    ['Volver después',()=>{}]
+  ]);
+ }
  say('Ordan','La cera sigue caliente… Darien vino con una advertencia parecida. Hay algo conectado al río. ¡Atrás! La ceniza del conducto está tomando forma.',[['Prepararme para el encuentro',()=>say('Primer combate',consolidated?'Cada turno tiene una acción. Usa el menú para atacar o cerrar la válvula. Pulsa Espacio o el botón de reacción cuando aparezca el aviso. Después, termina el turno.':'Cada turno tiene una acción. Selecciona un objetivo, elige una orden y pulsa «Tirar dados» cuando aparezcan desde el cielo. El Eco puede anunciar una descarga; el diario y los menús pausan el combate.',[['Comenzar',()=>startBattle('echo')]])],skillRoute('Leer el conducto · Saber (arcano)','Saber (arcano)',20,3,13,q=>{state.flags.arcaneHint=q.ok;note(q.ok?'Reconoces la runa que anuncia la descarga del Eco.':'La runa se deshace antes de que puedas leerla.');}),['Revisar mi personaje',()=>sheet()]]);return;
 }
 if(id==='rest'){rest();return;}
@@ -286,7 +304,12 @@ if(id==='guard'){
 if(id==='register'){
  if(!state.flags.guard){toast('Habla primero con el guardia del puesto.');return;}
  if(state.flags.custodian){say('La compuerta abierta','El registro confirma traslados hacia el Monasterio de Ceniza. Elara necesita verlo.',[['Volver a la plaza',()=>travel('plaza')]]);return;}
- const intro=()=>{syncValdaraEvidence(state,true);save();say('El Custodio de la compuerta','Al tocar el registro, la piedra despierta. Ordan señala dos ruedas: cerrarlas apagan al guardián. Sus golpes se anuncian antes de caer. Puedes cerrar ambas ruedas o derrotarlo con tus ataques.',[['Enfrentar al Custodio',()=>startBattle('custodian')],['Volver a prepararme al taller',()=>travel('taller')]]);};
+ const intro=async()=>{syncValdaraEvidence(state,true);save();
+ if(booksEdition&&!state.flags.gateIntro){
+  await window.CenizasGateIntro(scene,booksPixel,runStage);
+  state.flags.gateIntro=true;note('El registro está bajo vidrio. Las dos ruedas laterales controlan la presión.');
+ }
+ say('El Custodio de la compuerta','Al tocar el registro, la piedra despierta. Ordan señala dos ruedas: cerrarlas apagan al guardián. Sus golpes se anuncian antes de caer. Puedes cerrar ambas ruedas o derrotarlo con tus ataques.',[['Enfrentar al Custodio',()=>startBattle('custodian')],['Volver a prepararme al taller',()=>travel('taller')]]);};
  if(!state.flags.searched){const q=await skillCheck('Buscar',4,3,12);if(!q)return;state.flags.searched=true;state.flags.conduitHint=q.ok;save();say('Bajo el río',q.text+'\n\n'+(q.ok?'Encuentras el conducto defectuoso antes de retirar el registro. Podrás golpearlo para interrumpir una carga.':'Las notas de Darien siguen junto al registro: indican las dos ruedas de cierre. Ordan te explicará el conducto cuando se ilumine.'),[['Retirar el registro',intro]]);}else intro();return;
 }
 if(booksEdition&&state.place==='bosque'){
@@ -925,6 +948,8 @@ function bookNotes(){
  if(!booksEdition)return '';
  const b=state.book2,f=state.flags;
  const lines=[
+  f.escort==='safe'?'La vecina llegó a la botica sin firmar.':null,
+  f.courtyard==='out'?'Salida de servicio comprobada en el patio.':null,
   f.statement==='private'?'Maela custodia la declaración firmada.':f.statement==='oral'?'El segundo vecino declaró sin firmar.':f.statement==='partial'?'Solo quedó el primer testimonio.':null,
   f.document==='original'?'La oficina busca el original que conservas.':f.document==='copy'?'La oficina no detectó la copia del sello.':null,
   f.valdaraCopyDeposited?'Maela custodia la copia del registro.':null,
@@ -1028,7 +1053,7 @@ class CampaignScene extends Phaser.Scene{
  this.animateResidents(dt);this.layoutLabels();
  const beforeX=this.hero.x,beforeY=this.hero.y;let moving=false;const length=Math.hypot(dx,dy);if(length){const speed=Motion?.stepDistance?Motion.stepDistance(112,dt):112*Math.min(dt,32)/1000;dx*=speed;dy*=speed;const room=rooms[state.place],p={x:this.hero.x,y:this.hero.y},next=Nav.move(room,p,dx,dy,(x,y)=>this.npcs.some(n=>!n.route&&Math.hypot(x-n.x,y-n.y)<12&&Math.hypot(x-n.x,y-n.y)<=Math.hypot(p.x-n.x,p.y-n.y)));this.hero.setPosition(next.x,next.y);moving=Math.hypot(next.x-p.x,next.y-p.y)>.001;}
 
- if(moving){const stepped=Motion.frame(this.hero,this.hero.x-beforeX,this.hero.y-beforeY,dt);if(stepped&&this.hero.walkContact)Sfx?.step(state.place==='bosque'?'grass':['molino','embarcadero'].includes(state.place)?'wood':'stone');state.position={x:this.hero.x,y:this.hero.y};publishFoot(state.position);}else Motion.frame(this.hero,0,0,dt);this.hero.setDepth(this.hero.y);if(moving&&checkForestEncounter(this))return;this.follower.record(this.hero.x,this.hero.y);const ax=this.ally.x,ay=this.ally.y;this.follower.update(dt);this.ally.setPosition(this.follower.x,this.follower.y).setDepth(this.follower.y);const allyStepped=Motion.frame(this.ally,this.ally.x-ax,this.ally.y-ay,dt);if(allyStepped&&this.ally.walkContact)Sfx?.step(state.place==='bosque'?'grass':'stone');const near=spots().map(p=>({id:p[0],label:p[1],d:Nav.clear(rooms[state.place],this.hero,{x:p[2],y:p[3]})?Math.hypot(this.hero.x-p[2],this.hero.y-p[3]):Infinity})).filter(p=>p.d<=(p.id==='chapelDoor'?80:130)).sort((a,b)=>(a.d+(a.id==='elara'?90:0))-(b.d+(b.id==='elara'?90:0)))[0];this.nearest=near?.d<=130?near:null;$('interact').textContent=this.nearest?.label||'Acércate a un lugar';$('interact').disabled=!this.nearest;}
+ if(moving){const stepped=Motion.frame(this.hero,this.hero.x-beforeX,this.hero.y-beforeY,dt);if(stepped&&this.hero.walkContact)Sfx?.step(state.place==='bosque'?'grass':['molino','embarcadero'].includes(state.place)?'wood':'stone');state.position={x:this.hero.x,y:this.hero.y};publishFoot(state.position);}else Motion.frame(this.hero,0,0,dt);this.hero.setDepth(this.hero.y);if(moving&&checkForestEncounter(this))return;this.follower.record(this.hero.x,this.hero.y);const ax=this.ally.x,ay=this.ally.y;this.follower.update(dt);this.ally.setPosition(this.follower.x,this.follower.y).setDepth(this.follower.y);const allyStepped=Motion.frame(this.ally,this.ally.x-ax,this.ally.y-ay,dt);if(allyStepped&&this.ally.walkContact)Sfx?.step(state.place==='bosque'?'grass':'stone');const goal=bookSpot();const near=spots().map(p=>({id:p[0],label:p[1],d:Nav.clear(rooms[state.place],this.hero,{x:p[2],y:p[3]})?Math.hypot(this.hero.x-p[2],this.hero.y-p[3]):Infinity})).filter(p=>p.d<=(p.id===goal?.[0]?65:p.id==='chapelDoor'?80:130)).sort((a,b)=>a.id===goal?.[0]?-1:b.id===goal?.[0]?1:(a.d+(a.id==='elara'?90:0))-(b.d+(b.id==='elara'?90:0)))[0];this.nearest=near?.d<=130?near:null;$('interact').textContent=this.nearest?.label||'Acércate a un lugar';$('interact').disabled=!this.nearest;}
 }
 const originalHeroSprite=CampaignScene.prototype.applyHeroSprite;CampaignScene.prototype.applyHeroSprite=function(c){originalHeroSprite.call(this,c);this.heroFeatures?.clear().setVisible(false);this.heroMark?.clear().setVisible(false);};
 function useBooksWalk(sprite,id,height){
@@ -1052,7 +1077,7 @@ CampaignScene.prototype.applyHeroSprite=function(c=character){
   useBooksWalk(this.hero,pixelCast[c.playableId],110);
 };
 const originalSceneCreate=CampaignScene.prototype.create,originalSceneEnter=CampaignScene.prototype.enter,originalSceneUpdate=CampaignScene.prototype.update;
-CampaignScene.prototype.create=function(){originalSceneCreate.call(this);if(booksEdition&&!this.failed)this.riverLayers=window.CenizasRiverLayers.create(this);this.environment=window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
+CampaignScene.prototype.create=function(){originalSceneCreate.call(this);if(booksEdition&&!this.failed){this.riverLayers=window.CenizasRiverLayers.create(this);this.bookProps=window.CenizasBookProps(this,Motion);}this.environment=window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
 CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally){
   useBooksWalk(this.ally,'elara',110);
   for(const npc of this.npcs||[]){
@@ -1060,7 +1085,7 @@ CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHero
    if(['maela','ordan','nilo'].includes(spriteId)&&npc.setTexture){useBooksWalk(npc,spriteId,110);npc.baseScaleX=npc.scaleX;npc.baseScaleY=npc.scaleY;}
   }
  }drawJ04Preview();};
-CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);this.riverLayers?.update(state.place,t);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
+CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);this.riverLayers?.update(state.place,t);this.bookProps?.update(state,t,dt,bookSpot(),battle);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
 $('interact').onclick=()=>scene?.nearest&&interact(scene.nearest.id);$('journal').onclick=journal;$('bag').onclick=inventory;$('quest').onclick=map;$('character').onclick=inventory;
 $('battle-log').onclick=()=>paper('Tiradas del encuentro','<div class="logs">'+battle.s.history.slice(-30).map(t=>`<p>${esc(t)}</p>`).join('')+'</div>');
 $('control-mode').onclick=()=>{state.elaraMode=elaraAutomatic()?'manual':'auto';autoOnce=false;stop();autoAt=performance.now()+2000;renderBattle();save();};$('tactic').onchange=e=>{state.tactic=e.target.value;save();};$('auto').onclick=()=>{if(battle?.actor.id==='elara'&&!elaraBusy){autoOnce=true;renderBattle();autoAt=performance.now()+1800;}};
@@ -1095,7 +1120,7 @@ runStage=async function(steps){
    for(const [x,y]of path){const sx=actor.x,sy=actor.y,d=Math.hypot(x-sx,y-sy);let lastX=sx,lastY=sy;await new Promise(done=>scene.tweens.add({targets:actor,x,y,duration:Math.max(250,d/140*1000),ease:'Sine.easeInOut',onUpdate:()=>{const dx=actor.x-lastX,dy=actor.y-lastY,dt=scene.game?.loop?.delta||16;actor.setDepth(actor.y);if(actor===scene.hero||actor===scene.ally)Motion.frame(actor,dx,dy,dt);else NPCs.step(actor,dx,dy,dt);lastX=actor.x;lastY=actor.y;},onComplete:done}));}
   if(actor===scene.hero||actor===scene.ally)Motion.frame(actor,0,0,scene.game?.loop?.delta||16);else NPCs.step(actor,0,0,scene.game?.loop?.delta||16);
  };
- try{for(const step of steps){if(skipped)break;text.textContent=step.text;next.disabled=true;if(step.focus)cam.pan(...step.focus,650,'Sine.easeInOut');if(step.quietBell)scene.bellQuiet=true;await Promise.all((step.moves||[]).map(([id,path])=>walk(id,path)));await new Promise(done=>scene.time.delayedCall(500,done));if(skipped)break;next.disabled=false;next.focus({preventScroll:true});await new Promise(done=>{advance=()=>{advance=null;next.disabled=true;done();};next.onclick=advance;});}}
+ try{for(const step of steps){if(skipped)break;step.enter?.();text.textContent=step.text;next.disabled=true;if(step.focus)cam.pan(...step.focus,650,'Sine.easeInOut');if(step.quietBell)scene.bellQuiet=true;await Promise.all((step.moves||[]).map(([id,path])=>walk(id,path)));await new Promise(done=>scene.time.delayedCall(500,done));if(skipped)break;next.disabled=false;next.focus({preventScroll:true});await new Promise(done=>{advance=()=>{advance=null;next.disabled=true;done();};next.onclick=advance;});}}
  finally{skip.onclick=null;advance=null;window.removeEventListener('keydown',onKey);box.remove();encounterBusy=false;cam.startFollow(scene.hero,true,.12,.12);scene.follower=new Motion.Follower(scene.hero.x,scene.hero.y);state.position={x:scene.hero.x,y:scene.hero.y};stop();}
  skip.onclick=()=>{skipped=true;advance?.();};
 };
@@ -1124,6 +1149,7 @@ plazaArrival=async function(){
 function missionTargetId(){
  if(riverTarget())return riverTarget()[0];
  if(booksEdition&&state.place==='bosque'&&!state.flags.supplies)return state.book2.brooch||state.flags.forest?'supplies':'echo';
+ if(booksEdition&&state.place==='plaza'&&!state.flags.branchDone&&!bookSpot())return state.branch==='depot'?'depot':'maela';
  if(state.place==='plaza'&&needsValdaraCopy())return 'maela';
  if(state.place==='plaza'&&!state.flags.maelaMet&&!state.flags.branchDone)return 'maela';
  if(state.place==='plaza'&&state.flags.custodian&&!state.flags.elara)return 'elara';

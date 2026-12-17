@@ -170,3 +170,44 @@ for (const dock of [true, false])
     expect(s.book2.wagon).toBe(!dock);
     if (dock) expect(s.items.filter((i) => i === 'Fragmento aislado para Ordan')).toHaveLength(1);
   });
+
+test('1B · atravesar el patio con el original y recuperar la salida', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Rama del depósito desde el armario');
+  await setup(page, false, {
+    place: 'plaza',
+    position: { x: 1060, y: 644 },
+    level: 1,
+    branch: 'depot',
+    book2: {},
+    flags: { intro: true, maelaMet: true, escort: 'safe', document: 'pending' },
+  });
+  const link = page.locator('#interact');
+  await expect(link).toHaveText('Depósito');
+  await link.click();
+  await page.getByRole('button', { name: /Llevarme el original/ }).click();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  const go = async (keys, label) => {
+    for (const k of keys) await page.keyboard.down(k);
+    try {
+      await expect(link).toHaveText(label);
+    } finally {
+      for (const k of keys) await page.keyboard.up(k);
+    }
+    await link.click();
+  };
+  await go(['ArrowLeft', 'ArrowUp'], 'Leer el tablón del patio');
+  await page.getByRole('button', { name: /Sujetar el tablón/ }).click();
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden();
+  expect((await read(page)).flags.branchDone).toBeFalsy();
+  await go(['ArrowDown'], 'Salir por el patio');
+  await expect(page.getByRole('button', { name: 'Buscar a Ordan' })).toBeVisible();
+  const save = await read(page);
+  expect(save.flags).toMatchObject({
+    branchDone: true,
+    officeAlerted: true,
+    courtyard: 'out',
+    document: 'original',
+  });
+  expect(save.items.filter((i) => i === 'Orden de traslado sellada')).toHaveLength(1);
+});

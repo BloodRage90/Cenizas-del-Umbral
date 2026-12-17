@@ -337,6 +337,27 @@ for (const books of [false, true])
       await choice(page, 'Explorar la plaza').click();
       await expect(page.locator('#interact')).toHaveText('Maela');
       await page.locator('#interact').click({ timeout: 10000 });
+      if (books) {
+        await choice(page, 'Ir al portal de los tintoreros').click();
+        await walkRoute(page, [
+          [600, 780],
+          [510, 750],
+          [450, 635],
+          [462, 546],
+          [529, 495],
+        ]);
+        await interact(page, 'Hablar con la vecina');
+        await choice(page, 'Acompañarla sin tomar declaración').click();
+        await page.reload();
+        await walkRoute(page, [
+          [475, 540],
+          [413, 619],
+        ]);
+        await interact(page, 'Entrar en la botica');
+        await choice(page, 'Continuar').click();
+        expect((await read(page)).flags.escort).toBe('safe');
+        await interact(page, 'Maela');
+      }
       await choice(page, /Proteger a los testigos/).click();
       await choice(page, /Pedir que permanezcan juntos/).click();
       await choice(page, 'Tirar dados').click();
@@ -346,6 +367,7 @@ for (const books of [false, true])
       await choice(page, /Buscar a Ordan/).click();
       await expect(page.locator('#interact')).toHaveText('Ordan');
       await page.locator('#interact').click({ timeout: 10000 });
+      if (books) await choice(page, 'Seguir la tubería hasta la válvula').click();
       await choice(page, 'Prepararme para el encuentro').click();
       await choice(page, 'Comenzar').click();
       await expect(page.locator('#place')).toContainText(/taller/i);
@@ -386,6 +408,14 @@ for (const books of [false, true])
       await dice.click();
       await choice(page, 'Continuar').click();
       await choice(page, 'Retirar el registro').click();
+      if (books) {
+        const stage = page.locator('.story-stage');
+        if (info.project.name === 'desktop') {
+          for (let n = 0; n < 4; n++)
+            await stage.getByRole('button', { name: 'Continuar' }).click();
+        } else await stage.getByRole('button', { name: 'Saltar' }).click();
+        expect((await read(page)).flags.gateIntro).toBe(true);
+      }
       await choice(page, 'Enfrentar al Custodio').click();
       await action(page, 'Cerrar rueda').click();
       await action(page, 'Terminar turno').click();

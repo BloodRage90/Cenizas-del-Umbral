@@ -10,7 +10,7 @@ for (const [path, result, success] of [
   ['depot', 'partial', false],
 ]) {
   test(path + ' · ' + result, async () => {
-    let state = { flags: {}, potions: 2 },
+    let state = { place: 'plaza', flags: {}, potions: 2 },
       options;
     const open = () =>
       CenizasPaths({
@@ -32,6 +32,22 @@ for (const [path, result, success] of [
       open();
       options[Number(['oral', 'original'].includes(result))][1]();
       if (result === 'oral') options[0][1]();
+    }
+    if (path === 'depot') {
+      const visit = (id) =>
+        CenizasPaths({
+          state,
+          say: (_, text, list) => (options = list),
+          note: () => {},
+          hud: () => {},
+        }).visit(id);
+      assert(!state.flags.branchDone);
+      visit('courtyardGate');
+      assert(!state.flags.branchDone);
+      visit('board');
+      options[0][1]();
+      state = JSON.parse(JSON.stringify(state));
+      visit('courtyardGate');
     }
     assert(state.flags.branchDone);
     assert.equal(state.flags[path === 'depot' ? 'document' : 'statement'], result);
