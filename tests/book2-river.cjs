@@ -38,7 +38,21 @@ for (const [path, route, wagon] of [
     open().cart();
     const [branch, ...decisions] = path;
     choose([branch]);
-    if (branch === 1) choose([decisions.shift()]);
+    if (branch === 1) {
+      if (decisions.shift() === 1) choose([1]);
+      else {
+        choose([0, 0]);
+        state.place = 'bosque';
+        assert.equal(CenizasRiver.target(state)[0], 'axle');
+        open().visit('mount');
+        assert.equal(state.book2.wagon, undefined);
+        open().visit('axle');
+        state = JSON.parse(JSON.stringify(state));
+        assert.equal(CenizasRiver.target(state)[0], 'mount');
+        open().visit('mount');
+        choose([0]);
+      }
+    }
     state = JSON.parse(JSON.stringify(state));
     open().cart();
     choose([+wagon]);
@@ -52,6 +66,14 @@ for (const [path, route, wagon] of [
       assert.equal(options, undefined);
       state.place = branch === 0 ? 'embarcadero' : 'bosque';
       open()[handle]();
+      if (branch === 0 && decisions[0] === 0) {
+        choose([0, decisions.shift()]);
+        open().visit('post');
+        state = JSON.parse(JSON.stringify(state));
+        open().visit('freeDriver');
+        choose([0]);
+        assert.equal(state.book2.rescue, 'free');
+      }
       choose(decisions);
       assert.equal(state.book2.errand, undefined);
     }
@@ -93,3 +115,50 @@ test('B04 · la crecida corta las losas y abre un paso de ida y vuelta', () => {
     assert(nav.clear(high, route[i], route[i - 1]));
   }
 });
+
+for (const ok of [false, true])
+  test('Habilidades opcionales y ayuda parcial ' + ok, async () => {
+    let options;
+    const state = { place: 'bosque', book2: {}, flags: { supplies: true, forest: true } };
+    const calls = [];
+    const open = () =>
+      CenizasRiver({
+        state,
+        say: (_, text, list) => (options = list),
+        note: () => {},
+        hud: () => {},
+        refresh: () => {},
+        skillCheck: async (name, index, ability, dc) => {
+          calls.push([name, dc]);
+          return { ok };
+        },
+      });
+    const select = (i) => options[i][1]();
+    open().cart();
+    select(1);
+    select(0);
+    await select(2);
+    assert.equal(state.book2.wagon, ok);
+    assert.equal(state.book2.errand, 'medicine');
+    assert.equal(state.book2.repair, ok ? 'mounted' : 'failed');
+    state.place = 'embarcadero';
+    state.book2 = { errand: 'dock', water: 'high' };
+    open().dock();
+    await select(2);
+    if (!ok) select(0);
+    await select(2);
+    if (!ok) {
+      assert(!state.book2.route);
+      select(0);
+      open().visit('post');
+      open().visit('freeDriver');
+      select(0);
+    }
+    select(0);
+    assert.equal(state.book2.route, 'guide');
+    assert.deepEqual(calls, [
+      ['Artesanía', 12],
+      ['Escuchar', 12],
+      ['Fuerza', 12],
+    ]);
+  });

@@ -520,7 +520,17 @@ for (const books of [false, true])
       ]);
       if (books) {
         await interact(page, 'Carro abandonado');
-        await choice(page, 'Envolver el foco con el paño').click();
+        if (info.project.name === 'desktop') {
+          await choice(page, 'Enfrentar al eco').click();
+          await choice(page, 'Elara actúa automáticamente').click();
+          await winBattle(page, read);
+          await action(page, 'Continuar').click();
+          await choice(page, 'Continuar').click();
+          await page.reload();
+          await expect(page.locator('#loading')).toBeHidden();
+          expect((await read(page)).book2.ash).toBe('combat');
+          await interact(page, 'Carro abandonado');
+        } else await choice(page, 'Envolver el foco con el paño').click();
         await choice(page, 'Seguir explorando').click();
         await choice(page, 'Despejar el desagüe').click();
         expect((await read(page)).flags.forest).toBe(true);

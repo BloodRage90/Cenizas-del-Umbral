@@ -32,6 +32,8 @@ async function setup(page, defeated, initial = {}) {
             forest: true,
             supplies: true,
             willowSpirit: true,
+            marshHag: true,
+            drownedKnight: true,
             forestUnlocked: true,
             c02Seen: true,
           },
@@ -155,10 +157,32 @@ for (const dock of [true, false])
     await expect(page.locator('#loading')).toBeHidden();
     await expect(page.locator('#interact')).toHaveText(dock ? /Cargamento/ : /Iria/);
     await page.locator('#interact').click();
-    for (const name of dock
-      ? [/Usar palanca/, /Contener otro pulso/, /Cerrar la tapa/]
-      : [/Atender a los viajeros/])
-      await page.getByRole('button', { name }).click();
+    const press = (name) => page.getByRole('button', { name }).click();
+    if (dock) {
+      await press(/Pedir dos golpes/);
+      await press(/Usar palanca/);
+      const link = page.locator('#interact');
+      await page.keyboard.down('ArrowLeft');
+      try {
+        await expect(link).toHaveText('Fijar la cuerda al poste');
+      } finally {
+        await page.keyboard.up('ArrowLeft');
+      }
+      await link.click();
+      await press('Continuar');
+      await page.reload();
+      await expect(page.locator('#loading')).toBeHidden();
+      await page.keyboard.down('ArrowRight');
+      try {
+        await expect(link).toHaveText('Liberar al arriero');
+      } finally {
+        await page.keyboard.up('ArrowRight');
+      }
+      await link.click();
+      await press(/Levantar la viga/);
+      await press(/Contener otro pulso/);
+      await press(/Cerrar la tapa/);
+    } else await press(/Atender a los viajeros/);
     await expect(page.locator('#story')).toContainText(
       dock ? 'fragmento sellado' : 'viajeros vendados',
     );
@@ -210,4 +234,45 @@ test('1B · atravesar el patio con el original y recuperar la salida', async ({ 
     document: 'original',
   });
   expect(save.items.filter((i) => i === 'Orden de traslado sellada')).toHaveLength(1);
+});
+
+test('2B · montar el eje y llevar la caja a Iria', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Prueba aislada del carro');
+  await setup(page, false, {
+    place: 'bosque',
+    position: { x: 600, y: 550 },
+    book2: { ash: 'cloth' },
+  });
+  await expect(page.locator('#loading')).toBeHidden();
+  const link = page.locator('#interact');
+  const press = (name) => page.getByRole('button', { name }).click();
+  await expect(link).toHaveText('Carro abandonado');
+  await link.click();
+  await press('Recuperar el carro');
+  await press(/Apartarse/);
+  await press(/Preparar el montaje/);
+  await expect(link).toHaveText('Calzar la rueda');
+  await link.click();
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden();
+  const go = async (x, y, label) => {
+    await page.keyboard.down(x);
+    await page.keyboard.down(y);
+    try {
+      await expect(link).toHaveText(label);
+    } finally {
+      await page.keyboard.up(x);
+      await page.keyboard.up(y);
+    }
+    await link.click();
+  };
+  await go('ArrowLeft', 'ArrowUp', 'Montar el eje');
+  await press(/Encajar el eje/);
+  await press(/Despejar el desagüe/);
+  await expect(link).toContainText('Iria');
+  await link.click();
+  await press(/Reservar para los cautivos/);
+  await page.reload();
+  await expect(page.locator('#loading')).toBeHidden();
+  expect((await read(page)).book2).toMatchObject({ route: 'captives', wagon: true, water: 'low' });
 });

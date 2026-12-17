@@ -1,6 +1,6 @@
 // La orden y el desenlace de la secundaria son dos puntos de guardado distintos.
 (function (root) {
-  function river({ state, say, note, item, hud, refresh, fight }) {
+  function river({ state, say, note, item, hud, refresh, fight, skillCheck }) {
     const b = state.book2,
       f = state.flags;
     function proof() {
@@ -125,6 +125,7 @@
         );
         hud();
       }
+      if (b.errand === 'repair') return repair();
       if (b.errand) return b.water ? say('Elara', summary()) : chooseBank();
       if (b.route) return b.water ? say('Orden de entrega', summary()) : chooseBank();
       say(
@@ -132,7 +133,18 @@
         'Un arco con tres rayas. Guardemos la orden. Oigo tres golpes en el muelle y hay viajeros junto a la rueda rota. Solo nos dará tiempo a una parada.',
         [
           ['Investigar el muelle', () => depart('dock')],
-          ['Recuperar el carro', repair],
+          [
+            'Recuperar el carro',
+            () => {
+              b.errand = 'repair';
+              step(
+                'repair',
+                'animal',
+                'El animal tiene la cincha enredada. Hay que dejarle una salida.',
+              );
+              repair();
+            },
+          ],
           ['Seguir explorando', () => finish('base')],
         ],
       );
@@ -143,49 +155,178 @@
       note(summary());
       chooseBank();
     }
+    function step(key, phase, text) {
+      b[key] = phase;
+      note(text);
+      hud();
+    }
+    function visit(id) {
+      if (river.target(state)?.[0] !== id) return;
+      if (id === 'post') {
+        step(
+          'rescue',
+          'rigged',
+          'Elara ha fijado el cabo al poste. Vuelve al arriero con la palanca.',
+        );
+        say('Elara', 'Yo sostengo la cuerda. Apoya la palanca contra la viga cuando baje el agua.');
+      } else if (id === 'axle') {
+        step('repair', 'chocked', 'La rueda está calzada. Coloca el eje desde el otro lado.');
+      } else if (id === 'mount') {
+        say('El eje', 'La muesca de la madera coincide con el cubo de la rueda.', [
+          [
+            'Encajar el eje y asegurar la rueda',
+            () => {
+              b.repair = 'mounted';
+              depart('medicine', true);
+            },
+          ],
+          [
+            'Retirar el calzo y salvar las medicinas',
+            () => {
+              b.repair = 'partial';
+              depart('medicine');
+            },
+          ],
+        ]);
+      } else if (id === 'freeDriver') dock();
+    }
     function dock() {
       if (b.errand !== 'dock' || state.place !== 'embarcadero') return;
-
-      say(
-        'La baranda',
-        'Pides dos golpes y una pausa. Un hombre golpea dos veces y levanta la mano. El eje lo tiene atrapado.',
-        [
+      if (b.rescue === 'free') return fragment();
+      const rope = ['Tender la cuerda de salida y retirarse', () => finish('rope')];
+      if (b.rescue === 'post')
+        return say('Elara', 'La palanca cuelga del poste seco al oeste. El cabo sigue suelto.');
+      if (b.rescue === 'rigged')
+        return say('El arriero', 'Cuando afloje el agua, tira. Yo sacaré la pierna.', [
+          ['Levantar la viga con la palanca', release],
+          rope,
+        ]);
+      if (b.rescue === 'signal') return leverage();
+      const options = [['Pedir dos golpes y una pausa', signal], rope];
+      if (!b.listened)
+        options.push([
+          'Escuchar · CD 12',
+          async () => {
+            const q = await skillCheck('Escuchar', 13, 4, 12);
+            if (!q) return;
+            b.listened = q.ok ? 'heard' : 'echo';
+            if (q.ok) return signal();
+            note('El eco repite los golpes sin pausa. Falta comprobar la señal.');
+            say('Elara', 'El eco repite el ruido del agua. Probemos con una pausa.', [
+              ['Pedir dos golpes y una pausa', signal],
+              rope,
+            ]);
+          },
+        ]);
+      say('La baranda', 'Se oye hierro contra madera. Entre las vigas asoma una mano.', options);
+      function signal() {
+        step(
+          'rescue',
+          'signal',
+          'El hombre responde con dos golpes y espera. El eje lo tiene atrapado.',
+        );
+        leverage();
+      }
+      function leverage() {
+        const choices = [
           [
             'Usar palanca y cuerda',
-            () =>
-              say(
-                'El arriero',
-                'El cabo aguanta otro pulso. Ya puedo salir. Conozco una senda de vuelta para los cautivos.',
-                [
-                  ['Apagar el fragmento', () => finish('guide')],
-                  [
-                    'Contener otro pulso',
-                    () =>
-                      say(
-                        'El embarcadero',
-                        'La superficie del agua se arquea sobre el recipiente. La voz vuelve a pedirte que te acerques.',
-                        [
-                          ['Cerrar la tapa al bajar el agua', () => finish('sealed')],
-                          ['Apagar el fragmento', () => finish('guide')],
-                        ],
-                      ),
-                  ],
-                ],
-              ),
+            () => step('rescue', 'post', 'Busca la palanca en el poste seco al oeste del arriero.'),
           ],
-          ['Tender la cuerda de salida y retirarse', () => finish('rope')],
-        ],
-      );
+          rope,
+        ];
+        if (!b.strain)
+          choices.push([
+            'Levantar el eje · Fuerza CD 12',
+            async () => {
+              const q = await skillCheck('Fuerza', -1, 0, 12);
+              if (!q) return;
+              if (q.ok) return release();
+              b.strain = true;
+              note('El eje no cede. Queda el poste de amarre.');
+              leverage();
+            },
+          ]);
+        say(
+          'Elara',
+          'Ha esperado la pausa. Es él. Podemos usar la palanca del poste seco.',
+          choices,
+        );
+      }
+      function release() {
+        step(
+          'rescue',
+          'free',
+          'El arriero se aparta de la viga. Queda decidir qué hacer con el fragmento.',
+        );
+        fragment();
+      }
+      function fragment() {
+        const putOut = ['Apagar el fragmento', () => finish('guide')];
+        say(
+          'El arriero',
+          'Ya puedo salir. Os enseñaré la senda de los juncos para cuando vuelvan los cautivos.',
+          [
+            putOut,
+            [
+              'Contener otro pulso',
+              () =>
+                say(
+                  'El embarcadero',
+                  'El agua se arquea sobre el recipiente. La voz vuelve a llamarte.',
+                  [['Cerrar la tapa al bajar el agua', () => finish('sealed')], putOut],
+                ),
+            ],
+          ],
+        );
+      }
     }
     function repair() {
-      say(
-        'La rueda',
-        'Dejáis libre la salida del animal asustado. Bajo la lona hay un eje de repuesto y una caja de medicinas.',
-        [
-          ['Calzar la rueda y montar el eje', () => depart('medicine', true)],
-          ['Recuperar solo las medicinas', () => depart('medicine')],
-        ],
-      );
+      const medicineOnly = [
+        'Recuperar solo las medicinas',
+        () => {
+          b.repair = 'partial';
+          depart('medicine');
+        },
+      ];
+      if (b.repair === 'animal')
+        return say('La cincha', 'El animal tira de la lona. El talud deja un paso libre.', [
+          [
+            'Apartarse y dejarle paso',
+            () => {
+              step('repair', 'clear', 'El animal se ha apartado. La rueda queda al descubierto.');
+              repair();
+            },
+          ],
+          medicineOnly,
+        ]);
+      if (b.repair === 'clear')
+        return say(
+          'La rueda',
+          'Bajo la lona hay un eje de repuesto. Primero hay que calzar la rueda suelta.',
+          [
+            [
+              'Preparar el montaje a mano',
+              () => step('repair', 'wheel', 'Calza la rueda junto al costado derecho del carro.'),
+            ],
+            medicineOnly,
+            [
+              'Ajustar el eje · Artesanía CD 12',
+              async () => {
+                const q = await skillCheck('Artesanía', 1, 3, 12);
+                if (!q) return;
+                b.repair = q.ok ? 'mounted' : 'failed';
+                note(
+                  q.ok
+                    ? 'La rueda gira sobre el eje nuevo.'
+                    : 'El ajuste falló. La caja de medicinas sigue intacta.',
+                );
+                depart('medicine', q.ok);
+              },
+            ],
+          ],
+        );
+      say('La rueda', summary(), [medicineOnly, ['Continuar el montaje', () => {}]]);
     }
     function medicine() {
       if (b.errand !== 'medicine' || state.place !== 'bosque') return;
@@ -240,6 +381,14 @@
       }
     }
     function summary() {
+      if (b.errand === 'repair') return 'Recupera la caja y asegura el eje en el claro.';
+      if (b.errand === 'dock' && b.rescue)
+        return {
+          post: 'Recoge la palanca del poste seco.',
+          rigged: 'Usa la palanca junto al arriero.',
+          signal: 'El arriero ha respondido.',
+          free: 'El arriero está libre. Revisa el fragmento.',
+        }[b.rescue];
       if (b.errand === 'dock')
         return 'Tres golpes junto al cargamento perdido. Baja al embarcadero al sur del mirador y busca el cajón de la orilla este.';
       if (b.errand === 'medicine')
@@ -261,8 +410,19 @@
         }[b.route] || 'Conservamos la orden de entrega.')
       );
     }
-    return { proof, cart, summary, dock, medicine };
+    return { proof, cart, summary, dock, medicine, visit };
   }
+  river.target = ({ place, book2: b }) => {
+    if (!b || b.route) return;
+    if (place === 'embarcadero' && b.errand === 'dock') {
+      if (b.rescue === 'post') return ['post', 'Fijar la cuerda al poste', 1050, 520];
+      if (b.rescue === 'rigged') return ['freeDriver', 'Liberar al arriero', 1230, 505];
+    }
+    if (place === 'bosque' && b.errand === 'repair') {
+      if (b.repair === 'wheel') return ['axle', 'Calzar la rueda', 654, 578];
+      if (b.repair === 'chocked') return ['mount', 'Montar el eje', 549, 487];
+    }
+  };
   // La grava conecta las dos orillas por encima del rebaje inundable.
   river.terrain = function (room, high) {
     if (!high) return room;
