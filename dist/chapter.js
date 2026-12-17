@@ -578,6 +578,7 @@ function crossExteriorLedge(up,jump=false){
  if(!landing)return;
  stop();encounterBusy=true;
  const finish=()=>{
+  scene.hero.airHeight=0;
   state.position=landing;
   Sfx?.step('stone');
   encounterBusy=false;
@@ -588,10 +589,18 @@ function crossExteriorLedge(up,jump=false){
   const from={x:scene.hero.x,y:scene.hero.y};
   scene.tweens.addCounter({from:0,to:1,duration:420,onUpdate:t=>{
    const u=t.getValue();
-   scene.hero.setPosition(from.x+(landing.x-from.x)*u,from.y+(landing.y-from.y)*u-144*u*(1-u));
+   scene.hero.airHeight=144*u*(1-u);
+   scene.hero.setPosition(from.x+(landing.x-from.x)*u,from.y+(landing.y-from.y)*u-scene.hero.airHeight);
+   scene.hero.setDepth(scene.hero.y+scene.hero.airHeight);
+   if(booksPixel&&scene.hero.walkColumns===8){
+    scene.hero.setFrame((up?24:0)+(u<.22?3:u<.75?4:6));
+    scene.hero.walkFrame=null;
+   }
   },onComplete:finish});return;
  }
- scene.tweens.add({targets:scene.hero,x:landing.x,y:landing.y,duration:280,ease:'Sine.easeInOut',onComplete:finish});
+ let priorY=scene.hero.y;
+ scene.tweens.add({targets:scene.hero,x:landing.x,y:landing.y,duration:280,ease:'Sine.easeInOut',
+  onUpdate:()=>{Motion.frame(scene.hero,0,scene.hero.y-priorY);priorY=scene.hero.y;},onComplete:finish});
 }
 
 function bookTwoEnding(){
@@ -1056,7 +1065,7 @@ class CampaignScene extends Phaser.Scene{
  this.animateResidents(dt);this.layoutLabels();
  const beforeX=this.hero.x,beforeY=this.hero.y;let moving=false;const length=Math.hypot(dx,dy);if(length){const speed=Motion?.stepDistance?Motion.stepDistance(112,dt):112*Math.min(dt,32)/1000;dx*=speed;dy*=speed;const room=rooms[state.place],p={x:this.hero.x,y:this.hero.y},next=Nav.move(room,p,dx,dy,(x,y)=>this.npcs.some(n=>!n.route&&Math.hypot(x-n.x,y-n.y)<12&&Math.hypot(x-n.x,y-n.y)<=Math.hypot(p.x-n.x,p.y-n.y)));this.hero.setPosition(next.x,next.y);moving=Math.hypot(next.x-p.x,next.y-p.y)>.001;}
 
- if(moving){const stepped=Motion.frame(this.hero,this.hero.x-beforeX,this.hero.y-beforeY,dt);if(stepped&&this.hero.walkContact)Sfx?.step(state.place==='bosque'?'grass':['molino','embarcadero'].includes(state.place)?'wood':'stone');state.position={x:this.hero.x,y:this.hero.y};publishFoot(state.position);}else Motion.frame(this.hero,0,0,dt);this.hero.setDepth(this.hero.y);if(moving&&checkForestEncounter(this))return;this.follower.record(this.hero.x,this.hero.y);const ax=this.ally.x,ay=this.ally.y;this.follower.update(dt);this.ally.setPosition(this.follower.x,this.follower.y).setDepth(this.follower.y);const allyStepped=Motion.frame(this.ally,this.ally.x-ax,this.ally.y-ay,dt);if(allyStepped&&this.ally.walkContact)Sfx?.step(state.place==='bosque'?'grass':'stone');const goal=bookSpot();const near=spots().map(p=>({id:p[0],label:p[1],d:Nav.clear(rooms[state.place],this.hero,{x:p[2],y:p[3]})?Math.hypot(this.hero.x-p[2],this.hero.y-p[3]):Infinity})).filter(p=>p.d<=(p.id===goal?.[0]?65:p.id==='chapelDoor'?80:130)).sort((a,b)=>a.id===goal?.[0]?-1:b.id===goal?.[0]?1:(a.d+(a.id==='elara'?90:0))-(b.d+(b.id==='elara'?90:0)))[0];this.nearest=near?.d<=130?near:null;$('interact').textContent=this.nearest?.label||'Acércate a un lugar';$('interact').disabled=!this.nearest;}
+ if(moving){const stepped=Motion.frame(this.hero,this.hero.x-beforeX,this.hero.y-beforeY,dt);if(stepped&&this.hero.walkContact)Sfx?.step(state.place==='bosque'?'grass':['molino','embarcadero'].includes(state.place)?'wood':'stone');state.position={x:this.hero.x,y:this.hero.y};publishFoot(state.position);}else Motion.frame(this.hero,0,0,dt);this.hero.setDepth(this.hero.y);if(moving&&checkForestEncounter(this))return;this.follower.record(this.hero.x,this.hero.y);const ax=this.ally.x,ay=this.ally.y;this.follower.update(dt,booksPixel?62:48);this.ally.setPosition(this.follower.x,this.follower.y).setDepth(this.follower.y);const allyStepped=Motion.frame(this.ally,this.ally.x-ax,this.ally.y-ay,dt);if(this.ally.visible&&allyStepped&&this.ally.walkContact)Sfx?.step(state.place==='bosque'?'grass':['molino','embarcadero'].includes(state.place)?'wood':'stone');const goal=bookSpot();const near=spots().map(p=>({id:p[0],label:p[1],d:Nav.clear(rooms[state.place],this.hero,{x:p[2],y:p[3]})?Math.hypot(this.hero.x-p[2],this.hero.y-p[3]):Infinity})).filter(p=>p.d<=(p.id===goal?.[0]?65:p.id==='chapelDoor'?80:130)).sort((a,b)=>a.id===goal?.[0]?-1:b.id===goal?.[0]?1:(a.d+(a.id==='elara'?90:0))-(b.d+(b.id==='elara'?90:0)))[0];this.nearest=near?.d<=130?near:null;$('interact').textContent=this.nearest?.label||'Acércate a un lugar';$('interact').disabled=!this.nearest;}
 }
 const originalHeroSprite=CampaignScene.prototype.applyHeroSprite;CampaignScene.prototype.applyHeroSprite=function(c){originalHeroSprite.call(this,c);this.heroFeatures?.clear().setVisible(false);this.heroMark?.clear().setVisible(false);};
 function useBooksWalk(sprite,id,height){
@@ -1064,7 +1073,7 @@ function useBooksWalk(sprite,id,height){
  sprite.walkColumns=8;
  sprite.walkRows=4;
  sprite.walkCycle=[2,3,4,5,6,7];
- sprite.walkContacts=[2,5];
+ sprite.walkBreath=matchMedia('(prefers-reduced-motion: reduce)');
  sprite.walkRest=0;
  sprite.walkStride=12;
  sprite.walkDirections=null;
@@ -1083,6 +1092,17 @@ const originalSceneCreate=CampaignScene.prototype.create,originalSceneEnter=Camp
 CampaignScene.prototype.create=function(){originalSceneCreate.call(this);if(booksEdition&&!this.failed){this.riverLayers=window.CenizasRiverLayers.create(this);this.bookProps=window.CenizasBookProps(this,Motion);}this.environment=window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
 CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally){
   useBooksWalk(this.ally,'elara',110);
+  if(state.flags.elara&&!battle){
+   const room=rooms[state.place];
+   const side=[[-60,12],[60,12],[-54,-23],[54,-23],[-44,0],[44,0]]
+    .map(([dx,dy])=>({x:this.hero.x+dx,y:this.hero.y+dy}))
+    .find(p=>Nav.clear(room,this.hero,p)&&!this.npcs?.some(n=>Math.hypot(n.x-p.x,n.y-p.y)<38));
+   if(side){
+    this.ally.setPosition(side.x,side.y).setDepth(side.y);
+    this.follower=new Motion.Follower(side.x,side.y);
+    this.follower.record(this.hero.x,this.hero.y);
+   }
+  }
   for(const npc of this.npcs||[]){
    const spriteId=npc.npcId==='courier'?'nilo':npc.npcId;
    if(['maela','ordan','nilo'].includes(spriteId)&&npc.setTexture){useBooksWalk(npc,spriteId,110);npc.baseScaleX=npc.scaleX;npc.baseScaleY=npc.scaleY;}

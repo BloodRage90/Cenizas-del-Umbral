@@ -102,10 +102,12 @@ function frame(sprite,dx,dy,dt=1000/60){
  const mirrored=Boolean(directionMap.flipX);
  if(typeof sprite.setFlipX==='function') sprite.setFlipX(mirrored);
  const cycle=Array.isArray(sprite.walkCycle)&&sprite.walkCycle.length?sprite.walkCycle:Array.from({length:columns},(_,index)=>index);
- const idlePhase=sprite.walkRest??0;
+ const idlePhase=sprite.walkBreath && !sprite.walkBreath.matches && (sprite.walkIdle||0)%3150>2440 ? 1 : sprite.walkRest??0;
  const phase=distance>.005?cycle[Math.floor(sprite.walkDistance/stride)%cycle.length]:idlePhase;
  const index=sourceRow*columns+phase;
- if(sprite.walkFrame!==index){const first=cycle[0],middle=cycle[Math.floor(cycle.length/2)];sprite.walkContact=distance>.005&&(phase===first||phase===middle);sprite.setFrame(index);sprite.walkFrame=index;return true;}
+ if(sprite.walkFrame!==index){const first=cycle[0],middle=cycle[Math.floor(cycle.length/2)];const step=Math.floor(sprite.walkDistance/stride);
+ sprite.walkContact=distance>.005&&(phase===first||phase===middle)&&(!sprite.walkBreath||sprite.contactStep!==step);
+ if(sprite.walkContact)sprite.contactStep=step;sprite.setFrame(index);sprite.walkFrame=index;return true;}
  return false;
 }
 

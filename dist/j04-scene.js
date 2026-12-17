@@ -30,12 +30,17 @@
     return crypto.getRandomValues(new Uint32Array(1))[0];
   }
 
+  const enemyHeight = (key) =>
+    key === 'pixel-enemy-custodian' ? 166 : key === 'pixel-enemy-j04' ? 150 : 124;
+
   function visibleEnemy(scene, nav, room, at = anchor, texture = 'forest-echo') {
     const point = nav.safe(room, at);
+    const pixel = texture.startsWith('pixel-enemy-');
+    const size = enemyHeight(texture);
     return scene.add
       .sprite(point.x, point.y, texture, texture === 'forest-echo' ? 'idle' : undefined)
-      .setOrigin(0.5, 0.96)
-      .setDisplaySize(94, 118)
+      .setOrigin(0.5, pixel ? 60 / 64 : 0.96)
+      .setDisplaySize(pixel ? size : 94, pixel ? size : 118)
       .setDepth(point.y);
   }
 
@@ -197,7 +202,7 @@
         actors.enemy
           .setTexture(enemyKey, 0)
           .setOrigin(0.5, 60 / 64)
-          .setDisplaySize(124, 124);
+          .setDisplaySize(enemyHeight(enemyKey), enemyHeight(enemyKey));
     }
     const clock = new Timeline(
       saved?.clock?.runId || crypto.randomUUID(),
@@ -570,6 +575,14 @@
       panel.replaceChildren(...buttons);
     }
 
+    const fallen = new Map();
+    const ease = (x) => {
+      const u = Math.max(0, Math.min(1, x));
+      return u * u * (3 - 2 * u);
+    };
+    const heavy = battle.s.kind === 'custodian';
+    const roots = battle.s.kind === 'j04';
+    const flying = /-(moth|wisp|raven|spirit)$/.test(actors.enemy.texture?.key);
     function draw(dt) {
       const action = clock.state.pending;
       const age = action ? clock.state.time - action.started : 0;
@@ -593,7 +606,7 @@
       Object.entries(actors).forEach(([id, actor], index) => {
         const from = starts[id];
         const to = bases[id];
-        const ratio = Math.min(1, entrance / 740);
+        const ratio = scene.pixelCast ? ease(entrance / 740) : Math.min(1, entrance / 740);
         let point = { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
         const combo =
           advanced &&
@@ -609,18 +622,40 @@
           !reduced &&
           action.input?.kind !== 'interrupt'
         ) {
-          const fraction =
+          let fraction =
             age < marks.contact
               ? age / marks.contact
               : Math.max(0, 1 - (age - marks.contact) / (marks.end - marks.contact));
           const goal = bases[action.target];
+          let reachRatio = 0.55;
+          if (scene.pixelCast) {
+            // Load onto the back foot, strike, hold, then ease home on the existing clock.
+            const load = id === 'enemy' && heavy ? 0.67 : 0.49;
+            const u = age / marks.contact;
+            fraction =
+              u < load
+                ? -0.11 * ease(u / load)
+                : u < 1
+                  ? -0.11 + 1.11 * ease((u - load) / (1 - load))
+                  : 1 - ease((age - marks.contact - 54) / (marks.end - marks.contact - 54));
+            const distance = Math.hypot(goal.x - point.x, goal.y - point.y);
+            const gap = heavy ? 76 : roots ? 69 : 49;
+            reachRatio = Math.max(0, Math.min(0.68, 1 - gap / Math.max(1, distance)));
+            if (id === 'enemy' && roots) reachRatio *= 0.23;
+          }
           const reach = {
-            x: point.x + (goal.x - point.x) * 0.55 * fraction,
-            y: point.y + (goal.y - point.y) * 0.55 * fraction,
+            x: point.x + (goal.x - point.x) * reachRatio * fraction,
+            y:
+              point.y +
+              (goal.y - point.y) * reachRatio * fraction +
+              (scene.pixelCast && assisting ? 34 * fraction : 0),
           };
           if (nav.clear(room, point, reach)) point = reach;
         }
         const unit = battle.s.units.find((unit) => unit.id === id);
+        const groundY = point.y;
+        if (scene.pixelCast && !reduced && id === 'enemy' && flying && unit?.hp > 0)
+          point.y -= 8 + 5 * Math.sin(clock.state.time / 225);
         const dx = point.x - actor.x;
         const dy = point.y - actor.y;
         actor
@@ -632,39 +667,63 @@
         const pixelEnemy = id === 'enemy' && actor.texture?.key?.startsWith('pixel-enemy-');
         if (pixelPoses.has(id) || pixelEnemy) {
           const acting = actor === active || assisting;
-          const struck = impact && actor === target;
+          const parrying = actor === target && action?.input?.kind === 'block';
+          const interrupted = actor === active && action?.input?.kind === 'interrupt';
+          const struck = (impact && actor === target && (damage || parrying)) || interrupted;
+          if (unit?.hp > 0) fallen.delete(id);
+          else if (!fallen.has(id)) fallen.set(id, clock.state.time);
+          const collapse = reduced ? 1 : ease((clock.state.time - fallen.get(id)) / 330);
           const pose =
             unit?.hp <= 0
               ? 4
-              : struck
-                ? action.input?.kind === 'block'
-                  ? 2
-                  : 3
-                : acting && combo
-                  ? 5
-                  : acting && swing
-                    ? magic
-                      ? 1
-                      : 0
-                    : unit?.guard || (acting && action?.value === 'guard')
-                      ? 2
-                      : -1;
+              : parrying
+                ? 2
+                : struck
+                  ? 3
+                  : acting && combo
+                    ? 5
+                    : acting && swing
+                      ? magic
+                        ? 1
+                        : 0
+                      : unit?.guard || (acting && action?.value === 'guard')
+                        ? 2
+                        : -1;
           const frame =
             pose === 4
-              ? 7
+              ? Math.round((pixelEnemy ? 3 : 7) * collapse)
               : reduced || !action
                 ? 4
-                : Math.max(0, Math.min(7, Math.floor((8 * age) / marks.end)));
+                : struck && !parrying
+                  ? Math.min(7, 2 + Math.floor(Math.max(0, age - marks.contact) / 32))
+                  : age < marks.contact
+                    ? Math.floor((4 * age) / marks.contact)
+                    : Math.min(
+                        7,
+                        4 + Math.floor((4 * (age - marks.contact)) / (marks.end - marks.contact)),
+                      );
+          const alpha = pose === 4 ? 1 - 0.68 * collapse : 1;
           if (pixelEnemy) {
             const row = pose < 0 ? 0 : pose + 1;
-            actor.setFrame(
-              row * 8 +
-                (row === 0 ? (reduced ? 0 : Math.floor(clock.state.time / 140) % 8) : frame),
-            );
+            actor
+              .setAlpha(alpha)
+              .setFrame(
+                row * 8 +
+                  (row === 0
+                    ? reduced
+                      ? 0
+                      : Math.floor(clock.state.time / (heavy ? 215 : flying ? 98 : 145)) % 8
+                    : frame),
+              );
             actor.setFlipX(bases.hero.x > point.x);
           } else {
+            if (pose < 0 && actor.walkColumns === 8 && !dx && !dy) {
+              actor.walkDirection = bases.enemy.x < point.x ? 1 : 2;
+              motion.frame(actor, 0, 0, 0);
+            }
             actor.setVisible(pose < 0);
             poses[id]
+              .setAlpha(alpha)
               .setVisible(pose >= 0)
               .setFrame(Math.max(0, pose) * 8 + frame)
               .setFlipX(bases.enemy.x < point.x)
@@ -685,7 +744,11 @@
             .setPosition(point.x, point.y)
             .setDepth(point.y);
         }
-        marksOnGround[index].setPosition(point.x, point.y).setDepth(point.y - 0.5);
+        if (scene.pixelCast && id === 'enemy')
+          marksOnGround[index].setScale(heavy ? 1.65 : roots ? 1.38 : flying ? 0.67 : 1, 1);
+        marksOnGround[index]
+          .setPosition(point.x, groundY)
+          .setDepth(Math.min(point.y, groundY) - 0.5);
         if (floating[id]) {
           const change =
             action && clock.state.last?.id === action.id ? clock.state.last.changes?.[id] : 0;
@@ -695,11 +758,56 @@
             .setColor(change > 0 ? '#b9ffd1' : '#ffdfa4')
             .setPosition(
               point.x,
-              point.y - 96 - (reduced ? 0 : Math.max(0, age - marks.settle) / 28),
+              point.y -
+                (pixelEnemy ? actor.displayHeight * 0.95 : 96) -
+                (reduced ? 0 : Math.max(0, age - marks.settle) / 28),
             );
         }
       });
       flare.clear();
+      if (
+        scene.pixelCast &&
+        !reduced &&
+        active &&
+        target &&
+        swing &&
+        action.input?.kind !== 'interrupt'
+      ) {
+        const charge = ease(age / marks.contact);
+        const light = magic ? 0xbddcff : roots ? 0xf7b16c : 0x83e8e1;
+        const x = active.x,
+          y = active.y - (active === actors.enemy ? active.displayHeight * 0.54 : 51);
+        flare.setDepth(Math.max(active.y, target.y) + 2);
+        if (age < marks.contact && (magic || (active === actors.enemy && (roots || heavy)))) {
+          for (let i = 0; i < 6; i++) {
+            const angle = age * 0.005 + (i * Math.PI) / 3,
+              r = 47 - 31 * charge;
+            flare
+              .fillStyle(light, 0.3 + 0.65 * charge)
+              .fillCircle(x + Math.cos(angle) * r, y + Math.sin(angle) * r, 1 + charge * 2);
+          }
+        }
+        if (roots && active === actors.enemy && age > marks.open && age < marks.recover) {
+          const t =
+            age < marks.contact
+              ? ease((age - marks.open) / (marks.contact - marks.open))
+              : 1 - ease((age - marks.contact) / (marks.recover - marks.contact));
+          for (const side of [-1, 1]) {
+            const mid = (x + target.x) * 0.5,
+              end = x + (target.x - x) * t;
+            flare
+              .lineStyle(4, 0x803c29, 0.9)
+              .lineBetween(x, y, mid + (x - mid) * (1 - t), y + side * 25 * t)
+              .lineBetween(
+                mid + (x - mid) * (1 - t),
+                y + side * 25 * t,
+                end,
+                y + (target.y - 34 - y) * t,
+              );
+            flare.fillStyle(light, 0.9).fillCircle(end, y + (target.y - 34 - y) * t, 3);
+          }
+        }
+      }
       if (impact) {
         const color =
           action.input?.kind === 'block'
@@ -710,6 +818,16 @@
                 ? 0xc2c2ff
                 : 0xf6d387;
         flare.setDepth(target.y + 2).lineStyle(4, color, reduced ? 0.55 : 0.92);
+        if (scene.pixelCast && !reduced && (damage || action.input?.kind === 'block')) {
+          const u = ease((age - marks.contact) / (marks.recover - marks.contact));
+          for (let i = 0; i < 7; i++) {
+            const a = i * 2.4,
+              r = 13 + u * (26 + i * 3);
+            flare
+              .fillStyle(color, 1 - u)
+              .fillRect(target.x + Math.cos(a) * r, target.y - 36 + Math.sin(a) * r + u * 11, 4, 3);
+          }
+        }
         if (consolidated && magic) {
           flare.lineBetween(
             active?.x ?? target.x,
