@@ -1,4 +1,4 @@
-/* global localStorage */
+/* global localStorage, document, crypto */
 const { test, expect } = require('@playwright/test');
 const source = require('node:fs').readFileSync('dist/chapter.js', 'utf8');
 const field = Array.from(
@@ -11,74 +11,192 @@ if (field.length !== 17) throw Error('Revisar catálogo de campo ' + field.lengt
 const key = 'cenizas-web-dev:consolidated:cenizas-campaign-v2';
 const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
 const chest = { id: 'chest-guardian', place: 'lindero', flag: 'chestDefeated', x: 800, y: 340 };
-for (const encounter of [...field, chest])
+const fixed = [
+  {
+    id: 'echo',
+    place: 'taller',
+    x: 620,
+    y: 540,
+    flag: 'workshop',
+    solo: true,
+    steps: ['Prepararme para el encuentro', 'Comenzar'],
+  },
+  {
+    id: 'custodian',
+    place: 'criptas',
+    x: 790,
+    y: 545,
+    flag: 'custodian',
+    solo: true,
+    setup: { guard: true, searched: true, workshop: true },
+    steps: ['Enfrentar al Custodio'],
+  },
+  {
+    id: 'enfermeria-campana',
+    place: 'enfermeria',
+    x: 1210,
+    y: 397,
+    flag: 'infirmaryEcho',
+    setup: { darienMet: true, archiveCompared: true },
+    steps: ['Enfrentar al eco'],
+  },
+  {
+    id: 'ash',
+    place: 'capilla',
+    x: 760,
+    y: 448,
+    flag: 'chapelWon',
+    setup: { chapelRevealed: true, captivesFreed: true },
+    steps: ['Enfrentar al Guardián de ceniza'],
+  },
+];
+async function start(page, encounter, fragile = false, hero) {
+  // Casos aislados de afinidad, interrupción o caída ante un jefe con ataque inicial. Una semilla
+  // deja la primera acción al protagonista y permite observar un impacto.
+  if (hero || (fragile && ['ash', 'j04'].includes(encounter.id)))
+    await page.addInitScript(
+      (seed) => {
+        const original = crypto.getRandomValues.bind(crypto);
+        crypto.getRandomValues = (values) => {
+          if (values instanceof Uint32Array && values.length === 1) {
+            values[0] = seed;
+            return values;
+          }
+          return original(values);
+        };
+      },
+      encounter.solo ? 2062 : 135,
+    );
+
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.locator('#consolidated-link').click();
+  await page.evaluate(
+    ({ key, e, field, fragile, hero }) => {
+      const flags = {
+        intro: true,
+        elara: !e.solo,
+        ...e.setup,
+        combatTutorialSeen: true,
+        forestUnlocked: !e.solo,
+        c02Seen: !e.solo,
+        monasteryEntered: ['monasterio', 'archivo', 'enfermeria', 'capilla'].includes(e.place),
+      };
+      for (const other of field)
+        if (other.id !== e.id && other.place === e.place) flags[other.flag] = true;
+      localStorage.setItem(
+        key.replace('campaign-v2', 'character-v1'),
+        JSON.stringify({
+          name: 'Cael',
+          playableId: 'guardia',
+          race: 'Humano',
+          class: 'Guerrero',
+          subclass: 'Guardia',
+          gender: 'Hombre',
+          base: [16, 14, 14, 12, 10, 8],
+          ...hero,
+        }),
+      );
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          v: 2,
+          place: e.place,
+          position: { x: e.x, y: e.y },
+          level: e.solo ? 1 : flags.monasteryEntered ? 3 : 2,
+          flags,
+          items: [],
+          pi: 5,
+          blockStreak: 0,
+          chestLuck: e.id === 'chest-guardian' ? 4 : undefined,
+          potions: fragile ? 0 : 2,
+          ...(fragile ? { hp: 1, elaraHP: 1, allyHP: { elara: 1 } } : {}),
+          gold: 12,
+          log: [],
+        }),
+      );
+    },
+    { key, e: encounter, field, fragile, hero },
+  );
+  await page.goto('/game/chapter.html');
+  await expect(page.locator('#loading')).toBeHidden();
+  if (encounter === chest || encounter.steps) await page.locator('#interact').click();
+  else await page.keyboard.down('ArrowRight');
+  await expect(page.locator('#story')).toBeVisible();
+  await page.keyboard.up('ArrowRight');
+  for (const name of encounter.steps || [/^Enfrentar/])
+    await page.getByRole('button', { name }).click({ timeout: 15000 });
+  if (!encounter.solo) await page.getByRole('button', { name: 'Yo controlo a Elara' }).click();
+  const panel = page.locator('#j04-controls');
+  const attack = panel.getByRole('button', { name: 'Atacar', exact: true });
+  await expect(attack).toBeVisible();
+  const first = (await read(page)).combat;
+  expect(first.encounter?.id || first.kind).toBe(encounter.id);
+  expect(first.noBoard).toBe(true);
+  if (first.kind === 'j04') {
+    // El Nudo guarda su formación propia con el reloj de la escena.
+    const positions = first.j04Scene.formation;
+    expect(Object.keys(positions).sort()).toEqual(['elara', 'enemy', 'hero']);
+    expect(new Set(Object.values(positions).map((p) => p.x + ',' + p.y)).size).toBe(3);
+  } else expect(first.scenePlacement).toBeTruthy();
+
+  return { panel, attack, errors };
+}
+const nudo = {
+  id: 'j04',
+  place: 'bosque',
+  x: 900,
+  y: 635,
+  setup: { forest: true },
+  steps: ['Enfrentar al Nudo'],
+};
+for (const encounter of [...field, chest, ...fixed, nudo]) {
+  test('17.C caída · ' + encounter.id, async ({ page }, info) => {
+    test.setTimeout(180000);
+    test.skip(info.project.name !== 'desktop', 'Matriz controlada de escritorio');
+    const { panel, errors } = await start(page, encounter, true);
+    const end = panel.getByRole('button', { name: 'Terminar turno' });
+    const back = panel.getByRole('button', { name: 'Volver al punto seguro' });
+    let reacted = false;
+    for (let n = 0; n < 80; n++) {
+      if (!reacted) {
+        const input = await page.waitForFunction(() => {
+          const text = document.querySelector('#j04-controls').innerText;
+          if (text.includes('Bloquear')) return 'Space';
+          return /Terminar turno|Volver al punto seguro/.test(text) && 'next';
+        });
+        const key = await input.jsonValue();
+        if (key !== 'next') {
+          await page.keyboard.press(key);
+          await expect(panel).toContainText('Entrada registrada', { timeout: 2000 });
+          console.log(encounter.id, key);
+          reacted = true;
+        }
+        await input.dispose();
+      }
+      await expect(end.or(back)).toBeVisible();
+      if (await back.isVisible()) break;
+      await end.click();
+    }
+    expect(reacted).toBe(true);
+    await back.click({ timeout: 5000 });
+    await expect(panel).toBeHidden();
+    await page.reload();
+    await expect(page.locator('#loading')).toBeHidden();
+    const save = await read(page);
+    expect(save.gold).toBe(9); // 12 menos el 25 % por derrota.
+    if (encounter === nudo) expect(save.book2.j04Closure).toBeUndefined();
+    else expect(save.flags[encounter.flag]).toBeFalsy();
+    expect(save.combat).toBeNull();
+    expect(save.hp).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+  if (encounter.steps) continue;
   test('17.C campo · ' + encounter.id, async ({ page }, info) => {
     test.setTimeout(180000);
     test.skip(info.project.name !== 'desktop', 'Matriz controlada de escritorio');
-    const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/');
-    await page.locator('#consolidated-link').click();
-    await page.evaluate(
-      ({ key, e, field }) => {
-        const flags = {
-          intro: true,
-          elara: true,
-          combatTutorialSeen: true,
-          forestUnlocked: true,
-          c02Seen: true,
-          monasteryEntered: ['monasterio', 'archivo', 'enfermeria', 'capilla'].includes(e.place),
-        };
-        for (const other of field)
-          if (other.id !== e.id && other.place === e.place) flags[other.flag] = true;
-        localStorage.setItem(
-          key.replace('campaign-v2', 'character-v1'),
-          JSON.stringify({
-            name: 'Cael',
-            playableId: 'guardia',
-            race: 'Humano',
-            class: 'Guerrero',
-            subclass: 'Guardia',
-            gender: 'Hombre',
-            base: [16, 14, 14, 12, 10, 8],
-          }),
-        );
-        localStorage.setItem(
-          key,
-          JSON.stringify({
-            v: 2,
-            place: e.place,
-            position: { x: e.x, y: e.y },
-            level: flags.monasteryEntered ? 3 : 2,
-            flags,
-            items: [],
-            pi: 5,
-            blockStreak: 0,
-            chestLuck: e.id === 'chest-guardian' ? 4 : undefined,
-            potions: 2,
-            gold: 12,
-            log: [],
-          }),
-        );
-      },
-      { key, e: encounter, field },
-    );
-    await page.goto('/game/chapter.html');
-    await expect(page.locator('#loading')).toBeHidden();
-    if (encounter === chest) await page.locator('#interact').click();
-    else await page.keyboard.down('ArrowRight');
-    await expect(page.locator('#story')).toBeVisible();
-    await page.keyboard.up('ArrowRight');
-    await page.getByRole('button', { name: /^Enfrentar/ }).click({ timeout: 15000 });
-    await page.getByRole('button', { name: 'Yo controlo a Elara' }).click();
-    const panel = page.locator('#j04-controls');
-    const attack = panel.getByRole('button', { name: 'Atacar', exact: true });
-    await expect(attack).toBeVisible();
-    const first = (await read(page)).combat;
-    expect(first.encounter.id).toBe(encounter.id);
-    expect(first.noBoard).toBe(true);
-    expect(first.scenePlacement).toBeTruthy();
-
+    const { panel, attack, errors } = await start(page, encounter);
     await expect(panel).toContainText('Débil a');
     await expect(panel).toContainText('Resiste');
     await panel.getByRole('button', { name: 'Resonancia · 2 PI' }).click();
@@ -127,4 +245,146 @@ for (const encounter of [...field, chest])
     expect(stable.gold).toBe(reward.gold);
     expect(stable.items).toEqual(reward.items);
     expect(errors).toEqual([]);
+  });
+}
+
+const heroes = {
+  slash: { playableId: 'guardia', class: 'Guerrero', subclass: 'Guardia' },
+  fire: { playableId: 'tejedor', class: 'Mago', subclass: 'Tejedor' },
+  arcane: { playableId: 'arcanista', class: 'Mago', subclass: 'Arcanista' },
+  piercing: { playableId: 'sombra', class: 'Pícaro', subclass: 'Sombra' },
+};
+for (const e of [...field, chest, ...fixed, nudo]) {
+  const types = {
+    echo: ['slash', 'arcane'],
+    custodian: ['fire', 'slash'],
+    ash: ['fire', 'slash'],
+    j04: ['fire', 'slash'],
+    'chest-guardian': ['arcane', 'slash'],
+    'bosque-willow-spirit': ['arcane', 'piercing'],
+  }[e.id] || ['slash', 'fire'];
+  for (const [i, type] of types.entries())
+    test('17.C afinidad · ' + e.id + ' · ' + type, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'Caso aislado por tipo de daño');
+      const { panel, attack, errors } = await start(page, e, false, heroes[type]);
+      const label = { fire: 'fuego', arcane: 'arcano', piercing: 'perforación', slash: 'corte' }[
+        type
+      ];
+      await expect(panel).toContainText((i ? 'Resiste ' : 'Débil a ') + label);
+      await expect(panel).toHaveAttribute('data-actor', 'hero');
+      await attack.click();
+      const hit = i ? 'daño reducido' : 'daño aumentado';
+      await expect
+        .poll(async () => (await read(page)).combat?.history?.some((line) => line.includes(hit)), {
+          timeout: 6500,
+        })
+        .toBe(true);
+      const enemy = (await read(page)).combat.units.find((u) => u.id === 'enemy');
+      expect(enemy.hp).toBeLessThan(enemy.max);
+      expect(errors).toEqual([]);
+    });
+}
+
+for (const e of [...fixed, nudo])
+  test('17.C desenlace · ' + e.id, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'Evidencia dirigida de escritorio');
+    test.setTimeout(180000);
+    const { panel, errors } = await start(page, e);
+    const command = (name) => panel.getByRole('button', { name, exact: typeof name === 'string' });
+    await command('Resonancia · 2 PI').click();
+    await expect(panel).toContainText('Resonancia preparada');
+    await page.reload();
+    await command('Reanudar encuentro').click();
+    expect((await read(page)).combat.forestResonance).toBe(true);
+    const end = command('Terminar turno'),
+      won = command('Continuar');
+    await end.click();
+    const mechanisms =
+      {
+        custodian: ['Cerrar rueda', 'Cerrar rueda'],
+        j04: ['Aislar foco de cerámica', 'Aislar foco de pizarra'],
+        ash: ['Apagar soporte', 'Apagar soporte', 'Accionar palanca'],
+        echo: ['Cerrar válvula'],
+      }[e.id] || [];
+    if (!e.solo) {
+      await command(/Juramento gemelo/).click();
+      await expect.poll(async () => (await read(page)).combat.techsUsed).toContain('elaraCombo');
+      await expect(end.or(won)).toBeVisible();
+      if (await end.isVisible()) await end.click();
+    }
+    for (let turn = 0; turn < 24; turn++) {
+      await expect(command('Atacar').or(won)).toBeVisible();
+      if (await won.isVisible()) break;
+      const verb = mechanisms.shift() || 'Atacar';
+      await command(verb).click({ timeout: 7000 });
+      await expect(end.or(won)).toBeVisible();
+      if (await won.isVisible()) break;
+      if (verb === 'Accionar palanca' && !(await read(page)).combat.leverDone)
+        mechanisms.push(verb);
+      await end.click();
+    }
+    await won.click({ timeout: 5000 });
+    if (e.id === 'ash')
+      await page
+        .locator('.story-stage')
+        .getByRole('button', { name: 'Saltar' })
+        .click({ timeout: 9000 });
+    const closed = (s) => (e === nudo ? !!s.book2.j04Closure : s.flags[e.flag]);
+    await expect.poll(async () => closed(await read(page))).toBe(true);
+    const s = await read(page);
+    // J02 tiene dos fuentes independientes: combate y registro del nicho.
+    if (e.id === 'ash') {
+      expect(s.flags.chapelLoot).toBe(true);
+      expect(s.log.filter((line) => line.startsWith('Botín del encuentro:'))).toHaveLength(1);
+      expect(s.log.filter((line) => line.startsWith('Recuperaste el núcleo frío'))).toHaveLength(1);
+      for (const item of ['Núcleo frío', 'Broche de la Vigilia', 'Silbato de Darien'])
+        expect(s.items.filter((value) => value === item)).toHaveLength(1);
+    }
+    expect(s.gold).toBe(
+      12 +
+        (e.id === 'ash' ? 20 : 0) +
+        { echo: 7, custodian: 15, j04: 12, ash: 20, 'enfermeria-campana': 5 }[e.id],
+    );
+    await page.reload();
+    await expect(page.locator('#loading')).toBeHidden();
+    const restored = await read(page);
+    expect(closed(restored)).toBe(true);
+    expect(restored.combat).toBeNull();
+    expect(restored.gold).toBe(s.gold);
+    expect(restored.items).toEqual(s.items);
+    expect(errors).toEqual([]);
+  });
+
+// Sólo las descargas, los golpes pesados, el barrido y la enredadera
+// anuncian una acción interrumpible en la configuración de 17.C.
+const interruptible = [
+  nudo,
+  chest,
+  ...fixed.filter((e) => ['custodian', 'ash'].includes(e.id)),
+  ...field.filter((e) => ['lindero-raices', 'bosque-willow-spirit'].includes(e.id)),
+];
+for (const e of interruptible)
+  test('17.C interrupción · ' + e.id, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'Ventana activa de escritorio');
+    const { panel, errors } = await start(page, e, false, heroes.slash);
+    for (let n = 0; n < 12; n++) {
+      const ready = await page.waitForFunction(() => {
+        const text = document.querySelector('#j04-controls').innerText;
+        if (text.includes('Interrumpir')) return 'i';
+        return text.includes('Terminar turno') && 'next';
+      });
+      if ((await ready.jsonValue()) === 'i') {
+        await page.keyboard.press('i');
+        await expect(panel).toContainText('Entrada registrada', { timeout: 2000 });
+        await expect
+          .poll(async () =>
+            (await read(page)).combat.history.includes('Interrupción total: ataque cancelado.'),
+          )
+          .toBe(true);
+        expect(errors).toEqual([]);
+        return;
+      }
+      await panel.getByRole('button', { name: 'Terminar turno' }).click();
+    }
+    throw Error('No apareció el ataque anunciado de ' + e.id);
   });
