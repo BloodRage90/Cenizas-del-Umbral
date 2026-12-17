@@ -388,3 +388,45 @@ for (const e of interruptible)
     }
     throw Error('No apareció el ataque anunciado de ' + e.id);
   });
+
+// El reloj controla únicamente la cadencia de los fotogramas. La orden se
+// pulsa en el control mostrado y se valida el resultado registrado por Battle.
+for (const partial of [false, true])
+  for (const e of partial ? interruptible : [...field, chest, ...fixed, nudo])
+    test(
+      '17.C defensa 18 · ' + (partial ? 'parcial ' : 'perfecta ') + e.id,
+      async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'Prueba aislada con reloj virtual');
+        await page.clock.install();
+        const { panel, errors } = await start(page, e, false, heroes.slash);
+        await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
+        for (let i = 0; i < 340; i++) {
+          const input = await panel.evaluate((root, partial) => {
+            const age = root.querySelector('progress').value;
+            const next = [...root.querySelectorAll('button')].find(
+              (b) =>
+                !b.disabled &&
+                (b.textContent === 'Terminar turno' ||
+                  (age >= 576 &&
+                    age < 660 &&
+                    b.textContent.startsWith(partial ? 'Debilitar' : 'Bloquear'))),
+            );
+            if (!next) return;
+            const command = next.textContent;
+            next.click();
+            return command;
+          }, partial);
+          if (input && input !== 'Terminar turno') {
+            await page.clock.runFor(360);
+            const history = (await read(page)).combat.history;
+            expect(history.join(' ')).toContain(
+              partial ? 'Interrupción parcial' : 'Bloqueo perfecto',
+            );
+            expect(errors).toEqual([]);
+            return;
+          }
+          await page.clock.fastForward(56);
+        }
+        throw Error('Sin reacción disponible en ' + e.id + ' ' + (await panel.innerText()));
+      },
+    );

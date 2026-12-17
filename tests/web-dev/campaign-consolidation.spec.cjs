@@ -530,9 +530,30 @@ for (const books of [false, true])
           await expect(page.locator('#loading')).toBeHidden();
           expect((await read(page)).book2.ash).toBe('combat');
           await interact(page, 'Carro abandonado');
-        } else await choice(page, 'Envolver el foco con el paño').click();
-        await choice(page, 'Seguir explorando').click();
-        await choice(page, 'Despejar el desagüe').click();
+          await choice(page, 'Recuperar el carro').click();
+          await choice(page, /Apartarse/).click();
+          await choice(page, /Preparar el montaje/).click();
+          await interact(page, 'Calzar la rueda');
+          await walkRoute(page, [
+            [618, 548],
+            [568, 490],
+          ]);
+          await interact(page, 'Montar el eje');
+          await choice(page, /Encajar el eje/).click();
+          await choice(page, 'Despejar el desagüe').click();
+          await walkRoute(page, [
+            [618, 548],
+            [625, 585],
+          ]);
+          await interact(page, /Iria/);
+          await choice(page, 'Reservar para los cautivos').click();
+          await choice(page, 'Continuar').click();
+          expect((await read(page)).book2).toMatchObject({ wagon: true, route: 'captives' });
+        } else {
+          await choice(page, 'Envolver el foco con el paño').click();
+          await choice(page, 'Seguir explorando').click();
+          await choice(page, 'Despejar el desagüe').click();
+        }
         expect((await read(page)).flags.forest).toBe(true);
       }
       await walkRoute(page, [
