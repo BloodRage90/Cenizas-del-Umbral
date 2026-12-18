@@ -41,7 +41,15 @@
     ].join('');document.head.append(css);
   }
   const sourceForActor=(kind,character)=>kind==='elara'?'guard.webp':kind==='hero'?(window.CenizasHeroVisuals?.profile?.(character||{class:'Guerrero'})?.textureKey==='hero-mage'?'identity-mage-pixel.webp':'hero-vigilia.webp'):kind==='letter'?'scenes/intro-pixel-umbral.webp':null;
-  function actorImg(kind,character){const src=sourceForActor(kind,character);if(!src)return '';return '<img class="c01-actor '+kind+'" src="'+src+'" alt="'+(kind==='elara'?'Elara':kind==='hero'?'Protagonista':'Registro de nombres')+'">';}
+  function actorImg(kind,character){
+    if(vertical&&kind==='letter')return `<svg class="c01-actor letter" role="img" aria-label="Carta sellada" viewBox="0 0 78 54">
+      <path fill="#a36d43" stroke="#492f24" stroke-width="3" d="M3 4h72v46H3z"/>
+      <path fill="#ecc48e" d="M5 7l34 19L73 7v40H5z"/>
+      <path fill="#ffdea1" stroke="#895132" stroke-width="2" d="M4 6h70L39 32zM5 47l23-21m45 21L50 26"/>
+      <circle cx="39" cy="30" r="9" fill="#8a251d" stroke="#60171b" stroke-width="2"/>
+      <path fill="#e1a357" d="M39 23l3 7-3 6-3-6z"/>
+    </svg>`;
+    const src=sourceForActor(kind,character);if(!src)return '';return '<img class="c01-actor '+kind+'" src="'+src+'" alt="'+(kind==='elara'?'Elara':kind==='hero'?'Protagonista':'Registro de nombres')+'">';}
   const vertical=window.CenizasWebDev?.isVertical?.()===true;
   async function approvedFrames(character,withIria,prologue=false,copy=false){
     const visuals=window.CenizasHeroVisuals;
@@ -144,6 +152,12 @@
       const height=scene.clientHeight, width=scene.clientWidth;
       const size=Math.min(height*.45, width*.28,190);
       const center=width*.5;
+      const plaza=id==='C02'&&index<2;
+      const seal=actors.querySelector('.letter');
+      if(seal){
+        seal.style.left=(index===3?50:34)+'%';
+        seal.style.filter='drop-shadow(0 0 '+(reduced?8:6+10*Math.sin(Math.min(t/850,Math.PI)))+'px #ffa849)';
+      }
       for(const kind of ['hero','elara','maela']){
         const actor=frames[kind];
         if(!actor?.isConnected||!actor.perform)continue;
@@ -171,7 +185,7 @@
         }else if(read){
           if(guard)pose=Math.min(7,Math.floor(t/395));
         }else if(id==='C01'){
-          x=center+size*.55;
+          x=center+size*(gate?-.5:index===1 ? .34 : .2);
           if(index===1)travel(120,1);
           if(index===2)facing=t<910?1:0;
           if(gate){
@@ -190,7 +204,7 @@
         }else {travel(160+entry,1,9);if(hero&&t>1900)facing=2;}
         const tall=actor.width===160;
         Object.assign(actor.style,{left:x+'px',right:'auto',transform:'translateX(-50%)',
-          bottom:(height*(id==='C01'?(width<650?.46:.33):.21)+y)+'px',
+          bottom:(height*(id==='C01'?(width<650 ? .46 : .32):plaza ? .135 : .21)+y)+'px',
           width:size*actor.width/actor.height+'px',height:size+'px'});
         actor.perform(facing,step||(!reduced&&t%3200>2400?1:0),tall?pose:null);
       }
@@ -201,11 +215,11 @@
       }
     }
     const render=()=>{beatStarted=performance.now();const beat=list[index];if(list[index+1]?.kind!=='video'&&list[index+1]?.asset)nextImage.src=list[index+1].asset;scene.dataset.beat=String(index);scene.dataset.shot=beat.shot||'';if(id==='C03'&&exterior)window.CenizasSfx?.play(['water','page','stepStone','page'][index]);eyebrow.textContent=beat.eyebrow;title.textContent=beat.title;text.textContent=(hasOrder&&beat.orderText||beat.text)+(withIria&&beat.iriaText||'');if(caption)caption.textContent=text.textContent;bar.style.width='0%';lastCue=-1;
-      const cast=vertical&&id==='C02'&&index===1?['maela','elara']:vertical&&id==='C02'&&index===2?['elara']:beat.actors||[];
+      const cast=vertical&&id==='C03'&&exterior&&index===3?['hero','elara']:vertical&&id==='C02'&&index===1?['maela','elara']:vertical&&id==='C02'&&index===2?['elara']:beat.actors||[];
       actors.innerHTML=cast.filter(kind=>!frames[kind]).map(kind=>actorImg(kind,character)).join('');for(const kind of cast){if(frames[kind]){frames[kind].face(beat.shot);actors.append(frames[kind]);}}if(vertical&&beat.kind!=='video')stage(0);
-      if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C01'?beat.title:'';if(vertical&&id!=='C03'&&!reduced){
-        bg.style.transformOrigin=index===1?'55% 62%':'64% 58%';
-        bg.style.animation='c03-pan 7s ease-out both';
+      if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C01'?beat.title:'';if(vertical&&id!=='C03'){
+        bg.style.objectPosition=index===3&&id==='C01'?'center':'50% 100%';
+        bg.style.transformOrigin='50% 75%';
       }
       if((vertical||id==='C03')&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation=vertical&&id!=='C03'?'c03-pan 7s ease-out both':'';}next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
     const nextBeat=()=>{if(video&&!video.ended&&!reduced)return;if(index>=list.length-1){finish(true);return;}index++;render();};
