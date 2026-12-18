@@ -665,7 +665,7 @@
             const distance = Math.hypot(goal.x - point.x, goal.y - point.y);
             const gap = heavy ? 76 : roots ? 69 : 49;
             reachRatio = Math.max(0, Math.min(0.68, 1 - gap / Math.max(1, distance)));
-            if (id === 'enemy' && roots) reachRatio *= 0.23;
+            if (id === 'enemy' && roots) reachRatio *= scene.painted ? 0 : 0.23;
           }
           const reach = {
             x: point.x + (goal.x - point.x) * reachRatio * fraction,
@@ -735,7 +735,11 @@
                         4 + Math.floor((4 * (age - marks.contact)) / (marks.end - marks.contact)),
                       );
           const alpha = pose === 4 ? 1 - 0.68 * collapse : 1;
-          if (pixelEnemy) {
+          if (pixelEnemy && scene.painted && roots && actor.texture.key==='pixel-enemy-j04') {
+            const hit=action?.value==='mechanism' && age>=marks.contact && age<marks.recover && receipt?.ok;
+            actor.setAlpha(alpha);
+            window.CenizasAtelier.root(actor,bases.hero.x>point.x,reduced?0:clock.state.time,pose,frame,battle.s.j04Foci.length,hit&&!reduced);
+          } else if (pixelEnemy) {
             const row = pose < 0 ? 0 : pose + 1;
             actor
               .setAlpha(alpha)
@@ -757,7 +761,9 @@
             poses[id]
               .setAlpha(alpha)
               .setVisible(pose >= 0)
-              .setFrame(Math.max(0, pose) * 8 + frame)
+              .setFrame(actor.atelierId
+                ? window.CenizasAtelier.pose(poses[id],actor.atelierId,point.y,pose,frame)
+                : Math.max(0, pose) * 8 + frame)
               .setFlipX(bases.enemy.x < point.x)
               .setPosition(point.x, point.y)
               .setDepth(point.y);
@@ -904,6 +910,12 @@
           reduced ? 48 : 46 + (age - marks.contact) / 7,
           16,
         );
+        if(scene.painted && roots && action.value==='mechanism' && receipt?.ok){
+          const first=battle.s.j04Foci.length===1;
+          const side=actors.enemy.flipX?-1:1;
+          flare.setDepth(actors.enemy.y+1).lineStyle(3,first?0xffbd58:0x51e8d8,.92)
+            .strokeCircle(actors.enemy.x+side*(first?14:39),actors.enemy.y-(first?45:61),reduced?12:7+(age-marks.contact)/12);
+        }
         if (cue !== action.id) {
           cue = action.id;
           sfx?.play(

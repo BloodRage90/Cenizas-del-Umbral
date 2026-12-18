@@ -49,6 +49,7 @@ function frame(sprite,dx,dy,dt=1000/60){
   sprite.walkIdle=(sprite.walkIdle||0)+elapsed;
   if(sprite.walkIdle>=80)sprite.walkPhase=0;
  }
+ if(sprite.atelierId)return root.CenizasAtelier.walk(sprite,dx,dy,direction,distance);
  const columns=sprite.walkColumns||4,rows=sprite.walkRows||4;
  // Pose sheets (2x2) are combat art rather than a dedicated walk cycle. Frame 0
  // is the neutral stance and frame 3 is the recovery/settled stance on every

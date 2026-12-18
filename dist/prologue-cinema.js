@@ -50,6 +50,7 @@
       <path fill="#e1a357" d="M39 23l3 7-3 6-3-6z"/>
     </svg>`;
     const src=sourceForActor(kind,character);if(!src)return '';return '<img class="c01-actor '+kind+'" src="'+src+'" alt="'+(kind==='elara'?'Elara':kind==='hero'?'Protagonista':'Registro de nombres')+'">';}
+  const painted=window.CenizasWebDev?.isPainted?.()===true;
   const vertical=window.CenizasWebDev?.isVertical?.()===true;
   async function approvedFrames(character,withIria,prologue=false,copy=false){
     const visuals=window.CenizasHeroVisuals;
@@ -73,6 +74,11 @@
       sources.elara={file:'vertical/elara.png',grid:[8,4]};
       if(copy)sources.maela={file:'vertical/maela.png',grid:[8,5]};
     }
+    if(painted){
+      if(character?.playableId==='guardia')sources.hero={file:'atelier/cael.webp',grid:[4,4]};
+      sources.elara={file:'atelier/elara.webp',grid:[4,4]};
+      if(copy)sources.maela={file:'atelier/town.webp',grid:[5,4]};
+    }
     if(withIria)sources.iria={file:'npc-atlas.webp',grid:[2,2],row:1,column:1};
     return Object.fromEntries(await Promise.all(Object.entries(sources).map(async ([kind,{file,grid,row,column}])=>{
       const image=new Image();
@@ -84,6 +90,22 @@
       frame.className='c01-actor '+kind;
       frame.setAttribute('aria-hidden','true');
       const ctx=frame.getContext('2d');
+      if(painted&&file.startsWith('atelier/')){
+        const letters=new Image();
+        if(kind==='elara'&&!prologue){
+          letters.src='atelier/letter.webp';
+          await letters.decode();
+        }
+        const name=kind==='hero'?'cael':kind;
+        frame.perform=(direction,step,pose)=>{
+          const index=pose??window.CenizasAtelier.cell(name,direction,step);
+          ctx.clearRect(0,0,width,height);
+          ctx.save();
+          if(direction===1){ctx.translate(width,0);ctx.scale(-1,1);}
+          ctx.drawImage(kind==='elara'&&pose!==null?letters:image,index%grid[0]*width,Math.floor(index/grid[0])*height,width,height,0,0,width,height);
+          ctx.restore();
+        };
+      }
       if(vertical&&grid[0]===8){
         const poses=new Image();
         if(kind==='elara'){
@@ -101,6 +123,7 @@
         };
       }
       frame.face=shot=>{
+        if(painted&&file.startsWith('atelier/'))return frame.perform(0,0,null);
         const facing=grid[0]!==8 ? row : shot==='trail' ? 3 : kind==='hero' ? 2 : 1;
         ctx.clearRect(0,0,width,height);
         ctx.drawImage(image,column*width,facing*height,width,height,0,0,width,height);
@@ -111,7 +134,7 @@
   function createDialog(id){
     style();const dialog=document.createElement('dialog');dialog.id='cinematic-'+id.toLowerCase();dialog.className='c01-dialog';dialog.setAttribute('aria-labelledby',id+'-title');
     dialog.innerHTML='<button type="button" class="close-c01" data-close-c01 aria-label="Cerrar cinemática">×</button><div class="c01-layout"><div class="c01-scene" data-beat="0"><img class="c01-scene-bg" alt="" width="1280" height="720"><div class="c01-actors"></div><div class="c01-vignette"></div><div class="c01-captions" aria-live="polite"></div><div class="c01-progress"><i></i></div></div><div class="c01-copy"><small class="c01-eyebrow"></small><h2 id="'+id+'-title"></h2><p class="c01-text"></p><div class="c01-controls"><button type="button" class="primary" data-next-c01>Continuar</button><button type="button" data-pause-c01>Pausar</button><button type="button" data-skip-c01>Saltar prólogo</button><label><input type="range" min="0" max="1" step=".05" value=".7" data-volume-c01> Música</label></div></div></div>';
-    if(id!=='C01'){
+    if(id!=='C01'||painted){
       dialog.querySelector('.c01-captions').remove();
       dialog.querySelector('.c01-text').setAttribute('aria-live','polite');
       if(id==='C03'&&!window.CenizasMusic)dialog.querySelector('[data-volume-c01]').parentElement.hidden=true;
@@ -202,11 +225,23 @@
           travel(460+entry,3);
           y+=size*.36;
         }else {travel(160+entry,1,9);if(hero&&t>1900)facing=2;}
+        if(painted&&actor.width===128){
+          step=step?[1,2,3,0][(step-2)%4]:0;
+          if(exchange){
+            x+=(guard?1:-1)*size*.089;
+            if(!guard)pose=t<1350?4:t<1890?8:9;
+            else if(t>=1030)pose=t<1290?0:t<1510?1:t<1890?2:3;
+          }else if(read){
+            if(guard)pose=id==='C02'?(t<2100?0:1):t<560?4:t<980?5:t<1620?1:t<2220?6:7;
+            if(hero&&t>1670)facing=3;
+          }
+          actor.perform(facing,step,pose);
+        }
         const tall=actor.width===160;
         Object.assign(actor.style,{left:x+'px',right:'auto',transform:'translateX(-50%)',
           bottom:(height*(id==='C01'?(width<650 ? .46 : .32):plaza ? .135 : .21)+y)+'px',
           width:size*actor.width/actor.height+'px',height:size+'px'});
-        actor.perform(facing,step||(!reduced&&t%3200>2400?1:0),tall?pose:null);
+        if(!painted||actor.width!==128)actor.perform(facing,step||(!reduced&&t%3200>2400?1:0),tall?pose:null);
       }
       const cue=exchange?1890:read?840:gate?1180:520;
       if(!reduced&&!(id==='C01'&&[2,5].includes(index))&&lastCue!==index&&ms>=cue){

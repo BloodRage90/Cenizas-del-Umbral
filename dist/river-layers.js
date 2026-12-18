@@ -112,13 +112,13 @@
 
       shadow.clear();
       if (!document.body.classList.contains('fighting')) {
-        for (const sprite of [sc.hero, sc.ally, ...(sc.npcs || [])]) {
+        for (const sprite of [sc.hero, sc.ally, sc.painted && sc.j04Preview, ...(sc.npcs || [])]) {
           if (!sprite?.visible || !sprite.active) continue;
           const height = sprite.airHeight || 0;
           const y = sprite.y + height;
           shadow
             .fillStyle(0x201825, 0.28 - height * 0.005)
-            .fillEllipse(sprite.x + 2, y, 42 - height * 0.35, 11);
+            .fillEllipse(sprite.x + 2, y, sprite===sc.j04Preview ? 114 : 42 - height * 0.35, 11);
           shadow
             .fillStyle(0x291d18, 0.12)
             .fillEllipse(sprite.x + (place === 'taller' ? -9 : 9), y + 1, 53, 14);

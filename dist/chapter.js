@@ -9,6 +9,7 @@ const consolidated=window.CenizasWebDev?.isConsolidated?.()===true||
 const sceneEncounters=window.CenizasSceneEncounters;
 const booksEdition=window.CenizasWebDev?.isBooks?.()===true;
 const booksPixel=window.CenizasWebDev?.isBooksPixel?.()===true;
+const painted=window.CenizasWebDev?.isPainted?.()===true;
 const vertical=window.CenizasWebDev?.isVertical?.()===true;
 const pixelCast={guardia:'cael',explorador:'eiren',tejedor:'soren',berserker:'kaira',sombra:'vesper',arcanista:'nimra'};
 const advancedForest=forestMode==='advanced'||consolidated;
@@ -594,7 +595,7 @@ function crossExteriorLedge(up,jump=false){
    scene.hero.setPosition(from.x+(landing.x-from.x)*u,from.y+(landing.y-from.y)*u-scene.hero.airHeight);
    scene.hero.setDepth(scene.hero.y+scene.hero.airHeight);
    if(booksPixel&&scene.hero.walkColumns===8){
-    scene.hero.setFrame((up?24:0)+(u<.22?3:u<.75?4:6));
+    scene.hero.setFrame(scene.hero.atelierId?(up?8:0)+(u<.22?1:u<.75?2:3):(up?24:0)+(u<.22?3:u<.75?4:6));
     scene.hero.walkFrame=null;
    }
   },onComplete:finish});return;
@@ -1027,14 +1028,20 @@ class CampaignScene extends Phaser.Scene{
   applyHeroSprite(c=character){if(!this.hero)return;const v=HV?.profile?.(c||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1],accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4',raceFeature:'round',genderFeature:'sash',mark:'shield'};const key=this.ensureHeroWalkVariant(v);this.prepareHeroTexture(key);const texture=this.textures.get(key),meta=texture?.__heroFrames||{columns:5,rows:4};if(this.textures.exists(key)&&this.hero.texture.key!==key){this.hero.setTexture(key,0);this.hero.walkFrame=0;this.hero.walkDistance=0;this.hero.walkIdle=0;}this.hero.walkColumns=meta.columns;this.hero.walkRows=meta.rows;this.hero.walkStride=14;this.hero.walkCycle=v.walkLoop||[1,2,3,4];this.hero.walkRest=v.walkRest??0;this.hero.walkDirections=v.walkDirections||null;this.hero.walkContacts=v.walkContacts||[1,3];this.hero.walkMirroredDirections=v.mirroredDirections||[];this.hero.walkSynthetic=Boolean(texture?.__heroWalkSynthetic);this.hero.walkDirectional=true;this.hero.heroProfile=v;const silhouette=v.silhouette||[1,1];this.hero.setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkBaseScaleX=this.hero.scaleX;this.hero.walkBaseScaleY=this.hero.scaleY;this.hero.setRotation(0);this.hero.setFlipX(false);this.hero.clearTint?.();this.heroAura??=this.add.graphics();this.heroFeatures??=this.add.graphics();this.heroMark??=this.add.graphics();const x=this.hero.x,y=this.hero.y,hex=h=>Phaser.Display.Color.HexStringToColor(h||'#d9b56c').color,raceAccent=hex(v.raceAccent||v.accent);this.heroAura.clear().lineStyle(2,raceAccent,.28).strokeEllipse(0,-54,62*silhouette[0],80*silhouette[1]).setPosition(x,y).setDepth(y-.25);this.heroFeatures.clear().setVisible(false);this.heroMark.clear().setVisible(false);}
  preload(){
   if(booksPixel){
-   this.pixelCast=pixelCast;this.vertical=vertical;
+   this.painted=painted;this.pixelCast=pixelCast;this.vertical=vertical;
    for(const id of [...Object.values(pixelCast),'elara','maela','ordan','nilo']){
     for(const suffix of ['','-poses']){
+     if(painted&&['cael','elara','maela','nilo'].includes(id)&&(!suffix||['cael','elara'].includes(id))){
+      const key=['nilo','maela'].includes(id)?'town':id+(suffix?'Fight':'');
+      if(id!=='nilo')this.load.spritesheet('books-pixel-'+(key==='town'?'town':id+suffix),'atelier/'+key+'.webp',suffix?{frameWidth:192,frameHeight:144}:{frameWidth:128,frameHeight:128});
+      continue;
+     }
      const sample=vertical&&(id==='cael'||id==='elara'||(id==='maela'&&!suffix));
      this.load.spritesheet('books-pixel-'+id+suffix,(sample?'vertical/':'../pixel/')+id+suffix+'.png',sample?{frameWidth:160,frameHeight:112}:{frameWidth:48,frameHeight:56});
     }
    }
    for(const id of ['j04','custodian','sentinel','echo','whisper',...forestEncounters.filter(e=>['lindero','bosque','molino','embarcadero','taller','criptas'].includes(e.place)).map(e=>e.variant)]){
+    if(painted&&id==='j04'){this.load.spritesheet('pixel-enemy-j04','atelier/nudo.webp',{frameWidth:240,frameHeight:180});continue;}
     const sample=vertical&&(id==='custodian'||id==='j04'),size=sample?160:64;
     this.load.spritesheet('pixel-enemy-'+id,(sample?'vertical/':'../pixel/enemy-')+id+'.png',{frameWidth:size,frameHeight:size});
    }
@@ -1084,7 +1091,9 @@ class CampaignScene extends Phaser.Scene{
 }
 const originalHeroSprite=CampaignScene.prototype.applyHeroSprite;CampaignScene.prototype.applyHeroSprite=function(c){originalHeroSprite.call(this,c);this.heroFeatures?.clear().setVisible(false);this.heroMark?.clear().setVisible(false);};
 function useBooksWalk(sprite,id,height){
- sprite.setTexture('books-pixel-'+id,0).setOrigin(.5,52/56).setDisplaySize(height*sprite.frame.width/sprite.frame.height,height);
+ sprite.atelierId=painted&&['cael','elara','maela','nilo'].includes(id)?id:null;
+ const key=painted&&['nilo','maela'].includes(id)?'town':id;
+ sprite.setTexture('books-pixel-'+key,0).setOrigin(.5,52/56).setDisplaySize(height*sprite.frame.width/sprite.frame.height,height);
  sprite.walkColumns=8;
  sprite.walkRows=4;
  sprite.walkCycle=[2,3,4,5,6,7];
@@ -1096,9 +1105,16 @@ function useBooksWalk(sprite,id,height){
  sprite.walkSynthetic=false;
  sprite.heroProfile=null;
  sprite.walkFrame=null;
+ if(sprite.atelierId){
+  sprite.setOrigin(.5,119/128);
+  sprite.walkStride=id==='nilo'?10:id==='elara'?13:12;
+  if(key==='town')sprite.walkDirection=0;
+  Motion.frame(sprite,0,0,0);
+ }
 }
 const heroSpriteBeforeBooks=CampaignScene.prototype.applyHeroSprite;
 CampaignScene.prototype.applyHeroSprite=function(c=character){
+ if(this.hero)this.hero.atelierId=null;
  heroSpriteBeforeBooks.call(this,c);
  if(this.hero&&booksPixel&&pixelCast[c?.playableId]&&!window.CenizasEquipment.wearing(state))
   useBooksWalk(this.hero,pixelCast[c.playableId],110);
@@ -1122,8 +1138,10 @@ CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHero
    const spriteId=npc.npcId==='courier'?'nilo':npc.npcId;
    if(['maela','ordan','nilo'].includes(spriteId)&&npc.setTexture){useBooksWalk(npc,spriteId,110);npc.baseScaleX=npc.scaleX;npc.baseScaleY=npc.scaleY;}
   }
- }drawJ04Preview();};
-CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);this.riverLayers?.update(state.place,t);this.bookProps?.update(state,t,dt,bookSpot(),battle);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
+ }if(this.painted)window.CenizasAtelier.foreground(this,state.place);drawJ04Preview();};
+CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);
+ if(this.painted&&this.j04Preview?.active)window.CenizasAtelier.root(this.j04Preview,this.hero.x>this.j04Preview.x,this.hero.walkBreath.matches?0:t);
+ if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);this.riverLayers?.update(state.place,t);this.bookProps?.update(state,t,dt,bookSpot(),battle);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
 $('interact').onclick=()=>scene?.nearest&&interact(scene.nearest.id);$('journal').onclick=journal;$('bag').onclick=inventory;$('quest').onclick=map;$('character').onclick=inventory;
 $('battle-log').onclick=()=>paper('Tiradas del encuentro','<div class="logs">'+battle.s.history.slice(-30).map(t=>`<p>${esc(t)}</p>`).join('')+'</div>');
 $('control-mode').onclick=()=>{state.elaraMode=elaraAutomatic()?'manual':'auto';autoOnce=false;stop();autoAt=performance.now()+2000;renderBattle();save();};$('tactic').onchange=e=>{state.tactic=e.target.value;save();};$('auto').onclick=()=>{if(battle?.actor.id==='elara'&&!elaraBusy){autoOnce=true;renderBattle();autoAt=performance.now()+1800;}};

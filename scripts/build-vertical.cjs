@@ -12,19 +12,25 @@ function insert(file, needle, prefix) {
 insert(
   'index.html',
   '<a class="button" id="books-pixel-link"',
-  '<a class="button" id="vertical-link" href="game/index.html">18.A.2.1 · Muestra de Cael y Elara</a>\n        ',
+  '<a class="button" id="painted-link" href="game/index.html">18.A.2.2 · Valdara y el Nudo</a>\n        <a class="button" id="vertical-link" href="game/index.html">18.A.2.1 · Muestra de Cael y Elara</a>\n        ',
 );
 insert(
   'room.js',
   "byId('books-pixel-link')",
-  "byId('vertical-link').addEventListener('click', event => openCampaign(event,dev.startVertical));\n  ",
+  "byId('painted-link').addEventListener('click', event => openCampaign(event,dev.startPainted));\n  byId('vertical-link').addEventListener('click', event => openCampaign(event,dev.startVertical));\n  ",
 );
-insert('dev-storage.js', 'const books = ', "const vertical = mode === 'vertical';\n  ");
+insert(
+  'dev-storage.js',
+  'const books = ',
+  "const painted = mode === 'painted'; const vertical = painted || mode === 'vertical';\n  ",
+);
 insert('dev-storage.js', "mode === 'books' ||", 'vertical || ');
 insert(
   'dev-storage.js',
   'isBooksPixel:',
-  "isVertical: () => vertical, startVertical(){sessionStorage.setItem(modeKey,'vertical');}, ",
+  "isPainted: () => painted, startPainted(){sessionStorage.setItem(modeKey,'painted');}, isVertical: () => vertical, startVertical(){sessionStorage.setItem(modeKey,'vertical');}, ",
 );
 insert('dev-storage.js', "mode === 'books-pixel',", 'vertical || ');
+insert('game/index.html', '</head>', '<script src="atelier.js"></script>');
+insert('game/chapter.html', '</head>', '<script src="atelier.js"></script>');
 insert('game/index.html', '</head>', '<script defer src="combat-sfx.js"></script>');
