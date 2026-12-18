@@ -1,6 +1,9 @@
-# Continuidad · entrega 18.A.2.2
+# Continuidad · entrega 18.A.2.3
 
 ## Estado recuperable
+
+- **18.A.2.3 · revisión de reparto** en [la rama de producción](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-3-complete-artistic-roster). Base 458619e, candidato jugable c593446 y comparación frente a 4790d5b. [Matriz, recuperación, método y reservas](production/BLOQUE-18-A-2-3.md). Menú «Reparto ilustrado». El paquete de Actions se identifica por el SHA de juego y el HEAD contiene el instrumental de revisión. Se esperan evaluación creativa y pruebas físicas. No avanzar a otro bloque.
+
 
 - **18.A.2.2 · revisión de Dirección Creativa** en [la rama de integración](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-2-integracion-artistica). Base 7f78399, juego y comparador B en 4790d5b, receta en d9a49b4. [Informe, límites y reproducción](production/BLOQUE-18-A-2-2.md). El selector local comparte la partida de Libros. No se ha promovido la muestra a ningún servicio. Detener producción en este bloque.
 

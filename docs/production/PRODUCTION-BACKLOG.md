@@ -1,5 +1,15 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.2.3
+
+[Matriz de c593446](BLOQUE-18-A-2-3.md) · La integración alcanza 19 figuras y 17 adversarios hasta las huertas. Conservar la revisión previa y las siete mezclas.
+
+| Área | Evidencia | Pendiente |
+|---|---|---|
+| Reparto | 42 atlas nuevos, Nudo y vecinos de atelier, 16 defensas perfectas y 5 parciales, seis grupos del fresno y seis protagonistas en J04 | Dirección Creativa debe valorar identidad, apoyo del pie, manos, escala, legibilidad de focos y naturalidad de la actuación. |
+| Escenas y controles | Panel vertical, salida sobre calzada, C01–C03 y pruebas de continuidad en navegador | Contrastar mando, teléfono, audio y fluidez con hardware físico. |
+| Entrega | Dos compilaciones identificadas y receta de Actions en la rama | Mantener pendiente el dictamen humano. Consultar los registros de la entrega para CI, métricas y archivos privados. |
+
 ## Revisión 18.A.2.2
 
 [Muestra 4790d5b y método de revisión](BLOQUE-18-A-2-2.md). Mantener abiertos los pendientes anteriores fuera de este corte.
