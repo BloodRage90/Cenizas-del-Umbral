@@ -1,1 +1,203 @@
-{"cael":["person",4,4,["cael"]],"elara":["person",4,4,["elara"]]}
+{
+ "cael": [
+  "person",
+  4,
+  4,
+  [
+   "cael"
+  ]
+ ],
+ "elara": [
+  "person",
+  4,
+  4,
+  [
+   "elara"
+  ]
+ ],
+ "eiren": [
+  "person",
+  4,
+  4,
+  [
+   "eiren"
+  ]
+ ],
+ "soren": [
+  "person",
+  4,
+  4,
+  [
+   "soren"
+  ]
+ ],
+ "kaira": [
+  "person",
+  4,
+  4,
+  [
+   "kaira"
+  ]
+ ],
+ "vesper": [
+  "person",
+  4,
+  4,
+  [
+   "vesper"
+  ]
+ ],
+ "nimra": [
+  "person",
+  4,
+  4,
+  [
+   "nimra"
+  ]
+ ],
+ "shield": [
+  "fight",
+  4,
+  4,
+  [
+   "caelFight",
+   "elaraFight"
+  ]
+ ],
+ "eirenDuel": [
+  "fight",
+  4,
+  4,
+  [
+   "eirenFight",
+   "sorenFight"
+  ]
+ ],
+ "kairaDuel": [
+  "fight",
+  4,
+  4,
+  [
+   "kairaFight",
+   "vesperFight"
+  ]
+ ],
+ "nimraDuel": [
+  "fight",
+  4,
+  4,
+  [
+   "nimraFight",
+   "ordanFight"
+  ]
+ ],
+ "market": [
+  "person",
+  4,
+  3,
+  [
+   "depot",
+   "ordan",
+   "guard"
+  ]
+ ],
+ "trail": [
+  "person",
+  4,
+  3,
+  [
+   "ranger",
+   "boatman",
+   "pilgrim"
+  ]
+ ],
+ "help": [
+  "person",
+  4,
+  3,
+  [
+   "apprentice",
+   "witness",
+   "driver"
+  ]
+ ],
+ "stone": [
+  "enemy",
+  4,
+  4,
+  [
+   "echo",
+   "sentinel"
+  ]
+ ],
+ "water": [
+  "enemy",
+  4,
+  4,
+  [
+   "river-wisp",
+   "candle-imp"
+  ]
+ ],
+ "grove": [
+  "enemy",
+  4,
+  4,
+  [
+   "thorn-goblin",
+   "mirror-shade"
+  ]
+ ],
+ "marsh": [
+  "enemy",
+  4,
+  4,
+  [
+   "ember-wolf",
+   "marsh-hag"
+  ]
+ ],
+ "willows": [
+  "enemy",
+  4,
+  4,
+  [
+   "willow-spirit",
+   "redcap-miner"
+  ]
+ ],
+ "crypt": [
+  "enemy",
+  4,
+  4,
+  [
+   "drowned-knight",
+   "fungal-brute"
+  ]
+ ],
+ "glass": [
+  "enemy",
+  4,
+  4,
+  [
+   "clockwork-raven",
+   "glass-serpent"
+  ]
+ ],
+ "boss": [
+  "enemy",
+  4,
+  3,
+  [
+   "custodian"
+  ]
+ ],
+ "ash": [
+  "enemy",
+  4,
+  3,
+  [
+   "whisper"
+  ]
+ ]
+}
