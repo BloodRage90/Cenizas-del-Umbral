@@ -1,5 +1,16 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.2.1
+
+[Alcance, pruebas y reservas](BLOQUE-18-A-2-1.md) · Muestra acotada sobre 18.A.2. Se mantienen los pendientes de campaña y dispositivos de los bloques anteriores.
+
+| ID | Candidato para revisión | Decisión pendiente |
+|---|---|---|
+| ART/MOV · P0 | Cael, Elara, Maela, Custodio y Nudo en el paquete local | Aprobar proporción, apoyo, peso, cruces y memoria antes de valorar una extensión |
+| CINE · P0 | Sello, entrega en la plaza y recogida de la orden en C01–C03 | Revisar lectura, contacto, reja sugerida y sincronía continua |
+| MUS · P0 | Tres másteres VSCO 2 CE con sfizz y comparación a sonoridad igualada | Aprobar articulaciones, planos y bucles. Cuatro piezas fuera del encargo |
+| QA · P1 | Recorridos por interfaz y casos aislados diferenciados | Validación física, GPU, sonido y tacto pendientes |
+
 ## Revisión 18.A.2
 
 [Inventario y evaluación por plano y pieza](BLOQUE-18-A-2.md). Se conserva el cierre funcional de 18.A.1 con sus reservas.

@@ -1,6 +1,9 @@
-# Continuidad · entrega 18.A.2
+# Continuidad · entrega 18.A.2.1
 
 ## Estado recuperable
+
+- **18.A.2.1 · muestra para decisión** en [feature/bloque-18-a-2-1-artistic-coherence](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-1-artistic-coherence). Base `af2ec9712934d6e873b5e454a455c3c49ea6e878`, juego y tomas B `ae8bd92873d1c09d90e14b9a2a666bab7e30ca9a`. [Inventario, reproducción, evaluación y validación](production/BLOQUE-18-A-2-1.md). Consultar el cierre con `git log -1 --format=%H -- docs/CONTINUIDAD.md`.
+- Para revisión local ejecutar `node scripts/build-vertical.cjs SALIDA` en una ruta nueva. Seleccionar «18.A.2.1 · Muestra de Cael y Elara» y Orquesta 18.A.2.1. Comparten guardado las tres entradas de Libros. Sin despliegue. Producción detenida hasta decisión sobre las cinco figuras, C01–C03 y los tres másteres.
 
 - **18.A.2 · candidato audiovisual** en [feature/bloque-18-a-2-audiovisual-quality](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-audiovisual-quality). Base aprobada de 18.A.1 `210b75152eda4375e8abdd9e7369a7a171841c74`, paquete `76f78b4f5851d87f91d861aee9ce247fe695ee52`. [Inventario, escucha, alcance y pruebas](production/BLOQUE-18-A-2.md) · [Diferencias](https://github.com/BloodRage90/Cenizas-del-Umbral/compare/210b751...feature/bloque-18-a-2-audiovisual-quality) · [CI por SHA](https://github.com/BloodRage90/Cenizas-del-Umbral/actions?query=branch%3Afeature%2Fbloque-18-a-2-audiovisual-quality). Obtener el SHA del traspaso con `git log -1 --format=%H -- docs/CONTINUIDAD.md`.
 - Elegir la edición pixel de Libros y «Orquesta 18.A.2» para revisar. La versión anterior sigue disponible. La revisión humana de mezcla, interpretación, pantallas y tacto sigue pendiente. Sin cambios de publicación, de canon ni de estadísticas. Fin de la intervención.
