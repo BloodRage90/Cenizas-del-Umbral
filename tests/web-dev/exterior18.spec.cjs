@@ -4,7 +4,7 @@ const key = 'cenizas-web-dev:books:cenizas-campaign-v2';
 const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
 async function setup(page, defeated, initial = {}) {
   await page.goto('/');
-  await page.locator(process.env.AV21 === 'B' ? '#vertical-link' : '#books-pixel-link').click();
+  await page.locator(process.env.AV21 === 'B' ? (process.env.AV22==='B'?'#painted-link':'#vertical-link') : '#books-pixel-link').click();
   await page.evaluate(
     ({ key, defeated, initial }) => {
       localStorage.setItem(
@@ -212,6 +212,7 @@ test('1B · atravesar el patio con el original y recuperar la salida', async ({ 
   await link.click();
   await page.getByRole('button', { name: /Llevarme el original/ }).click();
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(()=>resolve()))));
   const go = async (keys, label) => {
     for (const k of keys) await page.keyboard.down(k);
     try {

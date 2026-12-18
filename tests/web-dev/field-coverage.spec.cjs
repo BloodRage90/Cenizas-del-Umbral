@@ -77,7 +77,7 @@ async function start(page, encounter, fragile = false, hero, books = false) {
     .locator(
       books
         ? process.env.AV21 === 'B'
-          ? '#vertical-link'
+          ? (process.env.AV22==='B'?'#painted-link':'#vertical-link')
           : '#books-pixel-link'
         : '#consolidated-link',
     )

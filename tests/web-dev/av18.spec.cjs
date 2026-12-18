@@ -20,15 +20,32 @@ const points = {
 };
 for (const [id, [place, x, y]] of Object.entries(points))
   test('Toma 18.A · ' + id, async ({ page }, info) => {
-    test.skip(!output || info.project.name !== 'desktop', 'Captura local opcional');
+    const mobile = info.project.name === 'mobile-390';
+    const still = process.env.AV22 && ['j04', 'valdara', 'elara'].includes(id);
+    test.skip(
+      !output || (info.project.name !== 'desktop' && !(mobile && still)),
+      'Captura local opcional',
+    );
     test.setTimeout(120000);
     const dir = path.resolve(output, id);
     fs.mkdirSync(dir, { recursive: true });
-    await page.setViewportSize({ width: 960, height: 540 });
+    if (process.env.AV22 && id === 'j04')
+      await page.addInitScript(() => {
+        const random = window.crypto.getRandomValues.bind(window.crypto);
+        window.crypto.getRandomValues = (arr) =>
+          arr instanceof Uint32Array && arr.length === 1 ? arr.fill(18722) : random(arr);
+      });
+    if (!mobile) await page.setViewportSize({ width: 960, height: 540 });
     await page.goto('/');
     await page
       .locator(
-        id === 'previa' ? '#books-link' : review === 'B' ? '#vertical-link' : '#books-pixel-link',
+        id === 'previa'
+          ? '#books-link'
+          : review === 'B'
+            ? process.env.AV22 === 'B'
+              ? '#painted-link'
+              : '#vertical-link'
+            : '#books-pixel-link',
       )
       .click();
     await page.evaluate(
@@ -155,6 +172,23 @@ for (const [id, [place, x, y]] of Object.entries(points))
       await click(/^Enfrentar/);
     }
     if (['normal', 'j04'].includes(id)) await click('Yo controlo a Elara');
+    if (still) {
+      if (id === 'elara') {
+        if (mobile) {
+          await page.waitForTimeout(650);
+          await page.screenshot({ path: path.resolve(output, 'margen-mobile.png'), scale: 'css' });
+        }
+        await expect(page.locator('#interact')).toHaveText(/Elara/);
+        await page.locator('#interact').click();
+        await expect(page.locator('#story')).toContainText('Elara');
+      }
+      await page.waitForTimeout(980);
+      await page.screenshot({
+        path: path.resolve(output, id + (mobile ? '-mobile' : '') + '.png'),
+        scale: 'css',
+      });
+      if (mobile || id === 'elara') return;
+    }
     const session = await page.context().newCDPSession(page);
     const times = [];
     session.on('Page.screencastFrame', (frame) => {
