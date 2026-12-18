@@ -6,7 +6,17 @@ assert(source.includes('showModal()')&&source.includes('data-skip-c01'));
 assert(source.includes('intro.mp4')&&source.includes('scenes/intro-pixel-plaza.webp'));
 const c01=source.split('C01:[')[1].split('C02:[')[0];
 assert(!c01.includes("actors:['hero'"), 'C01 no muestra protagonista antes del creador');
-assert(source.includes('actor sprites stay still'), 'C01 no simula actuación con oscilación vertical');
+assert.doesNotMatch(source, /animation(?:-name)?\s*[:=][^;}]*c01-breathe/);
+assert.doesNotMatch(source.slice(source.indexOf('function stage('),source.indexOf('const render=')), /(?:translateY|scaleY)\s*\(/, 'Sin oscilación vertical artificial');
+assert.match(source, /if\(vertical&&beat.kind!=='video'\)stage\(elapsed\)/);
+assert.match(source, /frame\.perform=.*=>/);
+assert.match(source, /ctx\.drawImage\(sheet,\(pose\?\?step\)\*width,band\*height/);
+assert.match(source, /if\(suspendedAt!==null\)return;[\s\S]*stage\(elapsed\)/);
+for(const [name,rows] of Object.entries({cael:4,elara:4,maela:5,'cael-poses':7,'elara-poses':7,custodian:6,j04:6})){
+ const atlas=fs.readFileSync('dist/vertical/'+name+'.png');
+ assert.equal(atlas.readUInt32BE(16),8*160,name);
+ assert.equal(atlas.readUInt32BE(20),rows*(rows===6?160:112),name);
+}
 assert(index.includes('prologue-cinema.js'));
 assert(menu.includes('window.CenizasPrologue?.playC01'));
 assert(chapter.includes('playC02')&&chapter.includes('c02Seen')&&chapter.includes('forestUnlocked'));
