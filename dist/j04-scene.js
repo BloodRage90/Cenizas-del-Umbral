@@ -716,7 +716,7 @@
           const frame =
             pose === 4
               ? Math.round(
-                  (pixelEnemy &&
+                  (pixelEnemy && !scene.roster &&
                   !(
                     scene.vertical &&
                     ['pixel-enemy-j04', 'pixel-enemy-custodian'].includes(actor.texture.key)
@@ -739,6 +739,9 @@
             const hit=action?.value==='mechanism' && age>=marks.contact && age<marks.recover && receipt?.ok;
             actor.setAlpha(alpha);
             window.CenizasAtelier.root(actor,bases.hero.x>point.x,reduced?0:clock.state.time,pose,frame,battle.s.j04Foci.length,hit&&!reduced);
+          } else if(pixelEnemy && scene.roster) {
+            actor.setAlpha(alpha).setFlipX(bases.hero.x>point.x);
+            window.CenizasAtelier.creature(actor,pose,frame,reduced?0:clock.state.time,battle.s.exposed);
           } else if (pixelEnemy) {
             const row = pose < 0 ? 0 : pose + 1;
             actor

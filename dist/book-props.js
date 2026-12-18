@@ -21,7 +21,19 @@ window.CenizasBookProps = (scene, Motion) => {
   function place(g, x, y) {
     g.clear().setPosition(x, y).setDepth(y);
   }
+  let resident;
   function citizen(g, woman, moving) {
+    if(scene.roster){
+      const key=woman?'books-pixel-witness':'books-pixel-driver';
+      const frame=moving?[1,2,3,2][Math.floor(step/12)%4]:0;
+      if(!resident)resident=scene.add.sprite(g.x,g.y,key,0);
+      if(moving&&Math.abs(g.x-resident.x)>.01)resident.setFlipX(g.x<resident.x);
+      if(!moving)resident.setFlipX(false);
+      resident.setTexture(key,frame).setOrigin(.5,119/128).setDisplaySize(102,102)
+        .setPosition(g.x,g.y).setDepth(g.y).setVisible(true);
+      g.fillStyle(0x17141a,.38).fillEllipse(0,1,40,10);
+      return;
+    }
     const foot = moving ? Math.round(5 * Math.sin(step * 0.14)) : 0;
     g.fillStyle(0x17141a, 0.38).fillEllipse(0, 1, 40, 10);
     for (const s of [-1, 1]) {
@@ -81,6 +93,7 @@ window.CenizasBookProps = (scene, Motion) => {
     if (last !== key) {
       last = key;
       follower = null;
+      resident?.setVisible(false);
       figures.forEach((g) => g.clear().setAlpha(1));
       if (battle) return;
       if (id === 'portal') {
@@ -219,7 +232,7 @@ window.CenizasGateIntro = async (scene, pixel, play) => {
             gate.y += 45;
             animate(gate, { y: 435, duration: 500, ease: 'Sine.easeOut' });
           }
-          if (pixel) gate.setFrame(4);
+          if (pixel) gate.setFrame(scene.roster?9:4);
           wheels.forEach((w) => w.setAlpha(0.85));
         },
       },

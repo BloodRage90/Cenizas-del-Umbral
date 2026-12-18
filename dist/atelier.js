@@ -2,6 +2,8 @@
 (() => {
   const roster = window.CenizasWebDev?.isRoster?.()===true;
   const heights = { cael: 112, elara: 106, nilo: 98, maela: 104 };
+  const residents=['depot','ordan','guard','ranger','boatman','pilgrim','apprentice','witness','driver'];
+  if(roster)Object.assign(heights,{eiren:110,soren:118,kaira:114,vesper:91,nimra:87,maela:102,nilo:96,depot:108,ordan:112,guard:117,ranger:111,boatman:110,pilgrim:107,apprentice:103,witness:101,driver:105});
   function body(id, y) {
     return heights[id] * Math.max(0.9, Math.min(1.08, 1 + (y - 700) * 0.00043));
   }
@@ -11,6 +13,7 @@
       if (dir === 0 || dir === 3) return first + (dir === 0 ? 0 : 2) + (step % 2);
       return first + 4 + step;
     }
+    if(roster&&residents.includes(id))return step;
     if(roster)return (dir===1?12:dir===3?8:dir===2?4:0)+step;
     return (diagonal ? 12 : dir === 3 ? 8 : dir === 0 ? 0 : 4) + step;
   }
@@ -20,9 +23,10 @@
     const moving = distance > 0.005;
     const phase = Math.floor(s.walkDistance / s.walkStride);
     const run = id === 'nilo' && (dir === 1 || dir === 2);
-    const step = moving ? (run ? 1 + (phase % 5) : [1, 2, 3, 0][phase % 4]) : 0;
+    const cycle = roster && id!=='maela' ? [1,2,3,2] : [1,2,3,0];
+    const step = moving ? (run ? 1 + (phase % 5) : cycle[phase % 4]) : 0;
     const diag = dy > 0 && Math.abs(dx) > 0.42 * distance && dy > 0.42 * distance;
-    const profile=roster&&['cael','elara'].includes(id);
+    const profile=roster&&!residents.includes(id)&&!['maela','nilo'].includes(id);
     // Preserve the leading side across shallow diagonals and through the stop.
     if(profile&&moving){
       dir=Math.abs(dx)>.55*distance?(dx<0?1:2):(dy<0?3:0);
@@ -44,9 +48,29 @@
     [9, 9, 10, 10, 10, 11, 11, 11],
     [3, 6, 0, 0, 1, 1, 2, 3],
   ];
+  // Keys in the illustrated combat strips. The timeline still determines f.
+  const beats = [
+    [0,1,1,1,2,2,3,0],
+    [0,1,1,5,5,5,3,0],
+    [0,4,4,4,4,4,4,0],
+    [0,0,6,6,6,6,3,0],
+    [6,6,6,6,7,7,7,7],
+    [0,5,1,1,2,2,3,0]
+  ];
+  function creature(s,action=-1,f=0,time=0,exposed=false){
+    const key=s.texture.key.slice('pixel-enemy-'.length);
+    const boss=key==='custodian', special=boss||key==='whisper';
+    const h=boss?174:['clockwork-raven','candle-imp','thorn-goblin'].includes(key)?100:124;
+    const rest=special&&exposed?10:special&&time%2100>1470?8:0;
+    let index=beats[action]?.[f]??rest;
+    if(special && action===1 && f===2) index=9;
+    if(special && action===4 && f===3) index=11;
+    s.setOrigin(.5,142/152).setDisplaySize(h*176/152,h).setFrame(index);
+  }
   function pose(sprite, id, y, action, f) {
     const h = (body(id, y) * 144) / 128;
     sprite.setOrigin(0.5, 134 / 144).setDisplaySize((h * 4) / 3, h);
+    if(roster)return beats[action]?.[f]??0;
     return actions[action]?.[f] ?? 3;
   }
   function root(s, right, time, action = -1, f = 0, isolated = 0, react = false) {
@@ -240,5 +264,5 @@
         .setDepth(depth);
     });
   }
-  window.CenizasAtelier = { walk, pose, root, cell, foreground };
+  window.CenizasAtelier = { walk, pose, root, cell, foreground, residents, creature };
 })();
