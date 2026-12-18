@@ -4,7 +4,7 @@ const key = 'cenizas-web-dev:books:cenizas-campaign-v2';
 const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
 async function setup(page, defeated, initial = {}) {
   await page.goto('/');
-  await page.locator('#books-pixel-link').click();
+  await page.locator(process.env.AV21 === 'B' ? '#vertical-link' : '#books-pixel-link').click();
   await page.evaluate(
     ({ key, defeated, initial }) => {
       localStorage.setItem(

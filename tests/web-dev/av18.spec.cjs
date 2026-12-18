@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const output = process.env.AV18_DIR;
+const review = process.env.AV21;
 const points = {
   previa: ['plaza', 545, 745],
   valdara: ['plaza', 545, 745],
@@ -25,7 +26,11 @@ for (const [id, [place, x, y]] of Object.entries(points))
     fs.mkdirSync(dir, { recursive: true });
     await page.setViewportSize({ width: 960, height: 540 });
     await page.goto('/');
-    await page.locator(id === 'previa' ? '#books-link' : '#books-pixel-link').click();
+    await page
+      .locator(
+        id === 'previa' ? '#books-link' : review === 'B' ? '#vertical-link' : '#books-pixel-link',
+      )
+      .click();
     await page.evaluate(
       ({ id, place, x, y, mix }) => {
         const prefix = 'cenizas-web-dev:books:';
@@ -159,6 +164,7 @@ for (const [id, [place, x, y]] of Object.entries(points))
     });
     await page.evaluate(() => window.recordMusic());
     await session.send('Page.startScreencast', { format: 'jpeg', quality: 87, everyNthFrame: 2 });
+    const start = Date.now();
     await page.waitForTimeout(550);
     if (id === 'c01' || id === 'c02') {
       // Exercise the production player directly, omitting the unchanged introductory film.
@@ -170,14 +176,14 @@ for (const [id, [place, x, y]] of Object.entries(points))
       }, id);
       const film = page.locator('#cinematic-' + id);
       await expect(film).toBeVisible();
-      for (let i = 0; i < 3; i++) {
-        await page.waitForTimeout(1550);
+      for (let i = 0; i < (review ? (id === 'c01' ? 5 : 4) : 3); i++) {
+        await page.waitForTimeout(review ? 3300 : 1550);
         await film.locator('[data-next-c01]').click();
       }
     } else if (id === 'c03') {
       await click(/^Ver C03/);
       for (let n = 0; n < 4; n++) {
-        await page.waitForTimeout(1900);
+        await page.waitForTimeout(review ? 3300 : 1900);
         await page.locator('#cinematic-c03 [data-next-c01]').click();
       }
       await expect(page.locator('#place')).toHaveText('Explanada de las huertas');
@@ -192,6 +198,26 @@ for (const [id, [place, x, y]] of Object.entries(points))
       }
       await page.waitForTimeout(3250);
       await click('Continuar');
+    } else if (review && id === 'valdara') {
+      for (const [direction, ms] of [
+        ['Right', 1600],
+        ['Down', 490],
+        ['Left', 1540],
+        ['Up', 1080],
+        ['Right', 600],
+        ['Down', 960],
+        ['Right', 1800],
+        ['Up', 480],
+        ['Left', 2250],
+        ['Up', 1010],
+        ['Right', 780],
+        ['Down', 1080],
+        ['Left', 880],
+      ]) {
+        await page.keyboard.down('Arrow' + direction);
+        await page.waitForTimeout(ms);
+        await page.keyboard.up('Arrow' + direction);
+      }
     } else if (id === 'bosque') {
       await page.keyboard.down('ArrowRight');
       await page.keyboard.down('ArrowUp');
@@ -208,6 +234,27 @@ for (const [id, [place, x, y]] of Object.entries(points))
       await page.locator('#interact').click();
       await page.waitForTimeout(2200);
       await click('Cerrar el Libro II');
+    } else if (review && ['j04', 'normal'].includes(id)) {
+      const controls = page.locator('#j04-controls');
+      let round = 0;
+      while (Date.now() - start < 15700) {
+        const buttons = controls.locator('button:enabled:visible');
+        const defend = buttons.filter({ hasText: /^Defender/ });
+        const end = buttons.filter({ hasText: /^Terminar turno/ });
+        const strike = buttons.filter({ hasText: /^Atacar/ });
+        const action =
+          (await strike.isVisible()) && (round % 3 === 1 || !(await defend.isVisible()))
+            ? strike
+            : (await defend.isVisible())
+              ? defend
+              : end;
+        if (await action.isVisible()) {
+          if (action !== end) round++;
+          await action.click({ timeout: 500 }).catch(() => {});
+        }
+        await page.waitForTimeout(700);
+      }
+      console.log('Turnos con acción', round);
     } else if (['j01', 'j04', 'normal'].includes(id)) {
       await click(
         id === 'j01' ? 'Cerrar rueda' : id === 'j04' ? 'Aislar foco de cerámica' : 'Atacar',
@@ -224,6 +271,20 @@ for (const [id, [place, x, y]] of Object.entries(points))
       )
         await click('Atacar');
       if (id === 'j04') await click('Aislar foco de pizarra');
+      if (review) {
+        const controls = page.locator('#j04-controls');
+        while (Date.now() - start < 15700) {
+          const action = controls
+            .locator('button:enabled:visible')
+            .filter({
+              hasText:
+                /^(Atacar|Continuar|Terminar turno|Defender|Bloquear|Cerrar rueda|Aislar foco)/,
+            })
+            .first();
+          if (await action.isVisible()) await action.click({ timeout: 500 }).catch(() => {});
+          await page.waitForTimeout(530);
+        }
+      }
     } else {
       for (const direction of ['ArrowRight', 'ArrowLeft']) {
         await page.keyboard.down(direction);
@@ -276,6 +337,7 @@ for (const [id, [place, x, y]] of Object.entries(points))
       ],
       { cwd: dir },
     );
+    times.forEach((_, i) => fs.unlinkSync(path.join(dir, i + '.jpg')));
     console.log(
       id,
       times.length,

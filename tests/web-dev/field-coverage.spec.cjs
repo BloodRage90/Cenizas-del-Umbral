@@ -73,7 +73,15 @@ async function start(page, encounter, fragile = false, hero, books = false) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await page.locator(books ? '#books-pixel-link' : '#consolidated-link').click();
+  await page
+    .locator(
+      books
+        ? process.env.AV21 === 'B'
+          ? '#vertical-link'
+          : '#books-pixel-link'
+        : '#consolidated-link',
+    )
+    .click();
   await page.evaluate(
     ({ key, e, field, fragile, hero }) => {
       const flags = {
