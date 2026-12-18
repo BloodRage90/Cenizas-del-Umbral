@@ -102,6 +102,37 @@ async function pack({ name, src, x, y, pivot, unit }) {
         (b - a + 1) * scale,
       );
     }
+  if (boss) {
+    // Paint from the extinguished ceramic socket (cell 9) over each active
+    // pose, so an isolated focus stays dark during the next attack.
+    const expanded = document.createElement('canvas');
+    expanded.width = canvas.width;
+    expanded.height = height * 7;
+    const out = expanded.getContext('2d');
+    out.drawImage(canvas, 0, 0);
+    out.drawImage(canvas, 0, 0, canvas.width, 3 * height, 0, 4 * height, canvas.width, 3 * height);
+    const sockets = [
+      [142, 89],
+      [136, 91],
+      [139, 92],
+      [129, 73],
+      [94, 83],
+      [134, 96],
+      [140, 111],
+      [134, 63],
+      [145, 66],
+    ];
+    sockets.forEach(([x, y], i) => {
+      out.save();
+      out.translate((i % 3) * width + x, (4 + Math.floor(i / 3)) * height + y);
+      out.beginPath();
+      out.ellipse(0, 0, 13, 16, -0.3, 0, 2 * Math.PI);
+      out.clip();
+      out.drawImage(canvas, -139, -(3 * height + 91));
+      out.restore();
+    });
+    return [expanded.toDataURL('image/webp', 0.97).split(',')[1], bounds];
+  }
   return [canvas.toDataURL('image/webp', 0.97).split(',')[1], bounds];
 }
 (async () => {
@@ -110,6 +141,7 @@ async function pack({ name, src, x, y, pivot, unit }) {
     const page = await browser.newPage();
     fs.mkdirSync('dist/atelier', { recursive: true });
     for (const [name, grid] of Object.entries(sheets)) {
+      if (process.argv[2] && name !== process.argv[2]) continue;
       const src =
         'data:image/png;base64,' +
         fs.readFileSync('art/atelier/' + name + '.png').toString('base64');

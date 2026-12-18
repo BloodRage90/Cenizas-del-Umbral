@@ -61,7 +61,7 @@
     s.setFlipX(!right)
       .setOrigin(0.5, 168 / 180)
       .setDisplaySize(160, 120)
-      .setFrame(index);
+      .setFrame(isolated === 1 && index < 9 ? index + 12 : index);
   }
   // Masks trace the painted posts in the existing maps at native resolution.
   const lamps = {

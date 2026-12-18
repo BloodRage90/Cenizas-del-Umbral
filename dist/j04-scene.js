@@ -914,7 +914,7 @@
           const first=battle.s.j04Foci.length===1;
           const side=actors.enemy.flipX?-1:1;
           flare.setDepth(actors.enemy.y+1).lineStyle(3,first?0xffbd58:0x51e8d8,.92)
-            .strokeCircle(actors.enemy.x+side*(first?14:39),actors.enemy.y-(first?45:61),reduced?12:7+(age-marks.contact)/12);
+            .strokeCircle(actors.enemy.x+side*(first?16:33),actors.enemy.y-(first?66:62),reduced?12:7+(age-marks.contact)/12);
         }
         if (cue !== action.id) {
           cue = action.id;
