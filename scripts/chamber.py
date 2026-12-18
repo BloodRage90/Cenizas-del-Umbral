@@ -1,5 +1,5 @@
 """Run from root with Python, mido, scipy, numpy, sfizz_render 1.2.3 and FFmpeg.
-Usage: chamber.py CACHE fetch|test|elara|battle|j04. Only the mix ships.
+Usage: chamber.py CACHE fetch|test|elara|battle|j04|intro|plaza|bosque|custodian. Only the mix ships.
 """
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +14,9 @@ from scipy.signal import butter, sosfilt, oaconvolve
 REV = '440300901dfe9275fd84e0b7763af1f8443ae62e'
 REPO = 'sgossner/VSCO-2-CE'
 BANK = {
+ 'harp':('Strings/Harp/KSHarp_{}_mf','D2 F2 A2 C3 E3 G3 B3 D4 F4 A4 C5','1'),
+ 'flute':('Woodwinds/Flute/susvib/LDFlute_susvib_{}_v{}_1','C3 E3 A3 C4 E4 A4','1'),
+ 'trombone':('Brass/Tenor Trombone/sus/tenortbn_sus_{}_v{}_1','F1 A#1 D2 F2 C3 D#3 F3','23'),
  'cello':('Strings/Cello Section/susvib/susvib_{}_v{}_1','F2 A2 C3 E3 G3 B3 D4','13'),
  'violins':('Strings/Violin Section/susVib/VlnEns_susVib_{}_v{}','A2 D3 F#3 A3 C4 E4 G4','12'),
  'viola':('Strings/Viola Section/susvib/ViolaEns_susvib_{}_v{}_1','C2 E2 G2 B2 D3 F3 A3','2'),
@@ -69,9 +72,11 @@ def key(label):
 
 def sfz(name):
     regions=[]
-    notes=sorted(set(key(n) for n,*_ in files(name)))
+    # The harp labels middle C as C4, unlike the ensemble patches.
+    def midi(n):return key(n)-(12 if name=='harp' else 0)
+    notes=sorted(set(midi(n) for n,*_ in files(name)))
     for n,v,_,path in files(name):
-        root=key(n)
+        root=midi(n)
         i=notes.index(root)
         lo=(notes[i-1]+root)//2+1 if i else 0
         hi=(notes[i+1]+root)//2 if i<len(notes)-1 else 127
@@ -83,7 +88,7 @@ def sfz(name):
         # Match the body of each recording and leave room for transients.
         peak=np.max(abs(a.astype(float)))/2**(8*a.itemsize-1)
         gain=-13-20*math.log10(peak)
-        short=name in ('short','spic','marc','pizz','timp','drum')
+        short=name in ('short','spic','marc','pizz','timp','drum','harp')
         regions.append(f'<region> lokey={lo} hikey={hi} pitch_keycenter={root} {gate} '
                        f'volume={gain:.2f} ampeg_attack={.001 if short else .016} '
                        f'ampeg_release={.24 if short else .19} sample={path.name}')
@@ -91,7 +96,7 @@ def sfz(name):
 
 def arrange(song):
     src=mido.MidiFile('art/audio-18/'+song+'.mid')
-    bpm,beats={'battle':(144,4),'elara':(74,4),'j04':(126,5)}[song]
+    bpm,beats={'intro':(78,4),'plaza':(94,3),'bosque':(68,4),'custodian':(108,3),'battle':(144,4),'elara':(74,4),'j04':(126,5)}[song]
     beat=60/bpm
     bar=beats*beat
     rng=random.Random(song)
@@ -117,6 +122,50 @@ def arrange(song):
             section=b//8
             cadence=b%4==3
             quiet=section==2
+            if song in ('intro','plaza','bosque','custodian'):
+                # Keep the written voice. Answer only at a phrase boundary or in the middle section.
+                walk=song in ('plaza','bosque')
+                sentinel=song=='custodian'
+                lift=(0,6,-8,9,0,-3,7)[section]
+                accent=lift+(4 if not off else -2)
+                if ch==0:
+                    lead={'intro':'oboe','plaza':'reed','bosque':'flute','custodian':'trombone'}[song]
+                    if quiet:lead='cello' if song=='intro' else 'viola' if walk else 'horn'
+                    if song=='bosque' and n<60:lead='reed'
+                    octave=-12 if lead=='trombone' else 0
+                    play(lead,t,d*(.92 if cadence else 1.04),n+octave,v+accent+3)
+                    if sentinel and (not off or section in (3,6)):
+                        play('marc' if d<beat*.55 else 'horn',t+.014,d*.91,n,v+accent-4)
+                    if song=='intro' and section in (1,3):
+                        play('violins',t+.057,d*.97,n,v-16)
+                elif ch==1:
+                    if cadence or quiet or (section==3 and b%2):
+                        play('oboe' if walk else 'violins',t+.043,d*.95,n,v-12+lift)
+                elif ch==2:
+                    if sentinel:
+                        if e in (0,2,3,5) and not quiet:play('spic',t,d*.93,n-12,v+12)
+                    elif not cadence and not quiet:
+                        beats_to_keep={'intro':(0,2,3,5,7),'plaza':(0,2,4),'bosque':(1,5)}
+                        if e in beats_to_keep[song]:
+                            pluck=song=='plaza' and e in (2,4)
+                            play('pizz' if pluck else 'harp',t+.02,beat*.68 if pluck else beat*1.9,n-12 if pluck else n,v+lift)
+                elif ch==3:
+                    if not (walk and b%4 in (1,3)):
+                        if off==0:play('cello',t,d*.97,n-12 if sentinel else n,v+accent-5)
+                        elif off<9:play('viola',t+.042,d*.94,n,v+lift-5)
+                        elif not quiet and (not walk or section in (1,3)):
+                            play('violins',t+.084,d*.89,n,v+lift-10)
+                elif ch==4:
+                    if off==0 and not (quiet and b%2):
+                        play('bass',t,d*(.75 if walk else 1.12),n,v+lift-7)
+                    elif sentinel and not quiet:play('spic',t,d,n,v+2)
+                elif sentinel:
+                    if not off or cadence:play('timp',t,.55,n,v+accent)
+                    if not off and b%2==0:play('drum',t,1.06,36,v-7)
+                    if not off and b%8==7:
+                        for j in range(3):play('timp',t+bar-beat+j*beat/3,.15,n,48+j*12)
+                elif not quiet:play('timp',t,.76,n,v-15)
+                continue
             if ch<2:
                 melody=(ch==1)==quiet
                 if not melody and not (cadence or section in (2,3,5)):continue
@@ -170,7 +219,8 @@ def render(song,test):
     frames=round(duration*RATE)
     mix=np.zeros((frames,2),np.float32)
     # Timbre, seating, and room depth are independent.
-    seats={'cello':(.93,.24),'viola':(.43,.12),'violins':(.91,-.42),
+    seats={'harp':(.66,-.48),'flute':(.87,.05),'trombone':(.85,.28),
+           'cello':(.93,.24),'viola':(.43,.12),'violins':(.91,-.42),
            'bass':(.95,.15),'pizz':(.63,-.26),'spic':(.82,.31),
            'short':(.69,-.39),'horn':(.59,-.15),'marc':(.39,-.17),
            'oboe':(.74,.24),'reed':(.86,-.08),'timp':(1.25,.23),'drum':(1.32,-.09)}
@@ -200,7 +250,7 @@ def render(song,test):
             volume,pan=seats[name]
             x=x.astype('f')/32768
             # Long bows swell across the bar. Short gestures retain their attacks.
-            if name in ('cello','violins','viola','bass','horn','oboe','reed'):
+            if name in ('cello','violins','viola','bass','horn','oboe','reed','trombone','flute'):
                 phase=np.arange(len(x),dtype='f')/(RATE*bar)
                 x*=(.83-.13*np.cos(2*np.pi*phase)-.07*np.cos(np.pi*.5*phase))[:,None]
             if not test:x[:len(x)-frames]+=x[frames:]
@@ -217,8 +267,9 @@ def render(song,test):
     mix=np.tanh(mix/np.max(abs(mix))*1.13)
     if not test:mix[-128:]+=np.linspace(0,1,128)[:,None]*(mix[0]-mix[-1])
     out=cache/'trial.mp3' if test else Path('dist/music/symphony')/(song+'.mp3')
+    target={'plaza':-17,'bosque':-18,'intro':-16}.get(song,-15)
     subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(RATE),'-ac','2','-i','-',
-                    '-af','loudnorm=I=-15:TP=-2.5:LRA=13','-ar',str(RATE),'-b:a','160k',out],
+                    '-af',f'loudnorm=I={target}:TP=-2.5:LRA=13','-ar',str(RATE),'-b:a','160k',out],
                    input=mix.astype('<f4').tobytes(),check=True)
     print(out,duration)
 
