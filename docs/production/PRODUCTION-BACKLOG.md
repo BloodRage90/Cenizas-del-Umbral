@@ -1,5 +1,15 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.2.2
+
+[Muestra 4790d5b y método de revisión](BLOQUE-18-A-2-2.md). Mantener abiertos los pendientes anteriores fuera de este corte.
+
+| Área | Evidencia | Decisión pendiente |
+|---|---|---|
+| Arte y movimiento | Cinco figuras en la plaza, el puente, J04 y escenas. Capturas de preparación, contacto y retorno. | Valorar siluetas, armas espejadas, apoyos, oclusión y lectura del papel sobre la fuente. El Custodio conserva el arte anterior. |
+| Música | Cuatro orquestaciones nuevas y tres conservadas. Comparación de 33 s por tema. | Aceptar las mezclas y comprobar altavoces físicos. |
+| Plataforma | Chromium con Canvas, escritorio y emulación móvil, guardado común de cuatro modalidades. | Pendientes mando y teléfono físicos, rendimiento de GPU y juicio humano. Sin despliegue. |
+
 ## Revisión 18.A.2.1
 
 [Alcance, pruebas y reservas](BLOQUE-18-A-2-1.md) · Muestra acotada sobre 18.A.2. Se mantienen los pendientes de campaña y dispositivos de los bloques anteriores.

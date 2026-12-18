@@ -1,6 +1,8 @@
-# Continuidad · entrega 18.A.2.1
+# Continuidad · entrega 18.A.2.2
 
 ## Estado recuperable
+
+- **18.A.2.2 · revisión de Dirección Creativa** en [la rama de integración](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-2-integracion-artistica). Base 7f78399, juego y comparador B en 4790d5b, receta en d9a49b4. [Informe, límites y reproducción](production/BLOQUE-18-A-2-2.md). El selector local comparte la partida de Libros. No se ha promovido la muestra a ningún servicio. Detener producción en este bloque.
 
 - **18.A.2.1 · muestra para decisión** en [feature/bloque-18-a-2-1-artistic-coherence](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-1-artistic-coherence). Base `af2ec9712934d6e873b5e454a455c3c49ea6e878`, juego y tomas B `ae8bd92873d1c09d90e14b9a2a666bab7e30ca9a`. [Inventario, reproducción, evaluación y validación](production/BLOQUE-18-A-2-1.md). Consultar el cierre con `git log -1 --format=%H -- docs/CONTINUIDAD.md`.
 - Para revisión local ejecutar `node scripts/build-vertical.cjs SALIDA` en una ruta nueva. Seleccionar «18.A.2.1 · Muestra de Cael y Elara» y Orquesta 18.A.2.1. Comparten guardado las tres entradas de Libros. Sin despliegue. Producción detenida hasta decisión sobre las cinco figuras, C01–C03 y los tres másteres.
