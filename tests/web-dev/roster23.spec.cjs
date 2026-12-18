@@ -173,6 +173,12 @@ if (process.env.AV23 && dir)
         quality: 96,
         scale: 'css',
       });
+      if (id === 'far') {
+        await p.locator('#bag').click();
+        await expect(p.locator('#paper-title')).toHaveText('Personaje y mochila');
+        await expect(p.locator('#paper-content')).toContainText('Orden de entrega al monasterio');
+        await p.locator('[data-close="paper"]').click();
+      }
     }
     expect(errors).toEqual([]);
   });

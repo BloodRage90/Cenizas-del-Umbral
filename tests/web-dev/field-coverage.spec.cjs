@@ -437,11 +437,6 @@ for (const books of [false, true])
             : e;
           const { panel, errors } = await start(page, scenario, false, heroes.slash, books);
           await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
-          if (books && !partial && process.env.AV23 && process.env.AV18_CAST)
-            await page.screenshot({
-              path: process.env.AV18_CAST + '/fight-' + e.id + '.png',
-              scale: 'css',
-            });
           for (let i = 0; i < 340; i++) {
             const input = await panel.evaluate((root, partial) => {
               const age = root.querySelector('progress').value;
@@ -565,6 +560,39 @@ if (process.env.AV23) {
           path: process.env.AV18_CAST + '/fresno-' + party.join('-') + '.jpg',
           quality: 96,
         });
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+// Observe the party after the camera (690 ms) and entrance (740 ms) settle,
+// independently of the perfect-block window in the reaction test.
+if (process.env.AV23 && process.env.AV18_CAST) {
+  for (const e of [...field, chest, ...fixed, nudo].filter(inBooks)) {
+    test('18.A.2.3 · formación estable · ' + e.id, async ({ page }) => {
+      await page.clock.install();
+      const { errors } = await start(
+        page,
+        {
+          ...e,
+          setup: {
+            ...e.setup,
+            croquis: true,
+            gateIntro: true,
+            valdaraCopyDeposited: true,
+            ...(e === nudo ? { supplies: true } : {}),
+          },
+        },
+        false,
+        heroes.slash,
+        true,
+      );
+      await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
+      await page.clock.runFor(1160);
+      await page.screenshot({
+        path: process.env.AV18_CAST + '/fight-' + e.id + '.png',
+        scale: 'css',
+      });
       expect(errors).toEqual([]);
     });
   }

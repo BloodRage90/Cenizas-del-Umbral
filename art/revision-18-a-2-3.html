@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cenizas del Umbral · Reparto</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1920px;
+      padding: clamp(12px, 2vw, 34px);
+      color: #f3ead5;
+      background: radial-gradient(ellipse at 28% 0, #19312e, #0b1415 56%);
+      min-height: 100vh;
+      font: 15px/1.5 system-ui;
+    }
+    header,
+    nav,
+    .line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #94794e;
+      padding-bottom: 17px;
+    }
+    h1,
+    h2 {
+      margin: 0;
+      font: normal clamp(28px, 3.2vw, 48px)/1.15 Georgia;
+    }
+    h2 {
+      font-size: 24px;
+      margin: 24px 0 6px;
+    }
+    small,
+    figcaption {
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #daba7a;
+      font-size: 12px;
+    }
+    button,
+    select,
+    a {
+      color: inherit;
+      font: inherit;
+      border: 1px solid #53685f;
+      background: #162927;
+      border-radius: 6px;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 9px 14px;
+      text-decoration: none;
+    }
+    button:hover,
+    button[aria-pressed='true'],
+    a:hover {
+      color: #142420;
+      background: #efce8b;
+      border-color: #efce8b;
+    }
+    nav {
+      margin: 18px 0 10px;
+    }
+    select {
+      max-width: 100%;
+      flex: 1 1 225px;
+    }
+    p {
+      color: #bdcdc4;
+      max-width: 1020px;
+      margin: 10px 0 18px;
+    }
+    #views {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    #views.single {
+      grid-template-columns: 1fr;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    figcaption {
+      padding: 6px 0;
+    }
+    img,
+    video {
+      width: 100%;
+      display: block;
+      background: #050908;
+    }
+    figure a {
+      padding: 0;
+      display: block;
+      overflow: hidden;
+    }
+    #views.phone img {
+      width: min(100%, 390px);
+      margin: auto;
+    }
+    #views.phone a {
+      background: #081010;
+    }
+    #sheet {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
+      gap: 2px;
+      margin-top: 14px;
+    }
+    article {
+      display: flex;
+      flex-flow: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 185px;
+      background: linear-gradient(#273539, #465250 83%, #1a2826 83%);
+      padding-bottom: 5px;
+      overflow: hidden;
+    }
+    article div {
+      flex-shrink: 0;
+      background-repeat: no-repeat;
+    }
+    article span {
+      font-size: 14px;
+    }
+    footer {
+      border-top: 1px solid #53685f;
+      margin-top: 28px;
+      padding-top: 12px;
+      font-size: 13px;
+      color: #bdcdc4;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 730px) {
+      #views {
+        grid-template-columns: 1fr;
+      }
+      button {
+        padding: 8px;
+      }
+      #sheet {
+        grid-template-columns: repeat(auto-fit, minmax(218px, 1fr));
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>Libros I y II &nbsp; / &nbsp; 18.A.2.3</small>
+      <h1>Cenizas del Umbral</h1>
+    </div>
+    <div class="line">
+      <button id="shots" aria-pressed="true">Comparar</button
+      ><button id="design" aria-pressed="false">Hoja de reparto</button>
+    </div>
+  </header>
+  <main id="main">
+    <nav>
+      <select aria-label="Colección" id="group"></select
+      ><select aria-label="Escena" id="choice"></select>
+      <button id="prev" aria-label="Anterior">←</button
+      ><button id="next" aria-label="Siguiente">→</button> <button data-side="A">A</button
+      ><button data-side="AB" aria-pressed="true">A y B</button><button data-side="B">B</button>
+    </nav>
+    <div class="line" id="transport">
+      <button id="play">Reproducir ambas</button><button id="stop">Pausar</button
+      ><button id="align">Alinear escenas</button
+      ><label
+        >Escuchar
+        <select id="listen">
+          <option>B</option>
+          <option>A</option>
+        </select></label
+      >
+    </div>
+    <p id="note"></p>
+    <div id="views"></div>
+  </main>
+  <section id="cast" hidden>
+    <h2>Figuras a escala</h2>
+    <p>
+      Primer fotograma del atlas en la edición B. Un píxel de mundo por píxel CSS a la altura de
+      referencia, antes del zoom de cámara. La perspectiva varía con la posición del pie. Iria y
+      Ordan aparecen también en las formaciones del fresno.
+    </p>
+    <div id="sheet"></div>
+  </section>
+  <footer>
+    Tomas preparadas en Chromium · A 4790d5b · B c593446 · Las capturas proceden del juego. Las
+    rutas nuevas hasta B06 se documentan por separado. Las acciones por tiempo pueden diferir entre
+    vídeos. Las siete mezclas siguen en el juego.
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const heroes = 'Cael Eiren Soren Kaira Vesper Nimra'.split(' ');
+    const foes = [
+      'mill-river',
+      'mill-wheel',
+      'lindero-raices',
+      'lindero-campana',
+      'molino-ember-wolf',
+      'bosque-marsh-hag',
+      'bosque-willow-spirit',
+      'molino-redcap-miner',
+      'embarcadero-drowned-knight',
+      'taller-fungal-brute',
+      'taller-clockwork-raven',
+      'criptas-glass-serpent',
+      'chest-guardian',
+      'echo',
+      'custodian',
+      'j04',
+    ];
+    const names = [
+      'Náyade',
+      'Diablillo',
+      'Trasgo',
+      'Sombra de espejo',
+      'Lobo de brasas',
+      'Bruja del pantano',
+      'Espíritu del sauce',
+      'Minero capirrojo',
+      'Caballero ahogado',
+      'Bruto de hongos',
+      'Cuervo de engranajes',
+      'Serpiente de vidrio',
+      'Centinela',
+      'Eco de ceniza',
+      'Custodio',
+      'Nudo',
+    ];
+    const groups = {
+      Secuencias: [
+        ['valdara', 'Valdara · marcha'],
+        ['j04', 'J04 · Nudo'],
+        ['j01', 'J01 · Custodio'],
+        ['c01', 'C01 · Prólogo'],
+        ['c02', 'C02 · La copia'],
+        ['c03', 'C03 · La orden'],
+      ],
+      'Cámara y profundidad': [
+        ['valdara', 'Valdara'],
+        ['elara', 'Elara y el puente'],
+        ['j04', 'Dos focos'],
+        ['focus', 'Primer foco aislado'],
+        ['span', 'Puente'],
+        ['post', 'Farol'],
+        ['flora', 'Vegetación'],
+        ['near', 'Delante de Maela'],
+        ['far', 'Detrás de Maela'],
+      ],
+      'Vistas y diálogo': [
+        ['elara-mobile', 'Diálogo vertical'],
+        ['margen-mobile', 'Margen del río'],
+        ['j04-mobile', 'Combate vertical'],
+        ['valdara-mobile', 'Plaza vertical'],
+        ...[1280, 844, 667, 390].map((w) => ['dialog-' + w, 'Diálogo · ' + w + ' px']),
+      ],
+      Habitantes: [
+        ['depot', 'Depósito'],
+        ['forge', 'Ordan y Tessa'],
+        ['watch', 'Guardia de la Vigilia'],
+        ['ranger', 'Iria'],
+        ['bren', 'Bren'],
+        ['tovin', 'Tovin'],
+        ['driver', 'Arriero'],
+        ['witness', 'Vecina'],
+        ['man', 'Segundo testigo'],
+        ['flora', 'Nilo y Maela'],
+      ],
+      Protagonistas: heroes.flatMap((h) =>
+        ['carga', 'contacto', 'retorno'].map((p) => [h + '-' + p, h + ' · ' + p]),
+      ),
+      Encuentros: foes.map((n, i) => ['fight-' + n, names[i]]),
+      'Fresno · grupos': ['elara', 'ordan', 'iria', 'elara-ordan', 'elara-iria', 'ordan-iria'].map(
+        (n) => ['fresno-' + n, 'Eco · ' + n.replace('-', ' + ')],
+      ),
+    };
+    let side = 'AB',
+      videos = [];
+    for (const n of Object.keys(groups)) $('group').add(new Option(n, n));
+    function populate() {
+      $('choice').replaceChildren();
+      for (const [id, name] of groups[$('group').value]) $('choice').add(new Option(name, id));
+      render();
+    }
+    function render() {
+      videos.forEach((v) => v.pause());
+      videos = [];
+      const id = $('choice').value,
+        video = $('group').selectedIndex === 0;
+      $('views').className =
+        (side.length === 1 ? 'single ' : '') + (/mobile|390/.test(id) ? 'phone' : '');
+      $('views').replaceChildren();
+      $('transport').hidden = !video;
+      $('note').textContent = video
+        ? id === 'c01'
+          ? 'B incluye los 28 s iniciales comunes. Pulsa «Alinear escenas» para comparar la actuación posterior.'
+          : id === 'c02'
+            ? 'Observa el paso del documento hacia los 5 s y la senda de salida a los 12 s.'
+            : id === 'c03'
+              ? 'Observa la recogida de la orden y la mirada hacia la tapia en el último plano.'
+              : 'Controles independientes o reproducción conjunta. La pista se elige en «Escuchar».'
+        : 'Abre una captura para verla a resolución nativa. Los combates y las poses usan estados preparados y reloj de prueba.';
+      for (const label of side) {
+        const fig = document.createElement('figure'),
+          cap = document.createElement('figcaption');
+        cap.textContent = label + (label === 'A' ? ' · 18.A.2.2' : ' · 18.A.2.3');
+        fig.append(cap);
+        const media = document.createElement(video ? 'video' : 'img');
+        media.src = label + '/' + id + (video ? '.mp4' : '.jpg');
+        if (video) {
+          media.controls = true;
+          media.playsInline = true;
+          media.preload = 'metadata';
+          videos.push(media);
+          fig.append(media);
+        } else {
+          media.alt = label + ' · ' + $('choice').selectedOptions[0].text;
+          const a = document.createElement('a');
+          a.href = media.src;
+          a.target = '_blank';
+          a.append(media);
+          fig.append(a);
+        }
+        $('views').append(fig);
+      }
+      sound();
+    }
+    function sound() {
+      videos.forEach((v, i) => (v.muted = side.length > 1 && side[i] !== $('listen').value));
+    }
+    $('listen').onchange = sound;
+    $('play').onclick = () => videos.forEach((v) => v.play());
+    $('stop').onclick = () => videos.forEach((v) => v.pause());
+    $('align').onclick = () =>
+      videos.forEach((v, i) => {
+        v.currentTime = $('choice').value === 'c01' && side[i] === 'B' ? 28 : 0;
+      });
+    $('group').onchange = populate;
+    $('choice').onchange = render;
+    for (const b of document.querySelectorAll('[data-side]'))
+      b.onclick = () => {
+        side = b.dataset.side;
+        for (const bt of document.querySelectorAll('[data-side]'))
+          bt.setAttribute('aria-pressed', bt === b);
+        render();
+      };
+    for (const [id, d] of [
+      ['prev', -1],
+      ['next', 1],
+    ])
+      $(id).onclick = () => {
+        const list = $('choice');
+        list.selectedIndex = (list.selectedIndex + d + list.length) % list.length;
+        render();
+      };
+    function sheet(show) {
+      $('stop').click();
+      $('main').hidden = show;
+      $('cast').hidden = !show;
+      $('shots').setAttribute('aria-pressed', !show);
+      $('design').setAttribute('aria-pressed', show);
+    }
+    $('shots').onclick = () => sheet(false);
+    $('design').onclick = () => sheet(true);
+    function tile(file, label, w, h, cols, rows, index = 0) {
+      const card = document.createElement('article'),
+        art = document.createElement('div'),
+        caption = document.createElement('span');
+      Object.assign(art.style, {
+        width: w + 'px',
+        height: h + 'px',
+        backgroundImage: 'url(Atlas/' + file + '.webp)',
+        backgroundSize: w * cols + 'px ' + h * rows + 'px',
+        backgroundPosition: -w * (index % cols) + 'px ' + -h * Math.floor(index / cols) + 'px',
+      });
+      caption.textContent = label;
+      card.append(art, caption);
+      $('sheet').append(card);
+    }
+    heroes.forEach((h, i) =>
+      tile(
+        h.toLowerCase(),
+        h,
+        [112, 110, 118, 114, 91, 87][i],
+        [112, 110, 118, 114, 91, 87][i],
+        4,
+        4,
+      ),
+    );
+    tile('elara', 'Elara', 106, 106, 4, 4);
+    tile('town', 'Maela', 102, 102, 5, 4);
+    tile('town', 'Nilo', 96, 96, 5, 4, 10);
+    [
+      'depot',
+      'ordan',
+      'guard',
+      'ranger',
+      'boatman',
+      'pilgrim',
+      'apprentice',
+      'witness',
+      'driver',
+      'neighbor',
+    ].forEach((id, i) => {
+      const size = [108, 94, 117, 111, 110, 107, 103, 101, 105, 104][i];
+      tile(
+        id,
+        [
+          'Depósito',
+          'Ordan',
+          'Guardia',
+          'Iria',
+          'Tovin',
+          'Bren',
+          'Tessa',
+          'Vecina',
+          'Arriero',
+          'Testigo',
+        ][i],
+        size,
+        size,
+        4,
+        1,
+      );
+    });
+    [
+      'river-wisp',
+      'candle-imp',
+      'thorn-goblin',
+      'mirror-shade',
+      'ember-wolf',
+      'marsh-hag',
+      'willow-spirit',
+      'redcap-miner',
+      'drowned-knight',
+      'fungal-brute',
+      'clockwork-raven',
+      'glass-serpent',
+      'sentinel',
+      'echo',
+      'custodian',
+      'nudo',
+      'whisper',
+    ].forEach((id, i) => {
+      const h = i === 14 ? 174 : [1, 2, 10].includes(i) ? 100 : 124;
+      if (id === 'nudo') tile(id, names[i], 216, 162, 3, 7);
+      else
+        tile(id, names[i] || 'Eco del fresno', (h * 176) / 152, h, 4, [14, 16].includes(i) ? 3 : 2);
+    });
+    populate();
+  </script>
+</html>
