@@ -42,7 +42,8 @@
   }
   const sourceForActor=(kind,character)=>kind==='elara'?'guard.webp':kind==='hero'?(window.CenizasHeroVisuals?.profile?.(character||{class:'Guerrero'})?.textureKey==='hero-mage'?'identity-mage-pixel.webp':'hero-vigilia.webp'):kind==='letter'?'scenes/intro-pixel-umbral.webp':null;
   function actorImg(kind,character){const src=sourceForActor(kind,character);if(!src)return '';return '<img class="c01-actor '+kind+'" src="'+src+'" alt="'+(kind==='elara'?'Elara':kind==='hero'?'Protagonista':'Registro de nombres')+'">';}
-  async function approvedFrames(character,withIria,prologue=false){
+  const vertical=window.CenizasWebDev?.isVertical?.()===true;
+  async function approvedFrames(character,withIria,prologue=false,copy=false){
     const visuals=window.CenizasHeroVisuals;
     let sources={};
     if(!prologue){
@@ -59,6 +60,11 @@
       if(actor)sources.hero={file:'../pixel/'+actor+'.png',grid:[8,4],row:0,column:0};
       sources.elara={file:'../pixel/elara.png',grid:[8,4],row:0,column:0};
     }
+    if(vertical){
+      if(character?.playableId==='guardia')sources.hero={file:'vertical/cael.png',grid:[8,4]};
+      sources.elara={file:'vertical/elara.png',grid:[8,4]};
+      if(copy)sources.maela={file:'vertical/maela.png',grid:[8,5]};
+    }
     if(withIria)sources.iria={file:'npc-atlas.webp',grid:[2,2],row:1,column:1};
     return Object.fromEntries(await Promise.all(Object.entries(sources).map(async ([kind,{file,grid,row,column}])=>{
       const image=new Image();
@@ -70,6 +76,22 @@
       frame.className='c01-actor '+kind;
       frame.setAttribute('aria-hidden','true');
       const ctx=frame.getContext('2d');
+      if(vertical&&grid[0]===8){
+        const poses=new Image();
+        if(kind==='elara'){
+          poses.src='vertical/elara-poses.png';
+          await poses.decode();
+        }
+        frame.perform=(direction,step,pose)=>{
+          ctx.clearRect(0,0,width,height);
+          ctx.save();
+          if(pose!==null&&kind==='elara'){ctx.translate(width,0);ctx.scale(-1,1);}
+          const sheet=pose!==null&&kind==='elara'?poses:image;
+          const band=pose===null?direction:kind==='maela'?4:6;
+          ctx.drawImage(sheet,(pose??step)*width,band*height,width,height,0,0,width,height);
+          ctx.restore();
+        };
+      }
       frame.face=shot=>{
         const facing=grid[0]!==8 ? row : shot==='trail' ? 3 : kind==='hero' ? 2 : 1;
         ctx.clearRect(0,0,width,height);
@@ -92,7 +114,7 @@
     if(active)return false;
     active=true;
     let frames={};
-    try{if(id!=='C01'||window.CenizasWebDev?.isBooksPixel?.())frames=await approvedFrames(character,id==='C03'&&withIria,id==='C01');}
+    try{if(id!=='C01'||window.CenizasWebDev?.isBooksPixel?.())frames=await approvedFrames(character,id==='C03'&&withIria,id==='C01',id==='C02');}
     catch(error){active=false;throw error;}
     const list=id==='C03'&&exterior?[
       {...beats.C03[0],eyebrow:'BOSQUE · MARGEN SEGURO',text:(defeated?'Entre las raíces queda ceniza inerte.':'Dejáis los focos atrás por el margen de piedra. El Nudo queda fuera de alcance.')+' La orden sigue seca.'},
@@ -112,13 +134,86 @@
     const legacySkip=root?.querySelector?.('#skip-intro');if(legacySkip)legacySkip.hidden=true;
     if(root){root.hidden=false;root.setAttribute('aria-hidden','false');root.dataset.cinematic=id;}
     const finish=async(value)=>{if(finished)return;finished=true;clearInterval(timer);document.removeEventListener('visibilitychange',syncSuspension);video?.pause();window.CenizasTelemetry?.cinematic(id,'complete');if(dialog.open)dialog.close();dialog.remove();if(legacySkip)legacySkip.hidden=false;if(root){root.hidden=true;root.setAttribute('aria-hidden','true');delete root.dataset.cinematic;}active=false;try{await onComplete(value);settle(value);}catch(error){reject(error);}};
-    const render=()=>{beatStarted=performance.now();const beat=list[index];if(list[index+1]?.kind!=='video'&&list[index+1]?.asset)nextImage.src=list[index+1].asset;scene.dataset.beat=String(index);scene.dataset.shot=beat.shot||'';if(id==='C03'&&exterior)window.CenizasSfx?.play(['water','page','stepStone','page'][index]);eyebrow.textContent=beat.eyebrow;title.textContent=beat.title;text.textContent=(hasOrder&&beat.orderText||beat.text)+(withIria&&beat.iriaText||'');if(caption)caption.textContent=text.textContent;bar.style.width='0%';actors.innerHTML=(beat.actors||[]).filter(kind=>!frames[kind]).map(kind=>actorImg(kind,character)).join('');for(const kind of beat.actors||[]){if(frames[kind]){frames[kind].face(beat.shot);actors.append(frames[kind]);}}if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C01'?beat.title:'';if(id==='C03'&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation='';}next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
+    // Movement and cues share the transport clock, including pause and resume.
+    let lastCue=-1;
+    function stage(ms){
+      const exchange=id==='C02'&&index===1;
+      const read=id==='C02'&&index===2||id==='C03'&&index===3&&exterior;
+      const gate=id==='C01'&&index===4;
+      const t=reduced?1900:ms;
+      const height=scene.clientHeight, width=scene.clientWidth;
+      const size=Math.min(height*.45, width*.28,190);
+      const center=width*.5;
+      for(const kind of ['hero','elara','maela']){
+        const actor=frames[kind];
+        if(!actor?.isConnected||!actor.perform)continue;
+        const guard=kind==='elara',hero=kind==='hero';
+        const entry=hero?380:0;
+        let facing=guard?1:2;
+        let x=center+(guard?1:-1)*size*.63, y=0;
+        let pose=null, step=0;
+        const travel=(start,direction,length=12)=>{
+          const phase=Math.min(length,Math.max(0,(t-start)/106));
+          step=!reduced&&phase>0&&phase<length?Math.floor(phase)%6+2:0;
+          facing=direction;
+          const remaining=(length-phase)*size*8/112;
+          if(direction===3)y=-remaining*.42;
+          else x+=direction===1?remaining:-remaining;
+        };
+        if(exchange){
+          x=center+(guard?1:-1)*size*.247;
+          if(guard&&t<1030)travel(0,1,9);
+          else{
+            // The document leaves one hand on the frame the other takes it.
+            const f=Math.floor((t-1030)/160);
+            pose=guard?Math.max(0,Math.min(7,f)):Math.max(0,Math.min(4,f-4));
+          }
+        }else if(read){
+          if(guard)pose=Math.min(7,Math.floor(t/395));
+        }else if(id==='C01'){
+          x=center+size*.55;
+          if(index===1)travel(120,1);
+          if(index===2)facing=t<910?1:0;
+          if(gate){
+            if(t<1150)facing=3;
+            else travel(1150,2,9);
+          }
+          if(index===5)facing=t<1650?0:3;
+        }else if(id==='C03'&&index===1){
+          if(guard){
+            if(t<930)facing=3;
+            else travel(930,1,8);
+          }
+        }else if(id==='C03'&&index===2||id==='C02'&&index===3){
+          travel(460+entry,3);
+          y+=size*.36;
+        }else {travel(160+entry,1,9);if(hero&&t>1900)facing=2;}
+        const tall=actor.width===160;
+        Object.assign(actor.style,{left:x+'px',right:'auto',transform:'translateX(-50%)',
+          bottom:(height*(id==='C01'?(width<650?.46:.33):.21)+y)+'px',
+          width:size*actor.width/actor.height+'px',height:size+'px'});
+        actor.perform(facing,step||(!reduced&&t%3200>2400?1:0),tall?pose:null);
+      }
+      const cue=exchange?1890:read?840:gate?1180:520;
+      if(!reduced&&!(id==='C01'&&[2,5].includes(index))&&lastCue!==index&&ms>=cue){
+        lastCue=index;
+        window.CenizasSfx?.play(exchange||read||index===3?'page':gate?'stepStone':id==='C03'?'stepGrass':'stepStone');
+      }
+    }
+    const render=()=>{beatStarted=performance.now();const beat=list[index];if(list[index+1]?.kind!=='video'&&list[index+1]?.asset)nextImage.src=list[index+1].asset;scene.dataset.beat=String(index);scene.dataset.shot=beat.shot||'';if(id==='C03'&&exterior)window.CenizasSfx?.play(['water','page','stepStone','page'][index]);eyebrow.textContent=beat.eyebrow;title.textContent=beat.title;text.textContent=(hasOrder&&beat.orderText||beat.text)+(withIria&&beat.iriaText||'');if(caption)caption.textContent=text.textContent;bar.style.width='0%';lastCue=-1;
+      const cast=vertical&&id==='C02'&&index===1?['maela','elara']:vertical&&id==='C02'&&index===2?['elara']:beat.actors||[];
+      actors.innerHTML=cast.filter(kind=>!frames[kind]).map(kind=>actorImg(kind,character)).join('');for(const kind of cast){if(frames[kind]){frames[kind].face(beat.shot);actors.append(frames[kind]);}}if(vertical&&beat.kind!=='video')stage(0);
+      if(video){video.pause();video.remove();video=null;}if(beat.kind==='video'){video=document.createElement('video');video.className='c01-scene-bg';video.setAttribute('playsinline','');video.muted=true;video.preload='metadata';video.width=1280;video.height=720;video.poster='scenes/intro-pixel-plaza.webp';video.innerHTML='<source src="intro.mp4" type="video/mp4"><track kind="captions" srclang="es" src="prologue-captions.vtt" default>';scene.insertBefore(video,scene.firstChild);bg.hidden=true;video.onended=()=>{next.disabled=false;next.textContent='Continuar';};video.play().catch(()=>{});}else{bg.hidden=false;bg.src=beat.asset;bg.alt=id==='C01'?beat.title:'';if(vertical&&id!=='C03'&&!reduced){
+        bg.style.transformOrigin=index===1?'55% 62%':'64% 58%';
+        bg.style.animation='c03-pan 7s ease-out both';
+      }
+      if((vertical||id==='C03')&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation=vertical&&id!=='C03'?'c03-pan 7s ease-out both':'';}next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
     const nextBeat=()=>{if(video&&!video.ended&&!reduced)return;if(index>=list.length-1){finish(true);return;}index++;render();};
     function syncSuspension(){
-      const suspended=paused||(id==='C03'&&document.hidden),now=performance.now();
+      const suspended=paused||((vertical||id==='C03')&&document.hidden),now=performance.now();
       if(suspended&&suspendedAt===null)suspendedAt=now;
       if(!suspended&&suspendedAt!==null){beatStarted+=now-suspendedAt;suspendedAt=null;}
-      scene.dataset.paused=String(suspended);
+      scene.dataset.paused=String(suspended);if(vertical)bg.style.animationPlayState=suspended?'paused':'running';
     }
     function togglePause(){
       paused=!paused;syncSuspension();
@@ -132,14 +227,12 @@
       }catch{return [false,false,false];}
     }
     let previousButtons=id==='C03'?gamepadButtons():[];
-    if(id==='C03')document.addEventListener('visibilitychange',syncSuspension);
+    if(vertical||id==='C03')document.addEventListener('visibilitychange',syncSuspension);
     volume.value=String(window.CenizasMusic?.getVolume?.()??.7);
     next.onclick=nextBeat;skip.textContent=id==='C01'?'Continuar al creador':'Saltar escena';skip.onclick=()=>finish(false);pause.onclick=togglePause;volume.oninput=()=>{const level=Number(volume.value);window.CenizasMusic?.volume?.(level);};dialog.querySelector('[data-close-c01]').onclick=()=>finish(false);
     const onKey=e=>{if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&!(id!=='C01'&&e.key!=='ArrowRight'&&e.target.tagName==='BUTTON')){e.preventDefault();if(!next.disabled)nextBeat();}};window.addEventListener('keydown',onKey);
     const finishCleanup=finish;dialog.addEventListener('close',()=>{window.removeEventListener('keydown',onKey);if(!finished)finishCleanup(false);});dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
     dialog.showModal();(id==='C01'?skip:next).focus();window.CenizasTelemetry?.cinematic(id,'start');if(id==='C01')window.CenizasMusic?.enable?.();if(id!=='C03')window.CenizasMusic?.set(id==='C01'?'intro':'plaza',false,id==='C02'?'elara':undefined);render();
-    /* Non-video beats use authored camera motion only; actor sprites stay still
-     * until approved animation assets exist. A click/keyboard still advances. */
     timer=setInterval(()=>{
       if(finished)return;
       if(id==='C03'){
@@ -153,10 +246,11 @@
       }
       if(suspendedAt!==null)return;
       const beat=list[index],elapsed=performance.now()-beatStarted;
+      if(vertical&&beat.kind!=='video')stage(elapsed);
       const duration=Math.max(3500,(beat.seconds||8)*1000);
       bar.style.width=Math.min(100,elapsed/duration*100)+'%';
       if(beat.kind!=='video'&&elapsed>=duration&&!reduced){if(id==='C03')nextBeat();else next.disabled=false;}
-    },120);
+    },vertical?50:120);
     return completion;
   }
   function playC01(options={}){const root=$('intro-cinema');return play('C01',{...options,root});}
