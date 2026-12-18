@@ -228,9 +228,11 @@
         if(painted&&actor.width===128){
           step=step?[1,2,3,0][(step-2)%4]:0;
           if(exchange){
-            x+=(guard?1:-1)*size*.089;
+            // The receiving palm is lower than the paper in the original drawings.
+            x+=(guard?1:-1)*size*.056;
+            y+=size*(guard?-.051:.034);
             if(!guard)pose=t<1350?4:t<1890?8:9;
-            else if(t>=1030)pose=t<1290?0:t<1510?1:t<1890?2:3;
+            else if(t>=1030)pose=t<1290?0:t<1410?1:t<1890?2:t<2460?3:null;
           }else if(read){
             if(guard)pose=id==='C02'?(t<2100?0:1):t<560?4:t<980?5:t<1620?1:t<2220?6:7;
             if(hero&&t>1670)facing=3;
