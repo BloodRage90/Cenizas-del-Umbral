@@ -50,6 +50,7 @@
       <path fill="#e1a357" d="M39 23l3 7-3 6-3-6z"/>
     </svg>`;
     const src=sourceForActor(kind,character);if(!src)return '';return '<img class="c01-actor '+kind+'" src="'+src+'" alt="'+(kind==='elara'?'Elara':kind==='hero'?'Protagonista':'Registro de nombres')+'">';}
+  const roster=window.CenizasWebDev?.isRoster?.()===true;
   const painted=window.CenizasWebDev?.isPainted?.()===true;
   const vertical=window.CenizasWebDev?.isVertical?.()===true;
   async function approvedFrames(character,withIria,prologue=false,copy=false){
@@ -80,6 +81,12 @@
       if(copy)sources.maela={file:'atelier/town.webp',grid:[5,4]};
     }
     if(withIria)sources.iria={file:'npc-atlas.webp',grid:[2,2],row:1,column:1};
+    const heroId=({guardia:'cael',explorador:'eiren',tejedor:'soren',berserker:'kaira',sombra:'vesper',arcanista:'nimra'})[character?.playableId]||'cael';
+    if(roster){
+      sources.hero={file:'roster/'+heroId+'.webp',grid:[4,4]};
+      sources.elara={file:'roster/elara.webp',grid:[4,4]};
+      if(withIria)sources.iria={file:'roster/ranger.webp',grid:[4,1]};
+    }
     return Object.fromEntries(await Promise.all(Object.entries(sources).map(async ([kind,{file,grid,row,column}])=>{
       const image=new Image();
       image.src=file;
@@ -90,18 +97,19 @@
       frame.className='c01-actor '+kind;
       frame.setAttribute('aria-hidden','true');
       const ctx=frame.getContext('2d');
-      if(painted&&file.startsWith('atelier/')){
+      const illustrated=painted&&(file.startsWith('atelier/')||file.startsWith('roster/'));
+      if(illustrated){
         const letters=new Image();
         if(kind==='elara'&&!prologue){
           letters.src='atelier/letter.webp';
           await letters.decode();
         }
-        const name=kind==='hero'?'cael':kind;
+        const name=kind==='hero'?heroId:kind==='iria'?'ranger':kind;
         frame.perform=(direction,step,pose)=>{
           const index=pose??window.CenizasAtelier.cell(name,direction,step);
           ctx.clearRect(0,0,width,height);
           ctx.save();
-          if(direction===1){ctx.translate(width,0);ctx.scale(-1,1);}
+          if(direction===1&&(!roster||pose!==null||kind==='maela'||kind==='iria')){ctx.translate(width,0);ctx.scale(-1,1);}
           ctx.drawImage(kind==='elara'&&pose!==null?letters:image,index%grid[0]*width,Math.floor(index/grid[0])*height,width,height,0,0,width,height);
           ctx.restore();
         };
@@ -123,7 +131,7 @@
         };
       }
       frame.face=shot=>{
-        if(painted&&file.startsWith('atelier/'))return frame.perform(0,0,null);
+        if(illustrated)return frame.perform(0,0,null);
         const facing=grid[0]!==8 ? row : shot==='trail' ? 3 : kind==='hero' ? 2 : 1;
         ctx.clearRect(0,0,width,height);
         ctx.drawImage(image,column*width,facing*height,width,height,0,0,width,height);
@@ -173,7 +181,8 @@
       const gate=id==='C01'&&index===4;
       const t=reduced?1900:ms;
       const height=scene.clientHeight, width=scene.clientWidth;
-      const size=Math.min(height*.45, width*.28,190);
+      const path=roster&&id==='C02'&&index===3;
+      const scale=roster&&exchange?Math.min(height*.76,width*.48,285):path?Math.min(height*.39,width*.24,146):Math.min(height*.45, width*.28,190);
       const center=width*.5;
       const plaza=id==='C02'&&index<2;
       const seal=actors.querySelector('.letter');
@@ -185,6 +194,7 @@
         const actor=frames[kind];
         if(!actor?.isConnected||!actor.perform)continue;
         const guard=kind==='elara',hero=kind==='hero';
+        const size=scale*(roster&&hero?({sombra:.83,arcanista:.8,tejedor:1.08,berserker:1.06})[character?.playableId]||1:1);
         const entry=hero?380:0;
         let facing=guard?1:2;
         let x=center+(guard?1:-1)*size*.63, y=0;
@@ -226,13 +236,23 @@
           y+=size*.36;
         }else {travel(160+entry,1,9);if(hero&&t>1900)facing=2;}
         if(painted&&actor.width===128){
-          step=step?[1,2,3,0][(step-2)%4]:0;
+          step=step?[1,2,3,roster?2:0][(step-2)%4]:0;
+          if(path){
+            // Trace the southwest paving in the native 3:2 map, compensating object-fit:cover.
+            const w=Math.max(width,height*1.5), h=w/1.5;
+            const u=reduced?1:Math.min(1,Math.max(0,(t-entry-220)/2200));
+            const along=.178+(hero?0:.092)+u*.114;
+            x=w*along+(width-w)*.28;
+            y=h*(.145+(along-.178)*1.02)-size*9/128-height*.21;
+            facing=2;
+            step=u===0||u===1?0:[1,2,3,2][Math.floor(u*w*.114/(size*.094))%4];
+          }
           if(exchange){
             // The receiving palm is lower than the paper in the original drawings.
             x+=(guard?1:-1)*size*.056;
             y+=size*(guard?-.051:.034);
-            if(!guard)pose=t<1350?4:t<1890?8:9;
-            else if(t>=1030)pose=t<1290?0:t<1410?1:t<1890?2:t<2460?3:null;
+            if(!guard)pose=t<1350?4:t<(roster?2160:1890)?8:9;
+            else if(t>=1030)pose=t<1290?0:t<1410?1:t<(roster?2160:1890)?2:t<(roster?2810:2460)?3:null;
           }else if(read){
             if(guard)pose=id==='C02'?(t<2100?0:1):t<560?4:t<980?5:t<1620?1:t<2220?6:7;
             if(hero&&t>1670)facing=3;
@@ -258,7 +278,11 @@
         bg.style.objectPosition=index===3&&id==='C01'?'center':'50% 100%';
         bg.style.transformOrigin='50% 75%';
       }
-      if((vertical||id==='C03')&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation=vertical&&id!=='C03'?'c03-pan 7s ease-out both':'';}next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
+      if((vertical||id==='C03')&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation=vertical&&id!=='C03'?'c03-pan 7s ease-out both':'';}
+      if(roster&&id==='C02'&&index===3){
+        bg.style.animation='none';bg.style.objectPosition='28% 100%';
+      }
+      next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
     const nextBeat=()=>{if(video&&!video.ended&&!reduced)return;if(index>=list.length-1){finish(true);return;}index++;render();};
     function syncSuspension(){
       const suspended=paused||((vertical||id==='C03')&&document.hidden),now=performance.now();
