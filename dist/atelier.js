@@ -1,5 +1,6 @@
 // Pivotes en la línea del suelo. El movimiento real procede de Locomotion.
 (() => {
+  const roster = window.CenizasWebDev?.isRoster?.()===true;
   const heights = { cael: 112, elara: 106, nilo: 98, maela: 104 };
   function body(id, y) {
     return heights[id] * Math.max(0.9, Math.min(1.08, 1 + (y - 700) * 0.00043));
@@ -10,6 +11,7 @@
       if (dir === 0 || dir === 3) return first + (dir === 0 ? 0 : 2) + (step % 2);
       return first + 4 + step;
     }
+    if(roster)return (dir===1?12:dir===3?8:dir===2?4:0)+step;
     return (diagonal ? 12 : dir === 3 ? 8 : dir === 0 ? 0 : 4) + step;
   }
   function walk(s, dx, dy, dir, distance) {
@@ -20,8 +22,14 @@
     const run = id === 'nilo' && (dir === 1 || dir === 2);
     const step = moving ? (run ? 1 + (phase % 5) : [1, 2, 3, 0][phase % 4]) : 0;
     const diag = dy > 0 && Math.abs(dx) > 0.42 * distance && dy > 0.42 * distance;
+    const profile=roster&&['cael','elara'].includes(id);
+    // Preserve the leading side across shallow diagonals and through the stop.
+    if(profile&&moving){
+      dir=Math.abs(dx)>.55*distance?(dx<0?1:2):(dy<0?3:0);
+      s.walkDirection=dir;
+    }
     const frame = cell(id, dir, step, diag);
-    s.setDisplaySize(size, size).setFlipX(diag ? dx < 0 : dir === 1);
+    s.setDisplaySize(size, size).setFlipX(profile?false:diag ? dx < 0 : dir === 1);
     if (s.walkFrame === frame) return false;
     s.walkContact = moving && (step === 1 || step === 3);
     s.setFrame(frame);
@@ -60,7 +68,7 @@
             : (frames[action]?.[f] ?? idle);
     s.setFlipX(!right)
       .setOrigin(0.5, 168 / 180)
-      .setDisplaySize(160, 120)
+      .setDisplaySize(roster?216:160,roster?162:120)
       .setFrame(isolated === 1 && index < 9 ? index + 12 : index);
   }
   // Masks trace the painted posts in the existing maps at native resolution.

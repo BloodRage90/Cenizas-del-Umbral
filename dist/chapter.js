@@ -9,6 +9,8 @@ const consolidated=window.CenizasWebDev?.isConsolidated?.()===true||
 const sceneEncounters=window.CenizasSceneEncounters;
 const booksEdition=window.CenizasWebDev?.isBooks?.()===true;
 const booksPixel=window.CenizasWebDev?.isBooksPixel?.()===true;
+const rosterMode=window.CenizasWebDev?.isRoster?.()===true;
+if(rosterMode)document.documentElement.classList.add('illustrated');
 const painted=window.CenizasWebDev?.isPainted?.()===true;
 const vertical=window.CenizasWebDev?.isVertical?.()===true;
 const pixelCast={guardia:'cael',explorador:'eiren',tejedor:'soren',berserker:'kaira',sombra:'vesper',arcanista:'nimra'};
@@ -751,6 +753,11 @@ function drawJ04Preview(){
  $('scene').dataset.j04='visible';
  const sprite=scene.j04Preview=J04.visibleEnemy(scene,Nav,rooms.bosque,J04.anchor,booksPixel?'pixel-enemy-j04':'forest-echo');
  sprite.setInteractive({useHandCursor:true});
+ if(rosterMode){
+  // Keep the previous tap target even with the wider silhouette.
+  window.CenizasAtelier.root(sprite,scene.hero.x>sprite.x,0);
+  sprite.input.hitArea.setTo(40,8,160,160);
+ }
  sprite.on('pointerdown',()=>{
   if(Math.hypot(scene.hero.x-J04.anchor.x,scene.hero.y-J04.anchor.y)>155||
      !Nav.clear(rooms.bosque,scene.hero,J04.anchor)){toast('Acércate al Nudo para iniciar el encuentro.');return;}
@@ -1028,9 +1035,12 @@ class CampaignScene extends Phaser.Scene{
   applyHeroSprite(c=character){if(!this.hero)return;const v=HV?.profile?.(c||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1],accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4',raceFeature:'round',genderFeature:'sash',mark:'shield'};const key=this.ensureHeroWalkVariant(v);this.prepareHeroTexture(key);const texture=this.textures.get(key),meta=texture?.__heroFrames||{columns:5,rows:4};if(this.textures.exists(key)&&this.hero.texture.key!==key){this.hero.setTexture(key,0);this.hero.walkFrame=0;this.hero.walkDistance=0;this.hero.walkIdle=0;}this.hero.walkColumns=meta.columns;this.hero.walkRows=meta.rows;this.hero.walkStride=14;this.hero.walkCycle=v.walkLoop||[1,2,3,4];this.hero.walkRest=v.walkRest??0;this.hero.walkDirections=v.walkDirections||null;this.hero.walkContacts=v.walkContacts||[1,3];this.hero.walkMirroredDirections=v.mirroredDirections||[];this.hero.walkSynthetic=Boolean(texture?.__heroWalkSynthetic);this.hero.walkDirectional=true;this.hero.heroProfile=v;const silhouette=v.silhouette||[1,1];this.hero.setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkBaseScaleX=this.hero.scaleX;this.hero.walkBaseScaleY=this.hero.scaleY;this.hero.setRotation(0);this.hero.setFlipX(false);this.hero.clearTint?.();this.heroAura??=this.add.graphics();this.heroFeatures??=this.add.graphics();this.heroMark??=this.add.graphics();const x=this.hero.x,y=this.hero.y,hex=h=>Phaser.Display.Color.HexStringToColor(h||'#d9b56c').color,raceAccent=hex(v.raceAccent||v.accent);this.heroAura.clear().lineStyle(2,raceAccent,.28).strokeEllipse(0,-54,62*silhouette[0],80*silhouette[1]).setPosition(x,y).setDepth(y-.25);this.heroFeatures.clear().setVisible(false);this.heroMark.clear().setVisible(false);}
  preload(){
   if(booksPixel){
-   this.painted=painted;this.pixelCast=pixelCast;this.vertical=vertical;
+   this.roster=rosterMode;this.painted=painted;this.pixelCast=pixelCast;this.vertical=vertical;
    for(const id of [...Object.values(pixelCast),'elara','maela','ordan','nilo']){
     for(const suffix of ['','-poses']){
+     if(rosterMode&&['cael','elara'].includes(id)&&!suffix){
+      this.load.spritesheet('books-pixel-'+id,'roster/'+id+'.webp',{frameWidth:128,frameHeight:128});continue;
+     }
      if(painted&&['cael','elara','maela','nilo'].includes(id)&&(!suffix||['cael','elara'].includes(id))){
       const key=['nilo','maela'].includes(id)?'town':id+(suffix?'Fight':'');
       if(id!=='nilo')this.load.spritesheet('books-pixel-'+(key==='town'?'town':id+suffix),'atelier/'+key+'.webp',suffix?{frameWidth:192,frameHeight:144}:{frameWidth:128,frameHeight:128});
@@ -1107,7 +1117,7 @@ function useBooksWalk(sprite,id,height){
  sprite.walkFrame=null;
  if(sprite.atelierId){
   sprite.setOrigin(.5,119/128);
-  sprite.walkStride=id==='nilo'?10:id==='elara'?13:12;
+  sprite.walkStride=rosterMode?(id==='nilo'?10:id==='cael'?15:13):id==='nilo'?10:id==='elara'?13:12;
   if(key==='town')sprite.walkDirection=0;
   Motion.frame(sprite,0,0,0);
  }

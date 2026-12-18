@@ -12,23 +12,23 @@ function insert(file, needle, prefix) {
 insert(
   'index.html',
   '<a class="button" id="books-pixel-link"',
-  '<a class="button" id="painted-link" href="game/index.html">18.A.2.2 · Valdara y el Nudo</a>\n        <a class="button" id="vertical-link" href="game/index.html">18.A.2.1 · Muestra de Cael y Elara</a>\n        ',
+  '<a class="button" id="roster-link" href="game/index.html">18.A.2.3 · Reparto ilustrado</a>\n        <a class="button" id="painted-link" href="game/index.html">18.A.2.2 · Valdara y el Nudo</a>\n        <a class="button" id="vertical-link" href="game/index.html">18.A.2.1 · Muestra de Cael y Elara</a>\n        ',
 );
 insert(
   'room.js',
   "byId('books-pixel-link')",
-  "byId('painted-link').addEventListener('click', event => openCampaign(event,dev.startPainted));\n  byId('vertical-link').addEventListener('click', event => openCampaign(event,dev.startVertical));\n  ",
+  "byId('roster-link').addEventListener('click', event => openCampaign(event,dev.startRoster));\n  byId('painted-link').addEventListener('click', event => openCampaign(event,dev.startPainted));\n  byId('vertical-link').addEventListener('click', event => openCampaign(event,dev.startVertical));\n  ",
 );
 insert(
   'dev-storage.js',
   'const books = ',
-  "const painted = mode === 'painted'; const vertical = painted || mode === 'vertical';\n  ",
+  "const roster = mode === 'roster'; const painted = roster || mode === 'painted'; const vertical = painted || mode === 'vertical';\n  ",
 );
 insert('dev-storage.js', "mode === 'books' ||", 'vertical || ');
 insert(
   'dev-storage.js',
   'isBooksPixel:',
-  "isPainted: () => painted, startPainted(){sessionStorage.setItem(modeKey,'painted');}, isVertical: () => vertical, startVertical(){sessionStorage.setItem(modeKey,'vertical');}, ",
+  "isRoster: () => roster, startRoster(){sessionStorage.setItem(modeKey,'roster');}, isPainted: () => painted, startPainted(){sessionStorage.setItem(modeKey,'painted');}, isVertical: () => vertical, startVertical(){sessionStorage.setItem(modeKey,'vertical');}, ",
 );
 insert('dev-storage.js', "mode === 'books-pixel',", 'vertical || ');
 insert('game/index.html', '</head>', '<script src="atelier.js"></script>');

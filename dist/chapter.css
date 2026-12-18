@@ -378,3 +378,11 @@ body.j04-in-scene .location {display:block}
 .location h1{text-shadow:0 1px 3px #10201e,0 0 9px #10201e}
 @media(prefers-reduced-motion:reduce){#story *,#paper *,#j04-controls *{animation:none!important;transition:none!important}}
 @media(prefers-contrast:more){#story,#j04-controls{background:#10201e;color:white}#story button,#j04-controls button{border:2px solid currentColor}}
+
+/* On tall screens keep the conversation above the path and its actors. */
+@media (orientation:portrait){
+  .illustrated #story{inset:max(10px,env(safe-area-inset-top)) 10px auto;margin-inline:auto;max-height:44dvh;overflow:auto;padding:12px 14px}
+  .illustrated #story #choices{gap:6px}
+  .illustrated #story #choices button{min-height:44px;padding-block:8px}
+}
+  .illustrated #story:modal{background-color:#132523}
