@@ -121,9 +121,10 @@
   async function play(id,{character=null,onComplete=()=>{},onBeat=()=>{},startAt=0,withIria=false,hasOrder=false,exterior=false,defeated=false,outcome="",root=null}={}){
     if(active)return false;
     active=true;
+    const legacySkip=root?.querySelector?.('#skip-intro');if(legacySkip)legacySkip.hidden=true;
     let frames={};
     try{if(id!=='C01'||window.CenizasWebDev?.isBooksPixel?.())frames=await approvedFrames(character,id==='C03'&&withIria,id==='C01',id==='C02');}
-    catch(error){active=false;throw error;}
+    catch(error){if(legacySkip)legacySkip.hidden=false;active=false;throw error;}
     const list=id==='C03'&&exterior?[
       {...beats.C03[0],eyebrow:'BOSQUE · MARGEN SEGURO',text:(defeated?'Entre las raíces queda ceniza inerte.':'Dejáis los focos atrás por el margen de piedra. El Nudo queda fuera de alcance.')+' La orden sigue seca.'},
       {...beats.C03[1],text:'Elara mira el agua y guarda silencio. «Esa voz conocía la promesa. A quien firmó la orden quiero preguntarle por qué la dio». ' + outcome},
@@ -139,7 +140,6 @@
     const nextImage=new Image();
     let paused=false,suspendedAt=null,finished=false,video=null,timer=0,beatStarted=performance.now(),settle,reject;
     const completion=new Promise((resolve,fail)=>{settle=resolve;reject=fail;});const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const legacySkip=root?.querySelector?.('#skip-intro');if(legacySkip)legacySkip.hidden=true;
     if(root){root.hidden=false;root.setAttribute('aria-hidden','false');root.dataset.cinematic=id;}
     const finish=async(value)=>{if(finished)return;finished=true;clearInterval(timer);document.removeEventListener('visibilitychange',syncSuspension);video?.pause();window.CenizasTelemetry?.cinematic(id,'complete');if(dialog.open)dialog.close();dialog.remove();if(legacySkip)legacySkip.hidden=false;if(root){root.hidden=true;root.setAttribute('aria-hidden','true');delete root.dataset.cinematic;}active=false;try{await onComplete(value);settle(value);}catch(error){reject(error);}};
     // Movement and cues share the transport clock, including pause and resume.
