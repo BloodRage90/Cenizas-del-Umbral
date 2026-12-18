@@ -328,7 +328,11 @@ for (const [books, damage] of [
       await page.goto('/');
       const edition =
         books && process.env.AV21 === 'B'
-          ? (process.env.AV22==='B'?'#painted-link':'#vertical-link')
+          ? process.env.AV22 === 'B'
+            ? process.env.AV23 === 'B'
+              ? '#roster-link'
+              : '#painted-link'
+            : '#vertical-link'
           : damage
             ? '#books-pixel-link'
             : books

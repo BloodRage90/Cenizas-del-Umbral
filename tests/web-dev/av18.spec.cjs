@@ -1,4 +1,4 @@
-/* global AudioNode, Audio, AudioContext, MediaRecorder, Blob, localStorage, window, btoa */
+/* global document, AudioNode, Audio, AudioContext, MediaRecorder, Blob, localStorage, window, btoa */
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -43,7 +43,9 @@ for (const [id, [place, x, y]] of Object.entries(points))
           ? '#books-link'
           : review === 'B'
             ? process.env.AV22 === 'B'
-              ? '#painted-link'
+              ? process.env.AV23 === 'B'
+                ? '#roster-link'
+                : '#painted-link'
               : '#vertical-link'
             : '#books-pixel-link',
       )
@@ -187,7 +189,7 @@ for (const [id, [place, x, y]] of Object.entries(points))
         path: path.resolve(output, id + (mobile ? '-mobile' : '') + '.png'),
         scale: 'css',
       });
-      if (mobile || id === 'elara') return;
+      if (mobile || id === 'elara' || process.env.STILLS) return;
     }
     const session = await page.context().newCDPSession(page);
     const times = [];
@@ -201,15 +203,28 @@ for (const [id, [place, x, y]] of Object.entries(points))
     const start = Date.now();
     await page.waitForTimeout(550);
     if (id === 'c01' || id === 'c02') {
-      // Exercise the production player directly, omitting the unchanged introductory film.
+      // In 18.A.2.3 include the uncut common opening once, in B.
+      const fullIntro = process.env.AV23 === 'B' && id === 'c01';
+      if (fullIntro)
+        await page.evaluate(() => {
+          window.captureOpening = true;
+        });
       await page.evaluate((id) => {
         window.CenizasPrologue.play(id.toUpperCase(), {
-          startAt: id === 'c01' ? 1 : 0,
+          startAt: id === 'c01' && !window.captureOpening ? 1 : 0,
           character: JSON.parse(localStorage.getItem('cenizas-web-dev:books:cenizas-character-v1')),
         });
       }, id);
       const film = page.locator('#cinematic-' + id);
       await expect(film).toBeVisible();
+      if (fullIntro) {
+        await page.waitForFunction(
+          () => document.querySelector('#cinematic-c01 video')?.ended,
+          null,
+          { timeout: 55000 },
+        );
+        await film.locator('[data-next-c01]').click();
+      }
       for (let i = 0; i < (review ? (id === 'c01' ? 5 : 4) : 3); i++) {
         await page.waitForTimeout(review ? 3300 : 1550);
         await film.locator('[data-next-c01]').click();

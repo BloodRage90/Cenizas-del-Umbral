@@ -77,7 +77,11 @@ async function start(page, encounter, fragile = false, hero, books = false) {
     .locator(
       books
         ? process.env.AV21 === 'B'
-          ? (process.env.AV22==='B'?'#painted-link':'#vertical-link')
+          ? process.env.AV22 === 'B'
+            ? process.env.AV23 === 'B'
+              ? '#roster-link'
+              : '#painted-link'
+            : '#vertical-link'
           : '#books-pixel-link'
         : '#consolidated-link',
     )
@@ -95,6 +99,7 @@ async function start(page, encounter, fragile = false, hero, books = false) {
       };
       for (const other of field)
         if (other.id !== e.id && other.place === e.place) flags[other.flag] = true;
+      if (e.id === 'fresno') flags.forest = false;
       localStorage.setItem(
         key.replace('campaign-v2', 'character-v1'),
         JSON.stringify({
@@ -117,6 +122,8 @@ async function start(page, encounter, fragile = false, hero, books = false) {
           level: e.solo ? 1 : flags.monasteryEntered ? 3 : 2,
           flags,
           items: [],
+          party: e.party,
+          book2: e.id === 'fresno' ? { brooch: { method: 'rod' } } : undefined,
           pi: 5,
           blockStreak: 0,
           chestLuck: e.id === 'chest-guardian' ? 4 : undefined,
@@ -430,6 +437,11 @@ for (const books of [false, true])
             : e;
           const { panel, errors } = await start(page, scenario, false, heroes.slash, books);
           await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
+          if (books && !partial && process.env.AV23 && process.env.AV18_CAST)
+            await page.screenshot({
+              path: process.env.AV18_CAST + '/fight-' + e.id + '.png',
+              scale: 'css',
+            });
           for (let i = 0; i < 340; i++) {
             const input = await panel.evaluate((root, partial) => {
               const age = root.querySelector('progress').value;
@@ -508,4 +520,52 @@ for (const hero of playableCharacters) {
     await expect(panel).toHaveAttribute('data-phase', 'selection');
     expect(errors).toEqual([]);
   });
+}
+
+if (process.env.AV23) {
+  const parties = [
+    ['elara'],
+    ['ordan'],
+    ['iria'],
+    ['elara', 'ordan'],
+    ['elara', 'iria'],
+    ['ordan', 'iria'],
+  ];
+  for (const party of parties) {
+    test('18.A.2.3 · aliados en el fresno · ' + party.join('+'), async ({ page }) => {
+      await page.clock.install();
+      const { errors } = await start(
+        page,
+        {
+          id: 'fresno',
+          place: 'bosque',
+          x: 625,
+          y: 585,
+          party,
+          steps: ['Enfrentar al eco'],
+          setup: {
+            iriaJoined: true,
+            workshop: true,
+            branchDone: true,
+            gateIntro: true,
+            valdaraCopyDeposited: true,
+          },
+        },
+        false,
+        heroes.slash,
+        true,
+      );
+      await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 550));
+      const roster = (await read(page, bookKey)).combat.units.filter(
+        (u) => u.team === 'party' && u.id !== 'hero',
+      );
+      expect(roster.map((u) => u.id).sort()).toEqual(party.slice().sort());
+      if (process.env.AV18_CAST)
+        await page.screenshot({
+          path: process.env.AV18_CAST + '/fresno-' + party.join('-') + '.jpg',
+          quality: 96,
+        });
+      expect(errors).toEqual([]);
+    });
+  }
 }
