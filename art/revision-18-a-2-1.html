@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cenizas del Umbral · Sala de revisión</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #091614;
+      color: #efe6cc;
+      font: 1rem/1.55 system-ui;
+    }
+    body {
+      margin: auto;
+      max-width: 70rem;
+      padding: clamp(1rem, 4vw, 3rem);
+    }
+    header,
+    nav,
+    section {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #526152;
+      margin-bottom: 1.4rem;
+    }
+    h1 {
+      font: clamp(2rem, 5vw, 3.5rem) Georgia;
+      margin: 0 0 1rem;
+      color: #fbdfa1;
+    }
+    small,
+    footer {
+      font-size: 0.86rem;
+      color: #a5c7ba;
+    }
+    small {
+      letter-spacing: 0.14em;
+    }
+    button,
+    select {
+      color: inherit;
+      background: #152f2b;
+      border: 1px solid #667963;
+      border-radius: 0.4rem;
+      padding: 0.72rem;
+      font: inherit;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #bfeee6;
+    }
+    [aria-pressed='true'] {
+      background: #f4d48d;
+      color: #172727;
+      border-color: #e8cd93;
+    }
+    select {
+      flex: 1 1 15rem;
+    }
+    section {
+      margin-top: 1rem;
+      align-items: start;
+    }
+    figure {
+      margin: 0;
+      flex: 1 1 23rem;
+    }
+    figcaption {
+      padding: 0.5rem 0;
+      font: 1.24rem Georgia;
+      color: #d8c69a;
+    }
+    video {
+      width: 100%;
+      border-radius: 0.35rem;
+      background: #07100e;
+      aspect-ratio: 16/9;
+      display: block;
+    }
+    .music video {
+      aspect-ratio: auto;
+      height: 62px;
+    }
+    p {
+      max-width: 63ch;
+    }
+    footer {
+      overflow-wrap: anywhere;
+      border-top: 1px solid #526152;
+      margin-top: 1.4rem;
+      padding-top: 1rem;
+    }
+    details {
+      margin-top: 1.3rem;
+      padding: 1rem;
+      border: 1px solid #53675a;
+      border-radius: 5px;
+    }
+    summary {
+      cursor: pointer;
+      color: #ffdb97;
+    }
+    details img {
+      display: block;
+      width: 100%;
+    }
+    details figure {
+      min-width: 0;
+    }
+    details section {
+      margin-bottom: 1rem;
+    }
+    select {
+      max-width: 100%;
+    }
+  </style>
+  <header>
+    <div>
+      <small>LIBROS I Y II · 18.A.2.1</small>
+      <h1>Cenizas del Umbral</h1>
+    </div>
+    <small>REVISIÓN AUDIOVISUAL</small>
+  </header>
+  <nav>
+    <select aria-label="Escena o partitura"></select
+    ><button id="play">Reproducir ambas</button><button id="reset">Reiniciar</button>
+  </nav>
+  <p role="status"></p>
+  <section>
+    <figure>
+      <figcaption>A · 18.A.2 · af2ec97</figcaption>
+      <video controls preload="metadata" playsinline></video>
+    </figure>
+    <figure>
+      <figcaption>B · 18.A.2.1 · ae8bd92</figcaption>
+      <video controls preload="metadata" playsinline></video>
+    </figure>
+  </section>
+  <nav style="margin-top: 1rem">
+    Escuchar <button aria-pressed="true">A · 18.A.2</button
+    ><button aria-pressed="false">B · 18.A.2.1</button>
+  </nav>
+  <details>
+    <summary>Hojas comparativas · cinco personajes</summary>
+    <p>
+      Cada hoja muestra A arriba y B abajo. Las figuras comparten escala de pantalla. Pulsa para
+      abrir la hoja completa.
+    </p>
+    <div id="sheets"></div>
+  </details>
+  <details>
+    <summary>Capturas del juego · mismo instante de cada toma</summary>
+    <div id="stills"></div>
+  </details>
+  <footer>
+    El botón superior reproduce las dos tomas desde el mismo segundo. Alterna el sonido con A y B.
+    Cada reproductor permite detenerse en un gesto concreto. Las acciones, tiradas y tiempos de
+    carga pueden variar entre partidas.<br /><br />Capturas de Chromium a 960 × 540 con estados
+    preparados para inspección. C01 y C02 usan el reproductor del juego. Los extractos musicales
+    comparan TimGM6mb y VSCO 2 CE a sonoridad igualada. La mezcla y el arte requieren aprobación
+    creativa. <br />A · af2ec9712934d6e873b5e454a455c3c49ea6e878 (compilación 76f78b4). <br />B ·
+    ae8bd92873d1c09d90e14b9a2a666bab7e30ca9a. <br />El informe identifica el cierre documental.
+  </footer>
+  <script>
+    const scenes = [
+      [
+        'valdara',
+        'Valdara',
+        'Observa el espacio entre los dos caminantes y escucha las pisadas cerca de la fuente.',
+      ],
+      [
+        'elara',
+        'Elara',
+        'Escucha la entrada del violonchelo al abrir el diálogo y compara la lectura de las siluetas.',
+      ],
+      [
+        'bosque',
+        'Bosque',
+        'Compara el contacto al pasar de diagonal a horizontal y el roce de las hojas.',
+      ],
+      [
+        'normal',
+        'Combate',
+        'Sigue la primera carga y la recuperación. La tirada puede cambiar el resultado del golpe.',
+      ],
+      [
+        'j01',
+        'Custodio',
+        'Compara el peso del brazo, el tamaño de la sombra y el cierre de la rueda.',
+      ],
+      [
+        'j04',
+        'Nudo',
+        'Observa el espacio libre del puente, la extensión de las raíces y la respuesta al ataque.',
+      ],
+      [
+        'c01',
+        'C01 · Prólogo',
+        'Planos posteriores al vídeo inicial. Revisa la distancia entre la carta, Elara y los subtítulos.',
+      ],
+      [
+        'c02',
+        'C02 · Valdara',
+        'Observa la distancia entre las manos de Maela y Elara cuando cambia de manos la copia.',
+      ],
+      [
+        'c03',
+        'C03 · La orden',
+        'Compara la conversación junto al agua y el encuadre del acceso exterior.',
+      ],
+    ];
+    const tracks = ['Elara', 'Combate', 'Nudo'];
+    const keys = ['elara', 'battle', 'j04'];
+    const menu = document.querySelector('select'),
+      pair = [...document.querySelectorAll('video')],
+      buttons = [...document.querySelectorAll('[aria-pressed]')];
+    const play = document.querySelector('#play');
+    function stop() {
+      pair.forEach((v) => v.pause());
+      play.textContent = 'Reproducir ambas';
+    }
+    function listen(i) {
+      pair.forEach((v, j) => {
+        v.muted = i !== j;
+        buttons[j].setAttribute('aria-pressed', String(i === j));
+      });
+    }
+    for (const [label, rows] of [
+      ['Partida', scenes],
+      ['Orquesta', tracks.map((t, i) => [keys[i], t])],
+    ]) {
+      const g = document.createElement('optgroup');
+      g.label = label;
+      rows.forEach(([id, title]) => g.append(new Option(title, id)));
+      menu.append(g);
+    }
+    menu.onchange = () => {
+      stop();
+      const i = menu.selectedIndex,
+        music = i >= scenes.length;
+      document.body.classList.toggle('music', music);
+      document.querySelector('p').textContent = music
+        ? 'Orquesta · ' +
+          tracks[i - scenes.length] +
+          ' · Primeros 33 segundos de cada versión. Diferencia máxima de 0,1 LUFS.'
+        : scenes[i][2];
+      pair.forEach((v, j) => {
+        v.src = (j ? 'B/' : 'A/') + menu.value + (music ? '.mp3' : '.mp4');
+      });
+    };
+    play.onclick = async () => {
+      if (pair.some((v) => !v.paused)) return stop();
+      const t = pair.some((v) => v.ended) ? 0 : Math.min(...pair.map((v) => v.currentTime));
+      pair.forEach((v) => (v.currentTime = t));
+      try {
+        await Promise.all(pair.map((v) => v.play()));
+        play.textContent = 'Pausar ambas';
+      } catch {
+        stop();
+        document.querySelector('p').textContent =
+          'Abre el comparador con las carpetas A y B descomprimidas a su lado.';
+      }
+    };
+    document.querySelector('#reset').onclick = () => {
+      stop();
+      pair.forEach((v) => (v.currentTime = 0));
+    };
+    pair.forEach((v, i) => {
+      buttons[i].onclick = () => listen(i);
+      v.onended = () => {
+        if (pair.every((p) => p.paused)) stop();
+      };
+    });
+    for (const [key, title] of Object.entries({
+      cael: 'Cael',
+      elara: 'Elara',
+      maela: 'Maela',
+      custodian: 'El Custodio',
+      j04: 'El Nudo',
+    })) {
+      const path = 'Hojas/' + key + '.png';
+      document
+        .querySelector('#sheets')
+        .insertAdjacentHTML(
+          'beforeend',
+          '<h3>' +
+            title +
+            '</h3><a href="' +
+            path +
+            '"><img loading="lazy" src="' +
+            path +
+            '" alt="' +
+            title +
+            ' · A y B"></a>',
+        );
+    }
+    for (const [key, title] of scenes) {
+      const section = document.createElement('section');
+      for (const side of ['A', 'B']) {
+        const path = side + '/' + key + '.jpg';
+        section.insertAdjacentHTML(
+          'beforeend',
+          '<figure><figcaption>' +
+            side +
+            ' · ' +
+            title +
+            '</figcaption><a href="' +
+            path +
+            '"><img loading="lazy" src="' +
+            path +
+            '" alt="Captura ' +
+            side +
+            ' de ' +
+            title +
+            '"></a></figure>',
+        );
+      }
+      document.querySelector('#stills').append(section);
+    }
+    listen(0);
+    menu.onchange();
+  </script>
+</html>
