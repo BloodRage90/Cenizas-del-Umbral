@@ -825,7 +825,7 @@ function mountJ04Pilot(saved,randomState){
   enemySprite:preview,saved,returning:Boolean(saved),returnPoint:onTrail?C03_RETURN:Nav.safe(map,state.position||scene.hero),randomState,
   center:placement?{x:(placement.hero.x+placement.enemy.x)/2,y:(placement.hero.y+placement.enemy.y)/2-44}:willow?{x:1441,y:479}:undefined,
   placements:placement||(willow?{hero:{x:1454,y:485},elara:{x:1469,y:500},enemy:{x:1417,y:453}}:undefined),
-  enemyTexture:willow?'forest-willow':texture||(['custodian','ash','sentinel'].includes(battle.s.kind)?'forest-sentinel':undefined),
+  enemyTexture:rosterMode?'pixel-enemy-'+(variant||battle.s.kind):willow?'forest-willow':texture||(['custodian','ash','sentinel'].includes(battle.s.kind)?'forest-sentinel':undefined),
   store:record=>{battle.s.j04Scene=record;save();},
   finish:async()=>{sceneFight=null;document.body.classList.remove('j04-in-scene');await finishBattle();if(!onTrail&&state.place===place)scene.enter();}
  });
@@ -1042,7 +1042,8 @@ class CampaignScene extends Phaser.Scene{
   applyHeroSprite(c=character){if(!this.hero)return;const v=HV?.profile?.(c||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1],accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4',raceFeature:'round',genderFeature:'sash',mark:'shield'};const key=this.ensureHeroWalkVariant(v);this.prepareHeroTexture(key);const texture=this.textures.get(key),meta=texture?.__heroFrames||{columns:5,rows:4};if(this.textures.exists(key)&&this.hero.texture.key!==key){this.hero.setTexture(key,0);this.hero.walkFrame=0;this.hero.walkDistance=0;this.hero.walkIdle=0;}this.hero.walkColumns=meta.columns;this.hero.walkRows=meta.rows;this.hero.walkStride=14;this.hero.walkCycle=v.walkLoop||[1,2,3,4];this.hero.walkRest=v.walkRest??0;this.hero.walkDirections=v.walkDirections||null;this.hero.walkContacts=v.walkContacts||[1,3];this.hero.walkMirroredDirections=v.mirroredDirections||[];this.hero.walkSynthetic=Boolean(texture?.__heroWalkSynthetic);this.hero.walkDirectional=true;this.hero.heroProfile=v;const silhouette=v.silhouette||[1,1];this.hero.setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkBaseScaleX=this.hero.scaleX;this.hero.walkBaseScaleY=this.hero.scaleY;this.hero.setRotation(0);this.hero.setFlipX(false);this.hero.clearTint?.();this.heroAura??=this.add.graphics();this.heroFeatures??=this.add.graphics();this.heroMark??=this.add.graphics();const x=this.hero.x,y=this.hero.y,hex=h=>Phaser.Display.Color.HexStringToColor(h||'#d9b56c').color,raceAccent=hex(v.raceAccent||v.accent);this.heroAura.clear().lineStyle(2,raceAccent,.28).strokeEllipse(0,-54,62*silhouette[0],80*silhouette[1]).setPosition(x,y).setDepth(y-.25);this.heroFeatures.clear().setVisible(false);this.heroMark.clear().setVisible(false);}
  preload(){
   if(booksPixel){
-   this.roster=rosterMode;this.painted=painted;this.pixelCast=pixelCast;this.vertical=vertical;
+   this.roster=rosterMode;if(rosterMode)this.dressCompanion=useBooksWalk;this.painted=painted;this.pixelCast=pixelCast;this.vertical=vertical;
+   if(rosterMode)this.load.spritesheet('books-pixel-ranger-poses','roster/rangerFight.webp',{frameWidth:192,frameHeight:144});
    if(rosterMode)for(const id of window.CenizasAtelier.residents)
     this.load.spritesheet('books-pixel-'+id,'roster/'+id+'.webp',{frameWidth:128,frameHeight:128});
    for(const id of [...Object.values(pixelCast),'elara','maela','ordan','nilo']){
@@ -1074,16 +1075,16 @@ class CampaignScene extends Phaser.Scene{
     this.load.spritesheet('pixel-enemy-'+id,(sample?'vertical/':'../pixel/enemy-')+id+'.png',{frameWidth:size,frameHeight:size});
    }
   }
-  if(pilotJ04||state.combat?.j04Scene)this.load.image('j04-elara-combat','elara-combat.webp');
-  if(advancedForest||state.combat?.forestAdvanced)this.load.image('forest-willow','enemies/willow-spirit.png');
-  if(consolidated||state.combat?.sceneProfile==='campaign'){
+  if(!rosterMode&&(pilotJ04||state.combat?.j04Scene))this.load.image('j04-elara-combat','elara-combat.webp');
+  if(!rosterMode&&(advancedForest||state.combat?.forestAdvanced))this.load.image('forest-willow','enemies/willow-spirit.png');
+  if(!rosterMode&&(consolidated||state.combat?.sceneProfile==='campaign')){
    for(const encounter of forestEncounters){
     if(sceneEncounters.definition(encounter.place,encounter.kind,encounter))
      this.load.image('scene-enemy-'+encounter.variant,'enemies/'+encounter.variant+'.png');
    }
   }
   const fixedCombatFiles={guardia:'combat-heroes/guardia.png',explorador:'combat-heroes/explorador.png',tejedor:'combat-heroes/tejedor.png',berserker:'combat-heroes/berserker.png',sombra:'combat-heroes/sombra.png',arcanista:'combat-heroes/arcanista.png'};
-  Object.entries(fixedCombatFiles).forEach(([id,file])=>this.load.image('hero-combat-'+id,file));
+  if(!rosterMode)Object.entries(fixedCombatFiles).forEach(([id,file])=>this.load.image('hero-combat-'+id,file));
   const current=rooms[state.place],nextPlace=(current?.spots||[]).map(x=>x[0]).find(key=>rooms[key]),preloadPlaces=new Set([state.place,...(nextPlace?[nextPlace]:[])]);
   for(const key of preloadPlaces)this.load.image(key,sceneAsset(rooms[key].img));
   const heroAssets=HV?.assets?.()||{'hero-warrior':'identity-warrior-pixel.webp','hero-rogue':'identity-rogue-pixel.webp','hero-mage':'identity-mage-pixel.webp','hero-mage-ash':'identity-mage-ash-pixel.webp'};Object.entries(heroAssets).forEach(([key,file])=>this.load.image(key,file));Object.entries(HV?.approvedWalkAssets?.()||{}).forEach(([key,file])=>this.load.image(key,file));this.load.image('hero-vigilia','hero-vigilia.webp');this.load.image('elara-walk','elara-walk.webp');this.load.image('elara','guard.webp');this.load.image('residents','npc-atlas.webp');this.load.image('npc-citizens','npc-citizens.webp');this.load.image('npc-clergy','npc-clergy.webp');this.load.image('trail-sign','trail-sign.webp');this.load.image('forest-echo','combat-echo.webp');this.load.image('forest-sentinel','custodian.webp');this.load.image('chest','chest.webp');this.failed=false;

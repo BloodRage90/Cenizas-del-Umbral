@@ -89,13 +89,20 @@ window.CenizasBookProps = (scene, Motion) => {
   function update(state, t, dt, task, battle) {
     const b = state.book2 || {},
       id = task?.[0];
-    const key = [state.place, id, b.repair, b.rescue, b.wagon, !!battle].join('|');
+    const statement=scene.roster&&state.place==='plaza'&&!state.flags.branchDone&&state.flags.statement==='pending';
+    const key = [state.place, id,statement, b.repair, b.rescue, b.wagon, !!battle].join('|');
     if (last !== key) {
       last = key;
       follower = null;
       resident?.setVisible(false);
       figures.forEach((g) => g.clear().setAlpha(1));
       if (battle) return;
+      if(statement){
+        const key='books-pixel-neighbor';
+        if(!resident)resident=scene.add.sprite(578,606,key,2);
+        resident.setTexture(key,2).setOrigin(.5,119/128).setDisplaySize(104,104)
+          .setFlipX(false).setPosition(578,606).setDepth(606).setVisible(true);
+      }
       if (id === 'portal') {
         place(person, 529, 483);
         citizen(person, true, false);

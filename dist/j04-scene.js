@@ -118,6 +118,9 @@
               strokeThickness: 5,
             })
             .setOrigin(0.5, 1);
+      if(scene.roster&&['ordan','iria'].includes(unit.id)){
+        scene.dressCompanion(actor,unit.id==='iria'?'ranger':'ordan',106);
+      }
       actors[unit.id] = actor;
       temporary.push(actor);
     }
@@ -202,6 +205,7 @@
         hero: scene.pixelCast[battle.hero.playableId],
         elara: 'elara',
         ordan: 'ordan',
+        ...(scene.roster?{iria:'ranger'}:{}),
       })) {
         const key = 'books-pixel-' + name + '-poses';
         if (!actors[id] || !scene.textures.exists(key)) continue;
