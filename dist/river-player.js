@@ -6,7 +6,7 @@
     ['bosque', 'Bosque de los Susurros', 'bosque', 'Flauta y cuerdas · mi dórico · 68 BPM'],
     ['battle', 'Combate normal', 'battle', 'Trompa y timbal · re menor · 144 BPM'],
     ['custodian', 'Custodio J01', 'custodian', 'Trombón en tres tiempos · do menor · 108 BPM'],
-    ['j04', 'Nudo J04', 'forest-battle', 'Corno inglés · do sostenido frigio · 5/4 · 126 BPM'],
+    ['j04', 'Nudo J04', 'forest-battle', 'Clarinete y oboe · do sostenido frigio · 5/4 · 126 BPM'],
   ];
   const menu = document.querySelector('select'),
     player = document.querySelector('audio'),
