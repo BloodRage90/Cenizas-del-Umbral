@@ -209,7 +209,10 @@
         poses[id] = scene.add
           .sprite(0, 0, key, 0)
           .setOrigin(0.5, 52 / 56)
-          .setDisplaySize(94, 110)
+          .setDisplaySize(
+            scene.vertical && ['cael', 'elara'].includes(name) ? (110 * 160) / 112 : 94,
+            110,
+          )
           .setVisible(false);
         pixelPoses.add(id);
       }
@@ -712,7 +715,15 @@
                         : -1;
           const frame =
             pose === 4
-              ? Math.round((pixelEnemy ? 3 : 7) * collapse)
+              ? Math.round(
+                  (pixelEnemy &&
+                  !(
+                    scene.vertical &&
+                    ['pixel-enemy-j04', 'pixel-enemy-custodian'].includes(actor.texture.key)
+                  )
+                    ? 3
+                    : 7) * collapse,
+                )
               : reduced || !action
                 ? 4
                 : struck && !parrying

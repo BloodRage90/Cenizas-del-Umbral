@@ -1,0 +1,30 @@
+// Local review package only. Keep the hosted room and its build unchanged.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+require('./build-web-dev.cjs');
+function insert(file, needle, prefix) {
+  const dest = path.join(process.argv[2], file);
+  const source = fs.readFileSync(dest, 'utf8');
+  if (!source.includes(needle)) throw Error('Revisar enlace de muestra en ' + file);
+  fs.writeFileSync(dest, source.replace(needle, prefix + needle));
+}
+insert(
+  'index.html',
+  '<a class="button" id="books-pixel-link"',
+  '<a class="button" id="vertical-link" href="game/index.html">18.A.2.1 · Muestra de Cael y Elara</a>\n        ',
+);
+insert(
+  'room.js',
+  "byId('books-pixel-link')",
+  "byId('vertical-link').addEventListener('click', event => openCampaign(event,dev.startVertical));\n  ",
+);
+insert('dev-storage.js', 'const books = ', "const vertical = mode === 'vertical';\n  ");
+insert('dev-storage.js', "mode === 'books' ||", 'vertical || ');
+insert(
+  'dev-storage.js',
+  'isBooksPixel:',
+  "isVertical: () => vertical, startVertical(){sessionStorage.setItem(modeKey,'vertical');}, ",
+);
+insert('dev-storage.js', "mode === 'books-pixel',", 'vertical || ');
+insert('game/index.html', '</head>', '<script defer src="combat-sfx.js"></script>');

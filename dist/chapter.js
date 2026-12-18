@@ -9,6 +9,7 @@ const consolidated=window.CenizasWebDev?.isConsolidated?.()===true||
 const sceneEncounters=window.CenizasSceneEncounters;
 const booksEdition=window.CenizasWebDev?.isBooks?.()===true;
 const booksPixel=window.CenizasWebDev?.isBooksPixel?.()===true;
+const vertical=window.CenizasWebDev?.isVertical?.()===true;
 const pixelCast={guardia:'cael',explorador:'eiren',tejedor:'soren',berserker:'kaira',sombra:'vesper',arcanista:'nimra'};
 const advancedForest=forestMode==='advanced'||consolidated;
 const pilotJ04=forestMode==='scene'||advancedForest;
@@ -1026,12 +1027,16 @@ class CampaignScene extends Phaser.Scene{
   applyHeroSprite(c=character){if(!this.hero)return;const v=HV?.profile?.(c||{})||{textureKey:'hero-warrior',baseTextureKey:'hero-warrior',scale:1,silhouette:[1,1],accent:'#d9b56c',raceAccent:'#d9b56c',genderAccent:'#b9aaf4',raceFeature:'round',genderFeature:'sash',mark:'shield'};const key=this.ensureHeroWalkVariant(v);this.prepareHeroTexture(key);const texture=this.textures.get(key),meta=texture?.__heroFrames||{columns:5,rows:4};if(this.textures.exists(key)&&this.hero.texture.key!==key){this.hero.setTexture(key,0);this.hero.walkFrame=0;this.hero.walkDistance=0;this.hero.walkIdle=0;}this.hero.walkColumns=meta.columns;this.hero.walkRows=meta.rows;this.hero.walkStride=14;this.hero.walkCycle=v.walkLoop||[1,2,3,4];this.hero.walkRest=v.walkRest??0;this.hero.walkDirections=v.walkDirections||null;this.hero.walkContacts=v.walkContacts||[1,3];this.hero.walkMirroredDirections=v.mirroredDirections||[];this.hero.walkSynthetic=Boolean(texture?.__heroWalkSynthetic);this.hero.walkDirectional=true;this.hero.heroProfile=v;const silhouette=v.silhouette||[1,1];this.hero.setDisplaySize(110*silhouette[0],110*silhouette[1]);this.hero.walkBaseScaleX=this.hero.scaleX;this.hero.walkBaseScaleY=this.hero.scaleY;this.hero.setRotation(0);this.hero.setFlipX(false);this.hero.clearTint?.();this.heroAura??=this.add.graphics();this.heroFeatures??=this.add.graphics();this.heroMark??=this.add.graphics();const x=this.hero.x,y=this.hero.y,hex=h=>Phaser.Display.Color.HexStringToColor(h||'#d9b56c').color,raceAccent=hex(v.raceAccent||v.accent);this.heroAura.clear().lineStyle(2,raceAccent,.28).strokeEllipse(0,-54,62*silhouette[0],80*silhouette[1]).setPosition(x,y).setDepth(y-.25);this.heroFeatures.clear().setVisible(false);this.heroMark.clear().setVisible(false);}
  preload(){
   if(booksPixel){
-   this.pixelCast=pixelCast;
+   this.pixelCast=pixelCast;this.vertical=vertical;
    for(const id of [...Object.values(pixelCast),'elara','maela','ordan','nilo']){
-    for(const suffix of ['','-poses'])this.load.spritesheet('books-pixel-'+id+suffix,'../pixel/'+id+suffix+'.png',{frameWidth:48,frameHeight:56});
+    for(const suffix of ['','-poses']){
+     const sample=vertical&&(id==='cael'||id==='elara'||(id==='maela'&&!suffix));
+     this.load.spritesheet('books-pixel-'+id+suffix,(sample?'vertical/':'../pixel/')+id+suffix+'.png',sample?{frameWidth:160,frameHeight:112}:{frameWidth:48,frameHeight:56});
+    }
    }
    for(const id of ['j04','custodian','sentinel','echo','whisper',...forestEncounters.filter(e=>['lindero','bosque','molino','embarcadero','taller','criptas'].includes(e.place)).map(e=>e.variant)]){
-    this.load.spritesheet('pixel-enemy-'+id,'../pixel/enemy-'+id+'.png',{frameWidth:64,frameHeight:64});
+    const sample=vertical&&(id==='custodian'||id==='j04'),size=sample?160:64;
+    this.load.spritesheet('pixel-enemy-'+id,(sample?'vertical/':'../pixel/enemy-')+id+'.png',{frameWidth:size,frameHeight:size});
    }
   }
   if(pilotJ04||state.combat?.j04Scene)this.load.image('j04-elara-combat','elara-combat.webp');
@@ -1079,13 +1084,13 @@ class CampaignScene extends Phaser.Scene{
 }
 const originalHeroSprite=CampaignScene.prototype.applyHeroSprite;CampaignScene.prototype.applyHeroSprite=function(c){originalHeroSprite.call(this,c);this.heroFeatures?.clear().setVisible(false);this.heroMark?.clear().setVisible(false);};
 function useBooksWalk(sprite,id,height){
- sprite.setTexture('books-pixel-'+id,0).setOrigin(.5,52/56).setDisplaySize(height*48/56,height);
+ sprite.setTexture('books-pixel-'+id,0).setOrigin(.5,52/56).setDisplaySize(height*sprite.frame.width/sprite.frame.height,height);
  sprite.walkColumns=8;
  sprite.walkRows=4;
  sprite.walkCycle=[2,3,4,5,6,7];
  sprite.walkBreath=matchMedia('(prefers-reduced-motion: reduce)');
  sprite.walkRest=0;
- sprite.walkStride=12;
+ sprite.walkStride=vertical&&sprite.frame.width===160?8:12;
  sprite.walkDirections=null;
  sprite.walkMirroredDirections=[];
  sprite.walkSynthetic=false;
