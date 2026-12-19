@@ -243,11 +243,12 @@
             const u=reduced?1:Math.min(1,Math.max(0,(t-entry-220)/2200));
             // Keep the head and both feet in shot even with a shallow letterbox.
             // Center the crop on the same point as the paving, not on the river.
-            const span=Math.min(.206,.42*height/h,.34*width/w);
+            const span=Math.min(.206,.42*height/h,.60*width/w);
             const along=.281+span*((hero?0:.446)+u*.554-.5);
             const crop=Math.min(h-height,Math.max(0,.75*h-.67*height));
-            bg.style.objectPosition='28.1% '+(h>height?100*crop/(h-height):0)+'%';
-            x=w*along+(width-w)*.281;
+            const left=Math.max(0,w*.281-width*.5);
+            bg.style.objectPosition=(w>width?100*left/(w-width):0)+'% '+(h>height?100*crop/(h-height):0)+'%';
+            x=w*along-left;
             const foot=h*(.75-(along-.281)*1.02)-crop;
             y=height*.79-foot-size*9/128;
             facing=2;
