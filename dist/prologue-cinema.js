@@ -241,11 +241,17 @@
             // Trace the southwest paving in the native 3:2 map, compensating object-fit:cover.
             const w=Math.max(width,height*1.5), h=w/1.5;
             const u=reduced?1:Math.min(1,Math.max(0,(t-entry-220)/2200));
-            const along=.178+(hero?0:.092)+u*.114;
-            x=w*along+(width-w)*.28;
-            y=h*(.145+(along-.178)*1.02)-size*9/128-height*.21;
+            // Keep the head and both feet in shot even with a shallow letterbox.
+            // Center the crop on the same point as the paving, not on the river.
+            const span=Math.min(.206,.42*height/h,.34*width/w);
+            const along=.281+span*((hero?0:.446)+u*.554-.5);
+            const crop=Math.min(h-height,Math.max(0,.75*h-.67*height));
+            bg.style.objectPosition='28.1% '+(h>height?100*crop/(h-height):0)+'%';
+            x=w*along+(width-w)*.281;
+            const foot=h*(.75-(along-.281)*1.02)-crop;
+            y=height*.79-foot-size*9/128;
             facing=2;
-            step=u===0||u===1?0:[1,2,3,2][Math.floor(u*w*.114/(size*.094))%4];
+            step=u===0||u===1?0:[1,2,3,2][Math.floor(u*w*span*.554/(size*.094))%4];
           }
           if(exchange){
             // The receiving palm is lower than the paper in the original drawings.
@@ -280,7 +286,7 @@
       }
       if((vertical||id==='C03')&&!reduced){bg.style.animation='none';void bg.offsetWidth;bg.style.animation=vertical&&id!=='C03'?'c03-pan 7s ease-out both':'';}
       if(roster&&id==='C02'&&index===3){
-        bg.style.animation='none';bg.style.objectPosition='28% 100%';
+        bg.style.animation='none';
       }
       next.disabled=false;next.textContent=index===list.length-1?(id==='C01'?'Continuar al creador':'Continuar'):'Continuar';}paused=false;suspendedAt=null;syncSuspension();pause.textContent='Pausar';window.CenizasTelemetry?.cinematic(id,'beat-'+(index+1));onBeat(index);};
     const nextBeat=()=>{if(video&&!video.ended&&!reduced)return;if(index>=list.length-1){finish(true);return;}index++;render();};
