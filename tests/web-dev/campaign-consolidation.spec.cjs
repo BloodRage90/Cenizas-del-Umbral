@@ -330,7 +330,9 @@ for (const [books, damage] of [
         books && process.env.AV21 === 'B'
           ? process.env.AV22 === 'B'
             ? process.env.AV23 === 'B'
-              ? '#roster-link'
+              ? process.env.AV24 === 'B'
+                ? '#living-link'
+                : '#roster-link'
               : '#painted-link'
             : '#vertical-link'
           : damage

@@ -24,7 +24,15 @@ if (process.env.AV23 && dir)
     });
 
     await p.goto('/');
-    await p.locator(side === 'B' ? '#roster-link' : '#painted-link').click();
+    await p
+      .locator(
+        side === 'B'
+          ? process.env.AV24 === 'B'
+            ? '#living-link'
+            : '#roster-link'
+          : '#painted-link',
+      )
+      .click();
     const desktop = info.project.name === 'desktop';
     const points = [['dialog', 'bosque', 1375, 655]];
     if (desktop)

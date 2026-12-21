@@ -1,3 +1,4 @@
+/* global window */
 /* global localStorage, document, crypto */
 const { test, expect } = require('@playwright/test');
 const source = require('node:fs').readFileSync('dist/chapter.js', 'utf8');
@@ -52,6 +53,21 @@ const fixed = [
   },
 ];
 async function start(page, encounter, fragile = false, hero, books = false) {
+  if (process.env.AV24)
+    await page.addInitScript(() => {
+      let module;
+      Object.defineProperty(window, 'CenizasAtelier', {
+        get: () => module,
+        set: (api) => {
+          module = api;
+          const original = api.foreground;
+          api.foreground = (scene, place) => {
+            window.sceneQA = scene;
+            return original(scene, place);
+          };
+        },
+      });
+    });
   const slot = books ? bookKey : key;
   // Casos aislados de afinidad, interrupción o caída ante un jefe con ataque inicial. Una semilla
   // deja la primera acción al protagonista y permite observar un impacto.
@@ -79,7 +95,9 @@ async function start(page, encounter, fragile = false, hero, books = false) {
         ? process.env.AV21 === 'B'
           ? process.env.AV22 === 'B'
             ? process.env.AV23 === 'B'
-              ? '#roster-link'
+              ? process.env.AV24 === 'B'
+                ? '#living-link'
+                : '#roster-link'
               : '#painted-link'
             : '#vertical-link'
           : '#books-pixel-link'
@@ -589,6 +607,28 @@ if (process.env.AV23 && process.env.AV18_CAST) {
       );
       await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 450));
       await page.clock.runFor(1160);
+      if (process.env.AV24) {
+        const report = await page.evaluate(() => {
+          const s = window.sceneQA,
+            cam = s.cameras.main,
+            view = cam.worldView;
+          return {
+            hero: s.hero.texture.key,
+            actor: s.hero.atelierId,
+            camera: [view.x, view.y, view.width, view.height].map(Math.round),
+            cast: s.children.list
+              .filter(
+                (o) =>
+                  o.visible &&
+                  o.texture &&
+                  /^(books-pixel-|pixel-enemy-|trail-sign|chest)/.test(o.texture.key),
+              )
+              .map((o) => [o.texture.key, Math.round(o.x), Math.round(o.y), o.alpha]),
+          };
+        });
+        expect(report.actor).toBe('cael');
+        console.log(e.id, JSON.stringify(report));
+      }
       await page.screenshot({
         path: process.env.AV18_CAST + '/fight-' + e.id + '.png',
         scale: 'css',
