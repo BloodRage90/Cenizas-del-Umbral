@@ -35,7 +35,7 @@ LivingSound sintetiza en Web Audio nueve timbres propios con ruido determinista,
 
 ## Reproducir y medir
 
-Usar Node 22.14.0, pnpm 11.25.0 con el lockfile, Chrome con AVC, FFmpeg, FFprobe y ZIP. Desde un clon con ambas revisiones, ejecutar el flujo privado review24.yml o definir PLAYWRIGHT_EXECUTABLE_PATH y ejecutar `bash scripts/package24.sh /tmp/revision24` en un destino nuevo. El empaquetador reconstruye cada revisión por SHA. Las fechas y el muestreo real del navegador hacen que las sumas cambien entre ejecuciones. Comprobar el manifiesto de cada entrega por separado.
+Usar Node 22.14.0, pnpm 11.25.0 con el lockfile, Chrome con AVC, FFmpeg, FFprobe y ZIP. Desde un clon con ambas revisiones, consultar el flujo de entrega cifrada review24.yml o definir PLAYWRIGHT_EXECUTABLE_PATH y ejecutar `bash scripts/package24.sh /tmp/revision24` en un destino nuevo. El empaquetador reconstruye cada revisión por SHA. Las fechas y el muestreo real del navegador hacen que las sumas cambien entre ejecuciones. Comprobar el manifiesto de cada entrega por separado.
 
 Con el servidor local en el puerto 4173, ejecutar `node scripts/measure24.cjs B` o sustituir B por A con el servidor de referencia o por R en el perfil reducido. El segundo argumento opcional selecciona un ancho. El tercero, gl, solicita WebGL por software con un Chromium que lo admita. Usar el backend que devuelve Phaser. Los 150 intervalos por muestra miden navegador, movimiento por teclado y el turno de J04. La suma de texturas RGBA es una estimación sin sobrecostes del controlador. PSS incluye los procesos de Chromium observables en Linux. No extrapolar a hardware físico.
 
@@ -44,3 +44,11 @@ Los resultados de cierre, fallos y reintentos están en los registros de entrega
 ## Acceso a la entrega
 
 El repositorio es público. La autenticación para descargar artefactos no concede exclusividad al propietario. El flujo de muestra cifra el archivo que contiene ambos ZIP mediante CMS y AES-256-GCM. Solo se versiona el certificado público. La clave de recuperación se entrega por separado. Tras extraer el artefacto, usar OpenSSL 3 con `openssl cms -decrypt -binary -inform DER -in Entrega.zip.cms -inkey Clave-18.A.2.4.pem -out Entrega.zip`, extraer el archivo resultante y comprobar `sha256sum -c SHA256SUMS`. El código y la vista de desarrollo del flujo general conservan la visibilidad del repositorio.
+
+## Resultados de cierre
+
+Los registros locales de la entrega distinguen los 49 casos controlados de campo de los tres recorridos continuos de Juego nuevo a B06 (focos, paso sin J04 y daño con rescate). El comparador contiene 12 vídeos con señal de audio y 34 capturas. La copia local del juego se recuperó desde los recursos de acc0684 y desde el repositorio. Se verificaron los bytes y el arranque del ZIP reconstruido. La recuperación de la descarga remota en este entorno quedó limitada por HTTP 403. Las dos copias de muestra iniciales sin cifrar se retiraron de Actions. No se completó el respaldo en Drive.
+
+En las cuatro vistas Canvas, el p95 medio entre dos series por estado quedó entre 17,1 y 18,1 ms en B. Las texturas RGBA estimadas pasaron de 167,8 a 170,5 MiB. En 844 × 390 subió el máximo de PSS de 452 a 523 MiB. Tras seis recargas adicionales ambas versiones crecieron unos 100 MiB y B mantuvo tres bucles activos. Pendientes la observación prolongada de memoria, los picos de p99, la valoración visual, la escucha y el hardware físico. WebGL con SwiftShader resultó más lento que Canvas.
+
+En 74a2105 pasaron la [CI general](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/50848204915) (166 pruebas Node y 96 de navegador) y la [entrega cifrada](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/50848204858) con el visor extraído. La [revisión previa](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/50846422695) pasó en d8b9d50. Solo se modificaron la distribución cifrada y su documentación tras esa revisión. El registro de cierre conserva la evidencia de 74a2105 sin volver a generar medios.

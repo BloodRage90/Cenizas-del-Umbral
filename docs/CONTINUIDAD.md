@@ -2,7 +2,7 @@
 
 ## Estado recuperable
 
-- **18.A.2.4 · Escenarios vivos** en [la rama privada](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-4-living-world). Base 89d5c55, A acc0684 y B jugable 6f0c288. [Matriz, dependencias, alcance y recuperación](production/BLOQUE-18-A-2-4.md). La punta incorpora pruebas y empaquetado. Comparar en Canvas con el mismo origen de Libros. Mantener la revisión artística, la escucha y las pruebas físicas abiertas. Detener producción tras la entrega de este bloque.
+- **18.A.2.4 · Escenarios vivos** en [la rama de producción](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-4-living-world). Base 89d5c55, A acc0684 y B jugable 6f0c288. [Matriz, dependencias, alcance y recuperación](production/BLOQUE-18-A-2-4.md). CI general y muestra cifrada verificadas en 74a2105. El repositorio es público. Conservar el kit de recuperación fuera del repositorio. El último cambio solo documenta los resultados. Comparar en Canvas con el mismo origen de Libros. Mantener la revisión artística, la escucha y las pruebas físicas abiertas. Detener producción tras la entrega de este bloque.
 
 - **18.A.2.3 · revisión de reparto** en [la rama de producción](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-3-complete-artistic-roster). Base 458619e, candidato jugable acc0684 y comparación frente a 4790d5b. [Matriz, recuperación, método y reservas](production/BLOQUE-18-A-2-3.md). Menú «Reparto ilustrado». El paquete de Actions se identifica por el SHA de juego y el HEAD contiene el instrumental de revisión. Se esperan evaluación creativa y pruebas físicas. No avanzar a otro bloque.
 
