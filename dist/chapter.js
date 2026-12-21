@@ -95,6 +95,7 @@ function drawCrossing(sc){
  const high=state.book2.water==='high';
  rooms.bosque=window.CenizasRiver.terrain(dryForest,high);
  if(state.place==='bosque'&&high){
+  if(window.LivingWorld)return window.LivingWorld.crossing(sc,rooms.bosque);
   const g=sc.crossing=sc.add.graphics().setDepth(1);
   g.fillStyle(0x245465,.94).fillRect(958,605,53,82);
   for(let i=0;i<10;i++)g.fillStyle(0x98d1c4,.72).fillRect(960+(i*17)%28,608+i*8,17,2);
@@ -1150,7 +1151,7 @@ CampaignScene.prototype.applyHeroSprite=function(c=character){
   useBooksWalk(this.hero,pixelCast[c.playableId],110);
 };
 const originalSceneCreate=CampaignScene.prototype.create,originalSceneEnter=CampaignScene.prototype.enter,originalSceneUpdate=CampaignScene.prototype.update;
-CampaignScene.prototype.create=function(){originalSceneCreate.call(this);if(booksEdition&&!this.failed){this.riverLayers=window.CenizasRiverLayers.create(this);this.bookProps=window.CenizasBookProps(this,Motion);}this.environment=window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
+CampaignScene.prototype.create=function(){originalSceneCreate.call(this);if(booksEdition&&!this.failed){this.riverLayers=(window.LivingWorld||window.CenizasRiverLayers).create(this);this.bookProps=window.CenizasBookProps(this,Motion);}this.environment=!window.LivingWorld&&window.CenizasEnvironmentFX?.create?.(this);this.events.once('shutdown',()=>this.environment?.destroy?.());applyHeroVisual(this);};
 CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally){
   useBooksWalk(this.ally,'elara',110);
   if(state.flags.elara&&!battle){
@@ -1171,7 +1172,7 @@ CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHero
  }if(this.painted)window.CenizasAtelier.foreground(this,state.place);drawJ04Preview();};
 CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);
  if(this.painted&&this.j04Preview?.active)window.CenizasAtelier.root(this.j04Preview,this.hero.x>this.j04Preview.x,this.hero.walkBreath.matches?0:t);
- if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);this.riverLayers?.update(state.place,t);this.bookProps?.update(state,t,dt,bookSpot(),battle);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
+ if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);this.riverLayers?.update(state.place,t,state,battle);this.bookProps?.update(state,t,dt,bookSpot(),battle);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
 $('interact').onclick=()=>scene?.nearest&&interact(scene.nearest.id);$('journal').onclick=journal;$('bag').onclick=inventory;$('quest').onclick=map;$('character').onclick=inventory;
 $('battle-log').onclick=()=>paper('Tiradas del encuentro','<div class="logs">'+battle.s.history.slice(-30).map(t=>`<p>${esc(t)}</p>`).join('')+'</div>');
 $('control-mode').onclick=()=>{state.elaraMode=elaraAutomatic()?'manual':'auto';autoOnce=false;stop();autoAt=performance.now()+2000;renderBattle();save();};$('tactic').onchange=e=>{state.tactic=e.target.value;save();};$('auto').onclick=()=>{if(battle?.actor.id==='elara'&&!elaraBusy){autoOnce=true;renderBattle();autoAt=performance.now()+1800;}};
