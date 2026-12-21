@@ -1,5 +1,15 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.2.4
+
+[Escenarios vivos · matriz y reproducción](BLOQUE-18-A-2-4.md) · Prioridad de integración P0 sobre la versión de reparto. Ocho mapas, tres cinemáticas y diecisiete encuentros hasta B06. Preservar el selector histórico y las siete composiciones. Criterios de evaluación pendientes de Dirección Creativa y QA física.
+
+| Área | Evidencia | Pendiente |
+|---|---|---|
+| Capas y legibilidad | Recortes de las pinturas originales, oclusión por apoyo y plano propio durante los combates | Evaluar máscara y naturalidad en marcha y combate a velocidad real |
+| Sonido y movimiento | Ambiente espacial, contactos, transiciones y preferencia de reducción | Escucha con altavoces y auriculares, móvil real y mando |
+| Entrega aislada | Juego y comparador anclados a 6f0c288, registros y manifiesto por paquete | Mantener el dictamen humano abierto y no promocionar |
+
 ## Revisión 18.A.2.3
 
 [Matriz de acc0684](BLOQUE-18-A-2-3.md) · La integración alcanza 19 figuras y 17 adversarios hasta las huertas. Conservar la revisión previa y las siete mezclas.
