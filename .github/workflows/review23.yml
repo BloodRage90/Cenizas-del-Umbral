@@ -4,6 +4,7 @@ on:
     branches: [feature/bloque-18-a-2-3-complete-artistic-roster]
 permissions:
   contents: read
+  actions: read
 jobs:
   capture:
     runs-on: ubuntu-latest
@@ -25,13 +26,22 @@ jobs:
           sudo apt-get install --yes ffmpeg zip
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
+      - name: Recuperar las tomas ya verificadas de 4790d5b
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50339836358
+          name: Cenizas-18.A.2.3-c593446
+          path: ${{ runner.temp }}/anterior
       - name: Grabar con Chrome y decodificación AVC
         env:
+          AV23_ACCEPTED: ${{ runner.temp }}/anterior
           PLAYWRIGHT_EXECUTABLE_PATH: /usr/bin/google-chrome
         run: bash scripts/package23.sh "$RUNNER_TEMP/revision"
       - uses: actions/upload-artifact@v4
         with:
-          name: Cenizas-18.A.2.3-c593446
+          name: Cenizas-18.A.2.3-acc0684
           path: |
             ${{ runner.temp }}/revision/*.zip
             ${{ runner.temp }}/revision/SHA256SUMS

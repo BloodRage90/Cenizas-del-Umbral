@@ -173,6 +173,32 @@ if (process.env.AV23 && dir)
         quality: 96,
         scale: 'css',
       });
+      if (id === 'dialog' && side === 'B') {
+        await p.locator('[data-close="story"]').click();
+        await p.evaluate(() => {
+          window.CenizasPrologue.play('C02', { character: { playableId: 'guardia' }, startAt: 3 });
+        });
+        const film = p.locator('#cinematic-c02');
+        await film.waitFor();
+        for (const delay of [180, 2700]) {
+          await p.waitForTimeout(delay);
+          const actors = await film.locator('.c01-scene').evaluate((scene) => {
+            const box = scene.getBoundingClientRect();
+            return [...scene.querySelectorAll('canvas.c01-actor')].map((actor) => {
+              const r = actor.getBoundingClientRect();
+              return Math.min(
+                r.left - box.left,
+                box.right - r.right,
+                r.top - box.top,
+                box.bottom - r.bottom,
+              );
+            });
+          });
+          expect(actors).toHaveLength(2);
+          for (const margin of actors) expect(margin).toBeGreaterThanOrEqual(-1);
+        }
+        await film.locator('[data-skip-c01]').click();
+      }
       if (id === 'far') {
         await p.locator('#bag').click();
         await expect(p.locator('#paper-title')).toHaveText('Personaje y mochila');

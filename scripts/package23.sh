@@ -4,7 +4,7 @@ set -euo pipefail
 out=$(realpath -m "$1")
 mkdir "$out"
 base=4790d5b4d1a1188edfd342337a0bc4c9c427a0d8
-candidate=c5934462f1deb1c65124b00c040132f4fd3543a4
+candidate=acc068402766ed100888f1e7a9b2263ae6e8351a
 branch=feature/bloque-18-a-2-3-complete-artistic-roster
 if [[ -n ${2:-} ]]; then
   capture=$(realpath "$2")
@@ -12,6 +12,14 @@ else
   capture=$(mktemp -d)
   git clone -q --local --no-checkout . "$capture/repo"
   for side in A B; do
+    # The A take is unaffected by the camera correction. Recapture on cache miss.
+    if [[ $side == A && -n ${AV23_ACCEPTED:-} && -f $AV23_ACCEPTED/SHA256SUMS ]] &&
+      (cd "$AV23_ACCEPTED" && sha256sum -c SHA256SUMS) &&
+      unzip -p "$AV23_ACCEPTED/Comparador-18.A.2.3.zip" REVISAR.txt | grep -Fxq "A · $base";then
+      unzip -q "$AV23_ACCEPTED/Comparador-18.A.2.3.zip" 'A/*' -d "$capture"
+      echo "A recuperada de 50339836358"
+      continue
+    fi
     rev=$base
     dest=Origen
     ref=feature/bloque-18-a-2-2-integracion-artistica
@@ -33,6 +41,7 @@ cp "$capture"/Juego/game/atelier/{town,nudo}.webp "$out/Atlas"
 for file in "$capture"/Juego/game/roster/*.webp;do
   if [[ $file != *Fight.webp ]];then cp "$file" "$out/Atlas";fi
 done
+shopt -s nullglob
 for side in A B;do
   mkdir "$out/$side"
   for file in "$capture/$side/"{valdara,j04,j01,c01,c02,c03}.mp4 "$capture/$side/"*.jpg;do
@@ -51,10 +60,10 @@ launcher(){
 launcher "process.env.WEB_DEV_DIR = require('node:path').join(__dirname, 'Juego');" > "$out/Iniciar.cjs"
 launcher "process.env.WEB_DEV_DIR = __dirname;" >"$out/Revisar.cjs"
 echo "18.A.2.3 · $branch · $candidate
-Descomprime el ZIP completo. Con Node 22, ejecuta node Iniciar.cjs en la carpeta extraída. Abre http://127.0.0.1:4174/ y elige 18.A.2.3 · Reparto ilustrado. Usarás el mismo guardado de Libros en ese origen. Comprueba la mezcla C en el selector musical. Para cerrar el servidor usa Ctrl+C." >"$out/JUGAR.txt"
+Descomprime el ZIP completo. Con Node 22, ejecuta node Iniciar.cjs en la carpeta extraída. Abre http://127.0.0.1:4173/ y elige 18.A.2.3 · Reparto ilustrado. Usarás el mismo guardado de Libros en ese origen. Comprueba la mezcla C en el selector musical. Para cerrar el servidor usa Ctrl+C." >"$out/JUGAR.txt"
 echo "A · $base
 B · $candidate
-Extrae todo y abre Comparar.html. Si tu navegador restringe archivos locales, usa node Revisar.cjs y abre http://127.0.0.1:4174/Comparar.html con el juego cerrado." >"$out/REVISAR.txt"
+Extrae todo y abre Comparar.html. Si tu navegador restringe archivos locales, usa node Revisar.cjs y abre http://127.0.0.1:4173/Comparar.html con el juego cerrado." >"$out/REVISAR.txt"
 cd "$out"
 for file in {A,B}/{j04,j01,valdara}.mp4;do
   duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$file")

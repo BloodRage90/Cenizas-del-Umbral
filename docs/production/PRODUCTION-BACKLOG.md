@@ -2,7 +2,7 @@
 
 ## Revisión 18.A.2.3
 
-[Matriz de c593446](BLOQUE-18-A-2-3.md) · La integración alcanza 19 figuras y 17 adversarios hasta las huertas. Conservar la revisión previa y las siete mezclas.
+[Matriz de acc0684](BLOQUE-18-A-2-3.md) · La integración alcanza 19 figuras y 17 adversarios hasta las huertas. Conservar la revisión previa y las siete mezclas.
 
 | Área | Evidencia | Pendiente |
 |---|---|---|

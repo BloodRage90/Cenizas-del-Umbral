@@ -1,6 +1,6 @@
 # 18.A.2.3 · Reparto de los libros I y II
 
-[Base 458619e](https://github.com/BloodRage90/Cenizas-del-Umbral/commit/458619ec5341757f571e30d9356ba08b2ea98519) · A `4790d5b4d1a1188edfd342337a0bc4c9c427a0d8` · [B jugable c593446](https://github.com/BloodRage90/Cenizas-del-Umbral/commit/c5934462f1deb1c65124b00c040132f4fd3543a4). El HEAD de entrega añade pruebas, comparador y documentación. En el menú elegir **18.A.2.3 · Reparto ilustrado**. Comparte la ranura de Libros. Las entradas anteriores siguen disponibles.
+[Base 458619e](https://github.com/BloodRage90/Cenizas-del-Umbral/commit/458619ec5341757f571e30d9356ba08b2ea98519) · A `4790d5b4d1a1188edfd342337a0bc4c9c427a0d8` · [B jugable acc0684](https://github.com/BloodRage90/Cenizas-del-Umbral/commit/acc068402766ed100888f1e7a9b2263ae6e8351a). El HEAD de entrega añade pruebas, comparador y documentación. En el menú elegir **18.A.2.3 · Reparto ilustrado**. Comparte la ranura de Libros. Las entradas anteriores siguen disponibles.
 
 ## Cobertura técnica y alcance de la aceptación
 
@@ -75,3 +75,11 @@ Quedan fuera del recuento de Libros los siete casos de la [matriz histórica](BL
 - Node 22.14.0, 166 de 166 pruebas, informe estático, ESLint y control de formato conformes. El primer lint señaló una declaración de document en el grabador y se corrigió.
 - Chromium local con Canvas. Piloto de plaza, Elara y J04 en escritorio y vertical, seis de seis. Profundidad y diálogos en 1280 × 720, 844 × 390, 667 × 375 y 390 × 844. Los 33 casos de defensa, poses y grupos pasaron sobre B. En A se ejecutaron en dos tandas de 27 y seis. Para evitar fotografiar el paneo de entrada, las capturas definitivas de formación se separan de la prueba de reacción.
 - Juego nuevo hasta B06 en escritorio por combate en el fresno y dos focos con Elara manual, y en móvil por paño y paso sin combatir contra el Nudo. Las pruebas naturales usan controles del juego, sin inyectar partida ni fijar tiradas. Se salta C03 en esas rutas y se contrasta en sus propias pruebas. El informe adjunto a la entrega agrega los resultados posteriores, la ruta por daño, las mediciones y los enlaces privados. El tiempo automatizado no representa duración de juego humano.
+
+## Control de encuadre posterior
+
+En c593446 las tres rutas naturales llegaron a B06, incluida la victoria por daño y el rescate en el muelle. Las pruebas de exteriores y modalidades sumaron 14 pases y 18 omisiones por perfil. La primera captura local de C01 agotó el espacio temporal. El reintento grabó los tres capítulos y las tres tomas móviles. Actions completó sus tres trabajos en [90cde5b](https://github.com/BloodRage90/Cenizas-del-Umbral/commit/90cde5bedbe89c52821724907eae592cf4c4f78e).
+
+Al cotejar C02 con las medidas de pantalla se detectó que la calzada salía de plano en horizontal. La primera corrección pasó tres vistas y falló en vertical por 3,16 píxeles de margen exterior. El candidato acc0684 centra el recorte de ambos ejes y ajusta la marcha al espacio visible. La nueva prueba mide las dos cajas completas al inicio y al final del desplazamiento. Entre los dos paquetes jugables solo difieren prologue-cinema.js y los dos sellos de compilación. El informe de entrega separa las comprobaciones heredadas y las del último candidato. El lanzador y los textos de recuperación usan 4173. El empaquetador reutiliza A si están disponibles las tomas verificadas de 4790d5b y vuelve a capturarla cuando caducan.
+
+En acc0684 pasaron las cuatro vistas con el control de encuadre, 166 pruebas Node, tres rutas naturales desde Juego nuevo hasta B06 y 28 casos de formación estable, compañeros y poses. La cuarta combinación de ruta y vista se omite porque el caso de daño está definido solo en móvil. Se conservaron los registros de reintentos. La producción queda limitada a la evaluación de este candidato.
