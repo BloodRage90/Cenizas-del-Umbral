@@ -92,7 +92,8 @@
     let lastStats = '';
     let padHeld = [];
     const camera = scene.cameras.main;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const living = window.LivingWorld;
+    const reduced = living ? window.LivingArt.reduced() : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const temporary = [];
     const actors = {
       hero: scene.hero,
@@ -150,6 +151,8 @@
         return [id, to && nav.clear(room, from, to) ? to : from];
       }),
     );
+    // Use only clear, navigable approach segments. Saved formations take precedence.
+    if(living && !saved) living.space(bases,actors,nav,room,battle.s);
     const starts = Object.fromEntries(
       Object.entries(actors).map(([id, actor]) => [id, position(actor)]),
     );
@@ -227,6 +230,16 @@
           .setOrigin(0.5, 60 / 64)
           .setDisplaySize(enemyHeight(enemyKey), enemyHeight(enemyKey));
     }
+    if(living){
+      scene.livingActors={actors,poses,feet:{},paused:()=>paused};
+      for(const mark of marksOnGround)mark.setVisible(false);
+      for(const extra of [...scene.npcs,scene.ally]){
+        if(extra&&!Object.values(actors).includes(extra)){
+          extra.wasInField=extra.visible;
+          extra.setVisible(false);
+        }
+      }
+    }
     const clock = new Timeline(
       saved?.clock?.runId || crypto.randomUUID(),
       settle,
@@ -257,6 +270,10 @@
     camera.stopFollow();
     const normalZoom = camera.zoom;
     const combatZoom = Math.min(1.18, Math.max(0.87, normalZoom * 1.14));
+    if(living){
+      const points=Object.values(bases);
+      center={x:points.reduce((v,p)=>v+p.x,0)/points.length,y:Math.max(...points.map(p=>p.y))+Math.min(52, camera.height*.056/combatZoom)};
+    }
     camera.pan(center.x, center.y, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
     camera.zoomTo(combatZoom, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
     node.hidden = false;
@@ -399,6 +416,13 @@
 
     function completeExit() {
       detach();
+      if(living){
+        scene.livingActors=null;
+        for(const extra of [...scene.npcs,scene.ally])if(extra?.wasInField!==undefined){
+          extra.setVisible(extra.wasInField);delete extra.wasInField;
+        }
+        for(const a of Object.values(actors))a.setDepth(a.y);
+      }
       node.hidden = true;
       for (const actor of Object.values(actors)) actor.clearTint?.();
       for (const id of Object.keys(poses)) actors[id].setVisible(true);
@@ -682,6 +706,7 @@
         }
         const unit = battle.s.units.find((unit) => unit.id === id);
         const groundY = point.y;
+        if(living)scene.livingActors.feet[id]=groundY;
         if (scene.pixelCast && !reduced && id === 'enemy' && flying && unit?.hp > 0)
           point.y -= 8 + 5 * Math.sin(clock.state.time / 225);
         const dx = point.x - actor.x;
@@ -789,6 +814,11 @@
             .setPosition(point.x, point.y)
             .setDepth(point.y);
         }
+        if(living){
+          const z=1110+point.y*.63;
+          actor.setDepth(z);
+          poses[id]?.setDepth(z);
+        }
         if (scene.pixelCast && id === 'enemy')
           marksOnGround[index].setScale(heavy ? 1.65 : roots ? 1.38 : flying ? 0.67 : 1, 1);
         marksOnGround[index]
@@ -863,7 +893,11 @@
                 ? 0xc2c2ff
                 : 0xf6d387;
         flare.setDepth(target.y + 2).lineStyle(4, color, reduced ? 0.55 : 0.92);
-        if (scene.pixelCast && !reduced && (damage || action.input?.kind === 'block')) {
+        if(living&&!reduced){
+          const fraction=ease((age-marks.contact)/(marks.recover-marks.contact));
+          living.strike(flare,target,fraction,color,action.input?.kind==='block',damage,magic);
+        }
+        if (!living && scene.pixelCast && !reduced && (damage || action.input?.kind === 'block')) {
           const u = ease((age - marks.contact) / (marks.recover - marks.contact));
           for (let i = 0; i < 7; i++) {
             const a = i * 2.4,
@@ -873,7 +907,7 @@
               .fillRect(target.x + Math.cos(a) * r, target.y - 36 + Math.sin(a) * r + u * 11, 4, 3);
           }
         }
-        if (consolidated && magic) {
+        if ((!living || reduced) && consolidated && magic) {
           flare.lineBetween(
             active?.x ?? target.x,
             (active?.y ?? target.y) - 46,
@@ -881,7 +915,7 @@
             target.y - 35,
           );
           flare.strokeCircle(target.x, target.y - 35, 24);
-        } else {
+        } else if (!living || reduced) {
           flare.strokeCircle(
             target.x,
             target.y - 35,
@@ -940,6 +974,7 @@
         cue = action.id;
         sfx?.play('interrupt');
       }
+      if(living)flare.setDepth(1930);
     }
 
     function pollController(now) {

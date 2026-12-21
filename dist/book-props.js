@@ -31,7 +31,8 @@ window.CenizasBookProps = (scene, Motion) => {
       if(!moving)resident.setFlipX(false);
       resident.setTexture(key,frame).setOrigin(.5,119/128).setDisplaySize(102,102)
         .setPosition(g.x,g.y).setDepth(g.y).setVisible(true);
-      g.fillStyle(0x17141a,.38).fillEllipse(0,1,40,10);
+      if(window.LivingWorld)scene.livingResident=resident;
+      else g.fillStyle(0x17141a,.38).fillEllipse(0,1,40,10);
       return;
     }
     const foot = moving ? Math.round(5 * Math.sin(step * 0.14)) : 0;
@@ -100,6 +101,7 @@ window.CenizasBookProps = (scene, Motion) => {
       if(statement){
         const key='books-pixel-neighbor';
         if(!resident)resident=scene.add.sprite(578,606,key,2);
+        if(window.LivingWorld)scene.livingResident=resident;
         resident.setTexture(key,2).setOrigin(.5,119/128).setDisplaySize(104,104)
           .setFlipX(false).setPosition(578,606).setDepth(606).setVisible(true);
       }
