@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cenizas del Umbral · Escenarios vivos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 2000px;
+      background: #0e1b1d;
+      color: #f2ebda;
+      font: 16px/1.45 system-ui;
+      padding: clamp(14px, 2.6vw, 46px);
+    }
+    h1 {
+      font:
+        clamp(24px, 3.1vw, 49px) Georgia,
+        serif;
+      margin: 0.25em 0;
+    }
+    .kicker,
+    figcaption {
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #e6c080;
+      letter-spacing: 0.12em;
+    }
+    nav,
+    section {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    button,
+    select {
+      background: #1e3232;
+      color: inherit;
+      font: inherit;
+      border: 1px solid #526865;
+      border-radius: 6px;
+      padding: 9px 13px;
+      max-width: 100%;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button[aria-pressed='true'],
+    #play {
+      background: #ebcf95;
+      color: #1a2020;
+    }
+    select {
+      flex: 1;
+      max-width: 440px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(490px, 100%), 1fr));
+      gap: 16px;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    figcaption {
+      padding: 8px 0;
+    }
+    img,
+    video {
+      display: block;
+      width: 100%;
+      max-height: 71vh;
+      object-fit: contain;
+      background: #071213;
+      border-radius: 4px;
+    }
+    input {
+      min-width: 80px;
+      flex: 1;
+      accent-color: #ddbd82;
+    }
+    p {
+      color: #b6ccc7;
+      max-width: 100ch;
+    }
+    header {
+      border-bottom: 1px solid #425755;
+      padding-bottom: 14px;
+    }
+    small {
+      font-size: 14px;
+      color: #acc6bf;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #eee;
+      background: #345956;
+      color: #fff;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <header>
+    <div class="kicker">Cenizas del Umbral · Libros I y II</div>
+    <h1>Escenarios vivos</h1>
+    <small>Revisión privada 18.A.2.4 &nbsp; / &nbsp; A · acc0684 &nbsp; / &nbsp; B · 6f0c288</small>
+  </header>
+  <nav>
+    <select id="choice" aria-label="Toma"></select
+    ><button data-v="AB" aria-pressed="true">Ambos</button><button data-v="A">Solo A</button
+    ><button data-v="B">Solo B</button>
+  </nav>
+  <main id="views"></main>
+  <section id="controls">
+    <button id="play">Reproducir</button
+    ><input
+      type="range"
+      id="seek"
+      min="0"
+      max="20"
+      step=".05"
+      value="0"
+      aria-label="Tiempo"
+    /><output id="time">0 s</output><button id="sound">Audio B</button>
+  </section>
+  <p id="note"></p>
+  <small
+    >Capturas preparadas del juego. Las rutas desde Juego nuevo y las métricas están documentadas
+    por separado. La distancia entre actores y el encuadre pueden variar por las correcciones de
+    combate.</small
+  >
+  <script>
+    const items = [
+      [
+        'Paisajes con sonido',
+        ['plaza', 'Valdara y la fuente'],
+        ['taller', 'Taller del silencio'],
+        ['criptas', 'Criptas del río'],
+        ['bosque', 'Bosque de los Susurros'],
+        ['molino', 'Garganta del molino'],
+        ['embarcadero', 'Embarcadero'],
+      ],
+      [
+        'Recorrido',
+        ['lindero', 'Lindero'],
+        ['explanada', 'Explanada y huertas'],
+        ['umbral', 'Salida de la plaza'],
+        ['llegada', 'Entrada al Taller'],
+        ['dialog-390', 'Diálogo del puente · 390 × 844'],
+        ['reducido', 'Movimiento reducido'],
+      ],
+      [
+        'Cinemáticas',
+        ['c01', 'C01 · Valdara'],
+        ['copia', 'C02 · Entrega de la copia'],
+        ['sendero', 'C02 · Camino del bosque'],
+        ['c03', 'C03 · Orden y tapia'],
+      ],
+      [
+        'Combates',
+        ['fight-echo', 'Eco del Taller'],
+        ['fight-taller-clockwork-raven', 'Cuervo de engranajes'],
+        ['fight-chest-guardian', 'Centinela del cofre'],
+        ['fresno-elara-ordan', 'Eco del fresno'],
+        ['fight-bosque-willow-spirit', 'Espíritu del sauce'],
+        ['fight-custodian', 'J01 · Custodio'],
+        ['fight-j04', 'J04 · Nudo de los Susurros'],
+      ],
+    ];
+    const $ = (id) => document.getElementById(id),
+      list = $('choice');
+    for (const [label, ...entries] of items) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      for (const [key, title] of entries) group.append(new Option(title, key));
+      list.append(group);
+    }
+    let sides = 'AB',
+      audio = 'B',
+      videos = [];
+    function mix() {
+      for (const v of videos) v.muted = v.dataset.side !== audio;
+      $('sound').textContent = 'Audio ' + audio;
+      $('sound').hidden = sides !== 'AB';
+    }
+    function pause() {
+      videos.forEach((v) => v.pause());
+      $('play').textContent = 'Reproducir';
+    }
+    function draw() {
+      pause();
+      $('views').replaceChildren();
+      videos = [];
+      const movie = list.selectedIndex < 6;
+      $('controls').hidden = !movie;
+      $('note').textContent = movie
+        ? 'Se graba el lienzo de juego con música, pasos y efectos. Los primeros seis segundos muestran la cámara quieta. Cambia de audio para escuchar cada edición por separado.'
+        : 'Pulsa una captura para abrirla a su resolución original.';
+      for (const side of sides) {
+        const fig = document.createElement('figure'),
+          cap = document.createElement('figcaption');
+        cap.textContent = side === 'A' ? 'A · Reparto ilustrado' : 'B · Escenarios vivos';
+        fig.append(cap);
+        const src = side + '/' + list.value + (movie ? '.webm' : '.jpg');
+        if (movie) {
+          const v = document.createElement('video');
+          v.playsInline = true;
+          v.dataset.side = side;
+          v.preload = 'auto';
+          v.src = src;
+          v.onended = pause;
+          videos.push(v);
+          fig.append(v);
+        } else {
+          const a = document.createElement('a'),
+            img = new Image();
+          a.href = src;
+          a.target = '_blank';
+          img.src = src;
+          img.alt = side + ' · ' + list.selectedOptions[0].text;
+          a.append(img);
+          fig.append(a);
+        }
+        $('views').append(fig);
+      }
+      if (sides !== 'AB') audio = sides;
+      mix();
+      $('seek').value = 0;
+      $('time').textContent = '0 s';
+    }
+    $('play').onclick = async () => {
+      if (!videos[0].paused) return pause();
+      if (videos.some((v) => v.ended)) videos.forEach((v) => (v.currentTime = 0));
+      try {
+        await Promise.all(videos.map((v) => v.play()));
+        $('play').textContent = 'Pausa';
+      } catch {
+        pause();
+        $('note').textContent =
+          'Usa node Revisar.cjs y abre el enlace local en Chromium o Firefox.';
+      }
+    };
+    $('seek').oninput = (e) => videos.forEach((v) => (v.currentTime = Number(e.target.value)));
+    $('sound').onclick = () => {
+      audio = audio === 'B' ? 'A' : 'B';
+      mix();
+    };
+    setInterval(() => {
+      const v = videos[0];
+      if (!v || !videos.every((q) => isFinite(q.duration))) return;
+      $('seek').max = Math.min(...videos.map((q) => q.duration));
+      $('seek').value = v.currentTime;
+      $('time').textContent = v.currentTime.toFixed(1) + ' s';
+      if (!v.paused && videos[1] && Math.abs(videos[1].currentTime - v.currentTime) > 0.15)
+        videos[1].currentTime = v.currentTime;
+    }, 200);
+    for (const b of document.querySelectorAll('[data-v]'))
+      b.onclick = () => {
+        sides = b.dataset.v;
+        for (const other of document.querySelectorAll('[data-v]'))
+          other.setAttribute('aria-pressed', String(b === other));
+        draw();
+      };
+    list.onchange = draw;
+    draw();
+  </script>
+</html>

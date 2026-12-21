@@ -1,0 +1,43 @@
+name: Muestra privada 18.A.2.4
+on:
+  push:
+    branches: [feature/bloque-18-a-2-4-living-world]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          cache: pnpm
+      - run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg zip
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: Escenarios, sonido y pruebas de visibilidad en Canvas
+        run: |
+          printf '%s\n' '#!/bin/sh' 'exec /usr/bin/google-chrome --disable-webgl "$@"' > "$RUNNER_TEMP/canvas"
+          chmod +x "$RUNNER_TEMP/canvas"
+          export PLAYWRIGHT_EXECUTABLE_PATH="$RUNNER_TEMP/canvas"
+          bash scripts/package24.sh "$RUNNER_TEMP/revision"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cenizas-18.A.2.4-6f0c288
+          path: |
+            ${{ runner.temp }}/revision/*.zip
+            ${{ runner.temp }}/revision/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
