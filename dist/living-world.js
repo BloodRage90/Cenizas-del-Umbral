@@ -35,11 +35,6 @@
       next = 0,
       quality,
       shadows = 0;
-    if ((state.flags.bellSounds ?? 0) !== bellCount) {
-      if (bellCount !== undefined && state.flags.bellPlaza && map === 'plaza')
-        bellUntil = time + 1400;
-      bellCount = state.flags.bellSounds ?? 0;
-    }
     const shadow = shadowMap(sc);
     const sound = window.LivingSound;
     function clear() {
