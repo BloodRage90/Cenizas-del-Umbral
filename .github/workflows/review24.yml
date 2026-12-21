@@ -26,27 +26,18 @@ jobs:
           sudo apt-get install --yes ffmpeg zip
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
-      - name: Reutilizar la captura privada del mismo juego si la receta coincide
+      - name: Recuperar los ZIP de la misma revisión cuando sigan disponibles
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # 6d53167 contains the original package recipe and the same two immutable builds.
-          git diff --quiet 6d5316741a48e86cb008e104c881d0f921f2e26f HEAD -- dist scripts/package24.sh scripts/living-review.cjs scripts/living-scenes.cjs scripts/build-vertical.cjs art/revision-18-a-2-4.html tests/web-dev || exit 0
-          run=50845884027
-          for attempt in {1..36}; do
-            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion // .status') || exit 0
-            case "$status" in
-              success) break ;;
-              in_progress|queued) sleep 20 ;;
-              *) exit 0 ;;
-            esac
-          done
-          [[ "$status" == success ]] || exit 0
-          gh run download "$run" --name Cenizas-18.A.2.4-6f0c288 --dir "$RUNNER_TEMP/original" || exit 0
+          git diff --quiet d8b9d501b86f142db4cba82e18552a4683e91dba HEAD -- dist scripts art tests || exit 0
+          gh run download 50846422617 --name Cenizas-18.A.2.4-6f0c288 --dir "$RUNNER_TEMP/original" || exit 0
           cd "$RUNNER_TEMP/original"
+          sha256sum -c <<'SUMS'
+          eb55ab618401ea7c448b2eec2d9864a60dfff1edfaa90ba84f8c0a4132f481de  Comparador-18.A.2.4.zip
+          66c579913c73dbd3f114b1ce0cc6d4d76194385a99b98ae0c6ce19c6960330ed  Juego-18.A.2.4.zip
+          SUMS
           sha256sum -c SHA256SUMS
-          unzip -p Comparador-18.A.2.4.zip REVISAR.txt | grep -Fx 'B · 6f0c2881f8aacb02dfbd92cd3841305b4aa7549a'
-          unzip -p Juego-18.A.2.4.zip Juego/game/build-info.json | grep -F 6f0c2881f8aacb02dfbd92cd3841305b4aa7549a
           mv "$RUNNER_TEMP/original" "$RUNNER_TEMP/revision"
       - name: Escenarios, sonido y pruebas de visibilidad en Canvas
         run: |
@@ -60,12 +51,19 @@ jobs:
           trap 'kill "$server"' EXIT
           node scripts/check24.cjs
           cat "$dir/SHA256SUMS"
+      - name: Cifrar los dos ZIP antes de subirlos a Actions
+        run: |
+          cd "$RUNNER_TEMP/revision"
+          zip -q -0 ../Entrega.zip Juego-18.A.2.4.zip Comparador-18.A.2.4.zip SHA256SUMS
+          cd ..
+          sha256sum Entrega.zip
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in Entrega.zip \
+            -out Entrega.zip.cms "$GITHUB_WORKSPACE/.github/entrega24.crt"
+          sha256sum Entrega.zip.cms
       - uses: actions/upload-artifact@v4
         with:
-          name: Cenizas-18.A.2.4-6f0c288
-          path: |
-            ${{ runner.temp }}/revision/*.zip
-            ${{ runner.temp }}/revision/SHA256SUMS
+          name: Cenizas-18.A.2.4-6f0c288-CMS
+          path: ${{ runner.temp }}/Entrega.zip.cms
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
