@@ -80,7 +80,7 @@
        node.setVisible(shown);
        if(!shown)continue;
        let {alpha,dx,dy,angle}=sample(p,time/1000,camera);
-       if(type==='wheel'&&(place==='taller'&&fight?.s?.valveClosed||place==='molino'&&state.flags.millRecovered))angle=0;
+       if(type==='wheel'&&(place==='taller'&&(fight?.s?.valve||state.flags.workshop)))angle=0;
        if(type==='fall'&&place==='criptas'&&y<390&&(state.flags.custodian||fight?.s?.wheels?.length===2))alpha*=.23;
        if(still||type==='wind'){
          const hiding=[sc.hero,sc.ally].some(s=>s.visible&&s.x>x-10&&s.x<x+w+10&&s.y<node.depth&&s.y>y+36);
