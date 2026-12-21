@@ -8,7 +8,10 @@ const c01=source.split('C01:[')[1].split('C02:[')[0];
 assert(!c01.includes("actors:['hero'"), 'C01 no muestra protagonista antes del creador');
 assert.doesNotMatch(source, /animation(?:-name)?\s*[:=][^;}]*c01-breathe/);
 assert.doesNotMatch(source.slice(source.indexOf('function stage('),source.indexOf('const render=')), /(?:translateY|scaleY)\s*\(/, 'Sin oscilación vertical artificial');
-assert.match(source, /if\(vertical&&beat.kind!=='video'\)stage\(elapsed\)/);
+// Both layers follow the same paused transport and leave the authored video alone.
+assert.match(source, /if\(vertical&&beat.kind!=='video'\)\{stage\(elapsed\);living\?\.draw\(elapsed\);\}/);
+assert.match(source, /if\(living\)window\.LivingSound\.pause\(suspended\)/);
+assert.match(source, /living\?\.destroy\(\);clearInterval\(timer\)/);
 assert.match(source, /frame\.perform=.*=>/);
 assert.match(source, /ctx\.drawImage\(sheet,\(pose\?\?step\)\*width,band\*height/);
 assert.match(source, /if\(suspendedAt!==null\)return;[\s\S]*stage\(elapsed\)/);

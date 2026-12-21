@@ -26,12 +26,40 @@ jobs:
           sudo apt-get install --yes ffmpeg zip
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
+      - name: Reutilizar la captura privada del mismo juego si la receta coincide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 6d53167 contains the original package recipe and the same two immutable builds.
+          git diff --quiet 6d5316741a48e86cb008e104c881d0f921f2e26f HEAD -- dist scripts/package24.sh scripts/living-review.cjs scripts/living-scenes.cjs scripts/build-vertical.cjs art/revision-18-a-2-4.html tests/web-dev || exit 0
+          run=50845884027
+          for attempt in {1..36}; do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion // .status') || exit 0
+            case "$status" in
+              success) break ;;
+              in_progress|queued) sleep 20 ;;
+              *) exit 0 ;;
+            esac
+          done
+          [[ "$status" == success ]] || exit 0
+          gh run download "$run" --name Cenizas-18.A.2.4-6f0c288 --dir "$RUNNER_TEMP/original" || exit 0
+          cd "$RUNNER_TEMP/original"
+          sha256sum -c SHA256SUMS
+          unzip -p Comparador-18.A.2.4.zip REVISAR.txt | grep -Fx 'B · 6f0c2881f8aacb02dfbd92cd3841305b4aa7549a'
+          unzip -p Juego-18.A.2.4.zip Juego/game/build-info.json | grep -F 6f0c2881f8aacb02dfbd92cd3841305b4aa7549a
+          mv "$RUNNER_TEMP/original" "$RUNNER_TEMP/revision"
       - name: Escenarios, sonido y pruebas de visibilidad en Canvas
         run: |
           printf '%s\n' '#!/bin/sh' 'exec /usr/bin/google-chrome --disable-webgl "$@"' > "$RUNNER_TEMP/canvas"
           chmod +x "$RUNNER_TEMP/canvas"
           export PLAYWRIGHT_EXECUTABLE_PATH="$RUNNER_TEMP/canvas"
-          bash scripts/package24.sh "$RUNNER_TEMP/revision"
+          dir="$RUNNER_TEMP/revision"
+          if [[ ! -f "$dir/SHA256SUMS" ]]; then bash scripts/package24.sh "$dir"; fi
+          unzip -q "$dir/Comparador-18.A.2.4.zip" -d "$RUNNER_TEMP/visor"
+          node "$RUNNER_TEMP/visor/Revisar.cjs" & server=$!
+          trap 'kill "$server"' EXIT
+          node scripts/check24.cjs
+          cat "$dir/SHA256SUMS"
       - uses: actions/upload-artifact@v4
         with:
           name: Cenizas-18.A.2.4-6f0c288
