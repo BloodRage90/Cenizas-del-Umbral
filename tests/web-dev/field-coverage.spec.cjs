@@ -96,7 +96,9 @@ async function start(page, encounter, fragile = false, hero, books = false) {
           ? process.env.AV22 === 'B'
             ? process.env.AV23 === 'B'
               ? process.env.AV24 === 'B'
-                ? '#living-link'
+                ? process.env.AV25 === 'B'
+                  ? '#polish-link'
+                  : '#living-link'
                 : '#roster-link'
               : '#painted-link'
             : '#vertical-link'
@@ -535,6 +537,29 @@ for (const hero of playableCharacters) {
   });
 }
 
+async function reviewFrame(page, id) {
+  const view = await page.evaluate(() => {
+    const s = window.sceneQA,
+      cam = s.cameras.main,
+      r = cam.worldView;
+    const panel = document.querySelector('#j04-controls').getBoundingClientRect();
+    const actors = Object.entries(s.livingActors.actors).map(([name, o]) => {
+      const x = (o.x - r.x) * cam.zoom,
+        y = (o.y - r.y) * cam.zoom;
+      return [name, o.x, o.y, x, y, o.displayWidth * cam.zoom, o.displayHeight * cam.zoom].map(
+        (v) => (typeof v === 'number' ? Math.round(v) : v),
+      );
+    });
+    return { width: cam.width, height: cam.height, panel: Math.round(panel.top), actors };
+  });
+  console.log('VIS', JSON.stringify({ id, ...view }));
+  expect(view.actors.length).toBeGreaterThan(1);
+  await page.screenshot({
+    path: process.env.AV18_CAST + '/' + view.width + '-' + id + '.jpg',
+    quality: 89,
+    scale: 'css',
+  });
+}
 if (process.env.AV23) {
   const parties = [
     ['elara'],
@@ -573,7 +598,10 @@ if (process.env.AV23) {
         (u) => u.team === 'party' && u.id !== 'hero',
       );
       expect(roster.map((u) => u.id).sort()).toEqual(party.slice().sort());
-      if (process.env.AV18_CAST)
+      if (process.env.AV25 && process.env.AV18_CAST) {
+        await page.clock.runFor(1160);
+        await reviewFrame(page, 'fresno-' + party.join('-'));
+      } else if (process.env.AV18_CAST)
         await page.screenshot({
           path: process.env.AV18_CAST + '/fresno-' + party.join('-') + '.jpg',
           quality: 96,
@@ -629,10 +657,12 @@ if (process.env.AV23 && process.env.AV18_CAST) {
         expect(report.actor).toBe('cael');
         console.log(e.id, JSON.stringify(report));
       }
-      await page.screenshot({
-        path: process.env.AV18_CAST + '/fight-' + e.id + '.png',
-        scale: 'css',
-      });
+      if (process.env.AV25) await reviewFrame(page, e.id);
+      else
+        await page.screenshot({
+          path: process.env.AV18_CAST + '/fight-' + e.id + '.png',
+          scale: 'css',
+        });
       expect(errors).toEqual([]);
     });
   }

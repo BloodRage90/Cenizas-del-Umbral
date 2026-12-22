@@ -28,7 +28,9 @@ if (process.env.AV23 && dir)
       .locator(
         side === 'B'
           ? process.env.AV24 === 'B'
-            ? '#living-link'
+            ? process.env.AV25 === 'B'
+              ? '#polish-link'
+              : '#living-link'
             : '#roster-link'
           : '#painted-link',
       )

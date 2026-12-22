@@ -81,7 +81,7 @@ async function openPage(
       window.tap = { mixer, bus, taps };
     });
   await page.goto(url);
-  await page.click(side === 'A' ? '#roster-link' : '#living-link');
+  await page.click(side === 'A' ? '#roster-link' : side === 'P' ? '#polish-link' : '#living-link');
   await page.evaluate(
     ({ prefix, place, coords }) => {
       const set = (k, v) => localStorage.setItem(prefix + k, JSON.stringify(v));
