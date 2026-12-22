@@ -554,6 +554,27 @@ async function reviewFrame(page, id) {
   });
   console.log('VIS', JSON.stringify({ id, ...view }));
   expect(view.actors.length).toBeGreaterThan(1);
+  if (process.env.ACCEPTANCE_PANEL) {
+    const margin = view.panel - Math.max(...view.actors.map((a) => a[4]));
+    expect(margin).toBeGreaterThan(0);
+    const check = await page.locator('#j04-controls button:enabled').evaluateAll((buttons) =>
+      buttons.map((b) => {
+        const r = b.getBoundingClientRect();
+        return [
+          b.textContent,
+          r.top >= 0 &&
+            r.bottom <= window.innerHeight &&
+            r.left >= 0 &&
+            r.right <= window.innerWidth &&
+            b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
+        ];
+      }),
+    );
+    console.log('PANEL', id, view.width, margin, check);
+    expect(check.length).toBeGreaterThan(0);
+    expect(check.every(([, ok]) => ok)).toBe(true);
+    return;
+  }
   await page.screenshot({
     path: process.env.AV18_CAST + '/' + view.width + '-' + id + '.jpg',
     quality: 89,
