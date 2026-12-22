@@ -1,6 +1,8 @@
-# Continuidad · entrega 18.A.2.4
+# Continuidad · entrega 18.A.2.5
 
 ## Estado recuperable
+
+- **18.A.2.5 · Agua y bronce** en [la rama de producción](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-5-audiovisual-polish). Base d70c178, comparación A 6f0c288, juego y medios B e006e67. [Cambios](https://github.com/BloodRage90/Cenizas-del-Umbral/compare/d70c178...e006e67) · [Matriz, rendimiento y recuperación](production/BLOQUE-18-A-2-5.md) · [CI de B](https://github.com/BloodRage90/Cenizas-del-Umbral/actions/runs/51039649402). El último commit solo documenta el cierre y no repite la CI. Consultar su SHA con `git log -1 --format=%H -- docs/CONTINUIDAD.md`. Mantener la clave en privado. Sin despliegue. Producción detenida a la espera de evaluación artística, auditiva y física.
 
 - **18.A.2.4 · Escenarios vivos** en [la rama de producción](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-2-4-living-world). Base 89d5c55, A acc0684 y B jugable 6f0c288. [Matriz, dependencias, alcance y recuperación](production/BLOQUE-18-A-2-4.md). CI general y muestra cifrada verificadas en 74a2105. El repositorio es público. Conservar el kit de recuperación fuera del repositorio. El último cambio solo documenta los resultados. Comparar en Canvas con el mismo origen de Libros. Mantener la revisión artística, la escucha y las pruebas físicas abiertas. Detener producción tras la entrega de este bloque.
 

@@ -1,5 +1,15 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.2.5
+
+[Agua y bronce · matriz y evidencia de e006e67](BLOQUE-18-A-2-5.md). Validación técnica completada con las reservas del informe. No promocionar ni abrir otro bloque sin autorización.
+
+| Prioridad | Criterio pendiente de aceptación | Responsable |
+|---|---|---|
+| P0 | Revisar máscaras, movimiento y apoyo en marcha, en especial molino vertical y sauce a 667 × 375 | Dirección Creativa |
+| P0 | Evaluar mezcla, fatiga y contraste del ambiente aislado con música y efectos independientes | Dirección Creativa |
+| P0 | Verificar respuesta, memoria, pausa y tacto en dispositivos reales con los dos perfiles | QA física |
+
 ## Revisión 18.A.2.4
 
 [Escenarios vivos · matriz y reproducción](BLOQUE-18-A-2-4.md) · Prioridad de integración P0 sobre la versión de reparto. Ocho mapas, tres cinemáticas y diecisiete encuentros hasta B06. Preservar el selector histórico y las siete composiciones. Criterios de evaluación pendientes de Dirección Creativa y QA física.
