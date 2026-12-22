@@ -269,11 +269,27 @@
     };
     camera.stopFollow();
     const normalZoom = camera.zoom;
-    const combatZoom = Math.min(1.18, Math.max(0.87, normalZoom * 1.14));
+    let combatZoom = Math.min(1.18, Math.max(0.87, normalZoom * 1.14));
     if(living){
       const points=Object.values(bases);
+      if(window.LivingMaterials){
+        const spread=Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x));
+        const portrait=camera.height>camera.width;
+        const scale=portrait?1.22:Math.min(1.43,camera.height/455);
+        combatZoom=Math.min(camera.width/(spread+(battle.s.kind==='j04'?165:136)),Math.max(combatZoom,scale));
+      }
       center={x:points.reduce((v,p)=>v+p.x,0)/points.length,y:Math.max(...points.map(p=>p.y))+Math.min(52, camera.height*.056/combatZoom)};
     }
+    if(window.LivingMaterials){
+      const portrait=camera.height>camera.width;
+      const feet=Math.max(...Object.values(bases).map(p=>p.y));
+      const rise=feet-Math.min(...Object.values(bases).map(p=>p.y));
+      const offset=portrait?camera.height*.10/combatZoom:Math.min(20,54-rise*.55)-(battle.s.encounter?.id==='bosque-willow-spirit'?22:0);
+      const xs=Object.values(bases).map(p=>p.x);
+      center.x=(Math.min(...xs)+Math.max(...xs))/2+(battle.s.kind==='j04'?18:0);
+      center.y=feet+offset;
+    }
+    const focus=window.LivingMaterials?.focus(scene,bases,battle.s);
     camera.pan(center.x, center.y, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
     camera.zoomTo(combatZoom, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
     node.hidden = false;
@@ -415,6 +431,7 @@
     }
 
     function completeExit() {
+      focus?.();
       detach();
       if(living){
         scene.livingActors=null;
