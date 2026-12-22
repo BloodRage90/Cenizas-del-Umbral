@@ -402,7 +402,7 @@
   const reduced = () => reduce.matches || localStorage.getItem('cenizas-living-reduced') === 'true';
   // Feather in source space and select the highlights of wet stone, leaves and cloth.
   // The edge of every moving sample fades into the untouched oil painting.
-  function plate(image, type, region) {
+  function plate(image, type, region, lazy) {
     const [cx, cy, width, height = width] = region;
     const mist = type === 'haze' || type === 'smoke',
       polygon = type === 'cover';
@@ -411,9 +411,12 @@
     const top = polygon ? Math.min(...axis(1)) : cy - height * (type === 'smoke' ? 1 : 0.5);
     const x = Math.floor(left * scale),
       y = Math.floor(top * scale);
+    const w = Math.ceil(scale * (polygon ? Math.max(...axis(0)) - left : width));
+    const h = Math.ceil(scale * (polygon ? Math.max(...axis(1)) - top : height));
+    if (lazy) return { type, x, y, w, h, region };
     const surface = document.createElement('canvas');
-    const w = (surface.width = Math.ceil(scale * (polygon ? Math.max(...axis(0)) - left : width)));
-    const h = (surface.height = Math.ceil(scale * (polygon ? Math.max(...axis(1)) - top : height)));
+    surface.width = w;
+    surface.height = h;
     const ctx = surface.getContext('2d', { willReadFrequently: true });
     if (polygon) {
       ctx.beginPath();
@@ -476,6 +479,7 @@
       dy = 0,
       angle = 0,
       alpha = 1;
+    if (p.draw) return { dx, dy, angle, alpha };
     if (type === 'leaf' || type === 'spark') {
       const z = (t * (type === 'spark' ? 0.64 : 0.154) + f) % 1;
       alpha = Math.sin(z * Math.PI) ** 2 * 0.9;
@@ -512,6 +516,11 @@
       angle = gust * (type === 'flag' ? 0.052 : 0.017);
       dx = angle * p.h * (type === 'flag' ? -0.4 : 0.47);
       dy = 0.42 * wave;
+      if (p.animate && type === 'wind') {
+        angle *= 1.55;
+        dx = angle * p.h * 0.5;
+        dy = wave * 1.05;
+      }
     } else if (type === 'lamp' || type === 'sun')
       alpha =
         type === 'sun'
@@ -529,17 +538,29 @@
     } else if (type === 'wheel') angle = 0.08 * Math.sin(t * 1.9 + f);
     return { dx, dy, angle, alpha };
   }
-  function plates(place, image, screen = false) {
+  function plates(place, image, screen = false, lazy = false) {
     const list = [];
     for (const [kind, regions] of Object.entries(places[place] || {})) {
       if (kind === 'sound' || (screen && ['cover', 'distance'].includes(kind))) continue;
-      for (const r of regions) list.push(plate(image, kind, r));
+      for (const r of regions) {
+        if (
+          lazy &&
+          ((place === 'plaza' && kind === 'flag' && (r[0] === 171 || r[0] === 392)) ||
+            (place === 'taller' && kind === 'wheel' && r[0] === 500) ||
+            kind === 'boat')
+        )
+          continue;
+        list.push(plate(image, kind, r, lazy));
+      }
     }
     for (const [x, y] of (places[place]?.wind || []).slice(0, 5))
-      list.push(plate(image, 'leaf', [x, y, 4, 2]));
+      list.push(plate(image, 'leaf', [x, y, 4, 2], lazy));
     if (place === 'taller')
-      for (let i = 0; i < 6; i++) list.push(plate(image, 'spark', [410 + 3 * i, 141, 2, 2]));
+      for (let i = 0; i < 6; i++) list.push(plate(image, 'spark', [410 + 3 * i, 141, 2, 2], lazy));
+    if (lazy)
+      for (const [type, x, y, w, h, shape] of window.LivingMaterials.extras(place))
+        list.push({ type, x, y, w, h, phase: x * 0.03, shape, custom: true });
     return list;
   }
-  window.LivingArt = { places, scale, reduced, plates, sample };
+  window.LivingArt = { places, scale, reduced, plate, plates, sample };
 })();

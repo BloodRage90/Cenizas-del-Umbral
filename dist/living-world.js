@@ -1,6 +1,7 @@
 (() => {
   const art = window.LivingArt;
   if (!art) return;
+  const materials = window.LivingMaterials;
   const { places, scale, reduced, plates, sample } = art;
   function shadowMap(sc) {
     const key = 'contact-shadow';
@@ -37,31 +38,45 @@
       shadows = 0;
     const shadow = shadowMap(sc);
     const sound = window.LivingSound;
+    let image;
+    function release(p) {
+      if (!p.node) return;
+      p.node.destroy();
+      sc.textures.remove(p.key);
+      p.surface = p.draw = p.node = null;
+    }
     function clear() {
-      for (const p of parts) {
-        p.node.destroy();
-        sc.textures.remove(p.key);
-      }
+      for (const p of parts) release(p);
       parts = [];
+    }
+    function show(p) {
+      if (materials) {
+        if (!p.custom) Object.assign(p, art.plate(image, p.type, p.region));
+        p.area = map;
+        if (p.animate || p.custom) p.draw = materials.attach(image, p);
+        sc.textures.addImage(p.key, p.surface);
+      } else sc.textures.addCanvas(p.key, p.surface);
+      p.node = sc.add.image(p.x + p.w / 2, p.y + p.h / 2, p.key);
+      p.node.setDepth(
+        p.type === 'cover'
+          ? p.y + p.h
+          : p.type === 'wind'
+            ? p.y + p.h * 0.84
+            : p.type === 'distance'
+              ? 0.1
+              : 2,
+      );
     }
     function mount(place) {
       clear();
       map = place;
-      const image = sc.textures.get(place).getSourceImage();
-      for (const p of plates(place, image)) {
-        const key = 'living-' + parts.length;
-        sc.textures.addCanvas(key, p.surface);
-        const node = sc.add.image(p.x + p.w / 2, p.y + p.h / 2, key);
-        node.setDepth(
-          p.type === 'cover'
-            ? p.y + p.h
-            : p.type === 'wind'
-              ? p.y + p.h * 0.84
-              : p.type === 'distance'
-                ? 0.1
-                : 2,
-        );
-        parts.push({ ...p, key, node });
+      image = sc.textures.get(place).getSourceImage();
+      const animate = !!materials && ['plaza', 'bosque', 'taller', 'embarcadero'].includes(map);
+      for (const p of plates(place, image, false, !!materials)) {
+        p.key = 'living-' + parts.length;
+        p.animate = animate;
+        parts.push(p);
+        if (!materials) show(p);
       }
       next = 0;
     }
@@ -85,6 +100,11 @@
         .setDisplaySize(width * length, width * 0.21)
         .setRotation(dx * 0.014)
         .setAlpha((flight ? 0.45 : 0.92) * actor.alpha);
+    }
+    function overlaps(actor, x, y, w, h) {
+      return (
+        actor?.visible && actor.x > x - 30 && actor.x < x + w + 30 && actor.y > y && actor.y < y + h
+      );
     }
     function update(place, time, state, fight) {
       if (document.hidden || document.querySelector('dialog.c01-dialog[open]')) return;
@@ -125,7 +145,7 @@
       sound?.update(map, sc.hero, !!battle, state, fight);
       const camera = view.centerX - 768;
       for (const p of parts) {
-        const { type, x, y, w, h, node } = p;
+        const { type, x, y, w, h } = p;
         const still = type === 'cover';
         const shown =
           (!low || still) &&
@@ -133,6 +153,32 @@
           y + h + 45 > view.top &&
           x < view.right + 30 &&
           y < view.bottom + 30;
+        if (materials) {
+          const idleWheel =
+            place === 'taller' &&
+            (type === 'rotor' || type === 'wheel') &&
+            (fight?.s?.valve || state.flags.workshop);
+
+          if (
+            !shown ||
+            idleWheel ||
+            (type === 'bell' && time >= bellUntil) ||
+            (still && (battle || !(overlaps(sc.hero, x, y, w, h) || overlaps(sc.ally, x, y, w, h))))
+          ) {
+            if (p.node) {
+              p.node.setVisible(false);
+              if ((low && !still) || idleWheel || time - p.visibleAt > 1100) release(p);
+            }
+            continue;
+          }
+          if (!p.node) show(p);
+          p.visibleAt = time;
+          if (p.draw) {
+            p.draw(time / 1000);
+            if (sc.game.renderer.gl) p.node.texture.source[0].update();
+          }
+        }
+        const node = p.node;
         node.setVisible(shown);
         if (!shown) continue;
         let { alpha, dx, dy, angle } = sample(p, time / 1000, camera);
@@ -165,7 +211,14 @@
           sc.hero.y < prop.depth &&
           sc.hero.y > prop.y - prop.displayHeight &&
           Math.abs(sc.hero.x - prop.x) < prop.displayWidth * 0.43;
-        prop.setAlpha(battle?.actors ? 0.27 : behind ? 0.55 : 1);
+        const covered =
+          materials &&
+          battle &&
+          prop === sc.chestProp &&
+          Object.values(battle.actors).some(
+            (a) => Math.abs(a.x - prop.x) < 55 && Math.abs(a.y - prop.y) < 105,
+          );
+        prop.setAlpha(covered ? 0 : battle?.actors ? 0.27 : behind ? 0.55 : 1);
       }
     }
     sc.events.once('shutdown', () => {
@@ -200,13 +253,37 @@
   }
   function space(bases, actors, nav, room, state) {
     // Only the visual marks are involved. Combat uses the original turn state.
+    const encounter = state.kind === 'j04' ? 'j04' : state.encounter?.id;
+    if (materials) {
+      // Stage only within a clear segment of the actual ground plane. The Nudo
+      // keeps its anchor and both heroes stay on the narrow bridge.
+      const marks = {
+        'bosque-willow-spirit': { hero: [1409, 445], enemy: [1351, 425], elara: [1462, 490] },
+        'taller-clockwork-raven': { hero: [756, 589], enemy: [857, 563], elara: [688, 615] },
+        fresno: {
+          hero: [639, 619],
+          enemy: [726, 626],
+          elara: [554, 647],
+          ordan: [606, 557],
+          iria: [486, 693],
+        },
+        'chest-guardian': { hero: [809, 351], enemy: [911, 328], elara: [738, 321] },
+        j04: { hero: [860, 628], elara: [790, 630] },
+      }[encounter];
+      for (const [id, [x, y]] of Object.entries(marks || {})) {
+        if (!actors[id]) continue;
+        const q = { x, y };
+        if (nav.clear(room, actors[id], q) && (id === 'hero' || nav.clear(room, bases.hero, q)))
+          bases[id] = q;
+      }
+    }
     const taken = [bases.hero];
     for (const id of ['enemy', 'elara', 'ordan', 'iria']) {
       const mark = bases[id];
       if (!mark) continue;
       const from = actors[id];
       const close = (p) => taken.some((q) => Math.abs(p.x - q.x) < 52 && Math.abs(p.y - q.y) < 90);
-      const edge = state.encounter?.id === 'bosque-willow-spirit' && id === 'enemy';
+      const edge = !materials && state.encounter?.id === 'bosque-willow-spirit' && id === 'enemy';
       if ((close(mark) || edge) && state.kind !== 'j04') {
         const valid = [];
         for (let r = 12; r <= 112; r += 10)
@@ -322,6 +399,10 @@
         const area = name.startsWith('intro') ? 'plaza' : name;
         window.LivingSound.update(area, { x: 765, y: 565 }, false);
         canvas.hidden = reduced() || !places[name];
+        if (canvas.hidden && materials) {
+          key = details = null;
+          canvas.width = 1;
+        }
         if (canvas.hidden) return;
         if (key !== name) {
           key = name;
@@ -346,6 +427,10 @@
         }
       },
       clear() {
+        if (materials) {
+          key = details = null;
+          canvas.width = 1;
+        }
         canvas.hidden = true;
       },
       destroy() {
