@@ -296,3 +296,78 @@ test('2B · montar el eje y llevar la caja a Iria', async ({ page }, info) => {
   await expect(page.locator('#loading')).toBeHidden();
   expect((await read(page)).book2).toMatchObject({ route: 'captives', wagon: true, water: 'low' });
 });
+
+// Only the 18.A.3 review entry changes the order in which Maela receives the copy.
+if (process.env.AV25 === 'B') {
+  for (const seen of [true, false]) {
+    test(
+      '18.A.3 · copia y C02 tras recarga · ' + (seen ? 'vista' : 'pendiente'),
+      async ({ page }) => {
+        await setup(page, false, {
+          place: 'plaza',
+          position: { x: 520, y: 650 },
+          branch: 'maela',
+          book2: {},
+          flags: {
+            intro: true,
+            maelaMet: true,
+            branchDone: true,
+            workshop: true,
+            custodian: true,
+            elara: true,
+            c02Seen: seen,
+            c02Pending: !seen,
+            forestUnlocked: seen,
+          },
+        });
+        const button = (name) => page.getByRole('button', { name, exact: true });
+        await expect(page.locator('#quest')).toContainText('Dejar a Maela');
+        await page.locator('#interact').click();
+        await button('Entregar la copia cotejada').click();
+        if (!seen) {
+          await button('Ver la secuencia de la plaza').click();
+          await expect(page.locator('#cinematic-c02')).toBeVisible();
+        } else await expect(button('Partir al bosque')).toBeVisible();
+        await page.reload();
+        await expect(page.locator('#loading')).toBeHidden();
+        expect((await read(page)).flags.valdaraCopyDeposited).toBe(true);
+        await page.locator('#interact').click();
+        await expect(button('Entregar la copia cotejada')).toHaveCount(0);
+        if (seen) {
+          await expect(button('Ver la secuencia de la plaza')).toHaveCount(0);
+          await button('Ir al bosque').click();
+        } else {
+          await button('Omitir la secuencia').click();
+          await button('Partir al bosque').click();
+        }
+        await expect(page.locator('#place')).toContainText('Lindero');
+        const end = await read(page);
+        expect(end.flags).toMatchObject({
+          c02Seen: true,
+          c02Pending: false,
+          forestUnlocked: true,
+          valdaraCopyDeposited: true,
+        });
+        for (const proof of [
+          'Registro de traslados',
+          'Broche personal de Elara',
+          'Folio de sustitución',
+        ])
+          expect(end.items.filter((i) => i === proof)).toHaveLength(1);
+      },
+    );
+  }
+  test('18.A.3 · recuperar la elección de agua tras dejar el carro', async ({ page }) => {
+    await setup(page, false, {
+      position: { x: 625, y: 585 },
+      book2: { ash: 'cloth', route: 'base' },
+    });
+    await expect(page.locator('#quest')).toContainText('Elegir el paso junto al carro');
+    await page.locator('#interact').click();
+    await page.getByRole('button', { name: 'Limpiar el carril alto' }).click();
+    await page.reload();
+    await expect(page.locator('#loading')).toBeHidden();
+    expect((await read(page)).book2.water).toBe('high');
+    await expect(page.locator('#quest')).toContainText('mirador');
+  });
+}
