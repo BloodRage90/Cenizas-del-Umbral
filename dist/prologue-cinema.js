@@ -149,14 +149,19 @@
     }
     document.body.append(dialog);return dialog;
   }
-  async function play(id,{character=null,onComplete=()=>{},onBeat=()=>{},startAt=0,withIria=false,hasOrder=false,exterior=false,defeated=false,outcome="",root=null}={}){
+  async function play(id,{character=null,onComplete=()=>{},onBeat=()=>{},startAt=0,withIria=false,secured=false,hasOrder=false,exterior=false,defeated=false,outcome="",root=null}={}){
     if(active)return false;
     active=true;
     const legacySkip=root?.querySelector?.('#skip-intro');if(legacySkip)legacySkip.hidden=true;
     let frames={};
     try{if(id!=='C01'||window.CenizasWebDev?.isBooksPixel?.())frames=await approvedFrames(character,id==='C03'&&withIria,id==='C01',id==='C02');}
     catch(error){if(legacySkip)legacySkip.hidden=false;active=false;throw error;}
-    const list=id==='C03'&&exterior?[
+    const list=id==='C02'&&secured?[
+      beats.C02[0],
+      {...beats.C02[1],text:'Maela guarda la copia cotejada con los originales de la plaza. Las familias conservan una prueba.'},
+      {...beats.C02[2],title:'Los firmantes',eyebrow:'ELARA · LA GUARDIA',text:'Elara dobla la copia con los nombres de quienes autorizaron los traslados y la guarda.'},
+      {...beats.C02[3],text:'Al amanecer, Ordan toma el paso de servicio. Elara cruza contigo la puerta de Valdara.'}
+    ]:id==='C03'&&exterior?[
       {...beats.C03[0],eyebrow:'BOSQUE · MARGEN SEGURO',text:(defeated?'Entre las raíces queda ceniza inerte.':'Dejáis los focos atrás por el margen de piedra. El Nudo queda fuera de alcance.')+' La orden sigue seca.'},
       {...beats.C03[1],text:'Elara mira el agua y guarda silencio. «Esa voz conocía la promesa. A quien firmó la orden quiero preguntarle por qué la dio». ' + outcome},
       {...beats.C03[2],asset:'scenes/explanada.webp',title:'La losa',eyebrow:'HUERTAS · CAMINO DE CARGA',orderText:'El canto de la losa se alinea con el arco dibujado. El rumor del agua cede. Una pala golpea la tierra.'},
@@ -180,7 +185,8 @@
       const exchange=id==='C02'&&index===1;
       const read=id==='C02'&&index===2||id==='C03'&&index===3&&exterior;
       const gate=id==='C01'&&index===4;
-      const t=reduced?1900:ms;
+      // In the reviewed sequence Maela already holds the folder.
+      const t=exchange&&secured?2500:reduced?1900:ms;
       const height=scene.clientHeight, width=scene.clientWidth;
       const path=roster&&id==='C02'&&index===3;
       const scale=roster&&exchange?Math.min(height*.76,width*.48,285):path?Math.min(height*.39,width*.24,146):Math.min(height*.45, width*.28,190);

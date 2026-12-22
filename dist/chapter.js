@@ -8,6 +8,7 @@ const consolidated=window.CenizasWebDev?.isConsolidated?.()===true||
  (forestMode==='campaign'&&window.CenizasWebDev?.isScenario?.()===true);
 const sceneEncounters=window.CenizasSceneEncounters;
 const booksEdition=window.CenizasWebDev?.isBooks?.()===true;
+const reviewBooks=booksEdition&&window.CenizasWebDev?.isPolished?.()===true;
 const booksPixel=window.CenizasWebDev?.isBooksPixel?.()===true;
 const rosterMode=window.CenizasWebDev?.isRoster?.()===true;
 if(rosterMode)document.documentElement.classList.add('illustrated');
@@ -151,7 +152,11 @@ function skillRoute(label,name,index,ability,dc,done){return [label,async()=>{co
 async function opposedCheck(stealth=false){state.rollResults=state.rollResults||{};const previous=state.rollResults.depot,bonus=stealth?skill(12,1):skill(9,5);stop();return Dice.show({title:stealth?'Esconderse tras la carga':'Engañar al encargado',detail:`Tu d20 ${bonus>=0?'+':''}${bonus} contra su d20 +2. Puedes retirarte sin intentarlo.`,optional:!previous,auto:!!previous,previewDice:previous?.dice,resolve:()=>{if(previous)return previous;let a=roll(),b=roll();const dice=[{sides:20,value:a,label:'Tu d20'},{sides:20,value:b,label:'Encargado'}];let success=a+bonus>b+2||(a+bonus===b+2&&bonus>2);let summary=`Tu tirada: ${a} ${bonus>=0?'+':''}${bonus} = ${a+bonus}\nEncargado: ${b} +2 = ${b+2}`;if(a+bonus===b+2&&bonus===2){do{a=roll();b=roll();dice.push({sides:20,value:a,label:'Tu desempate'},{sides:20,value:b,label:'Su desempate'});}while(a===b);success=a>b;summary+='\nDesempate: '+a+' contra '+b;}summary+='\n'+(success?'Éxito':'Fallo');const q={dice,summary,success};state.rollResults.depot=q;note(summary);return q;}});}
 function showCombatRolls(title='Tirada de combate'){if(!battle?.rolls.length)return;const dice=battle.rolls.splice(0),summary=battle.events.splice(0).join('\n');stop();Dice.show({title,detail:'La acción ya está resuelta. Lanza los dados para revelar sus resultados.',previewDice:dice,combat:true,resolve:()=>({dice,summary})});}
 function c02Pending(){const f=state.flags;return !!(f.custodian&&f.c02Pending&&!f.c02Seen&&!f.forest&&!f.dockVisited&&!f.monasteryEntered);}
-function needsValdaraCopy(){return booksEdition&&state.flags.c02Seen&&!state.flags.valdaraCopyDeposited;}
+function needsValdaraCopy(){
+ // Old saves may have watched C02 before visiting Maela. Do not replay it.
+ const f=state.flags;
+ return booksEdition&&!f.valdaraCopyDeposited&&(f.c02Seen||(reviewBooks&&f.elara&&c02Pending()));
+}
 function forestRouteUnlocked(){return !!state.flags.elara&&!c02Pending()&&!needsValdaraCopy();}
 function riverTarget(){
  const task=bookSpot();if(task)return task;
@@ -195,7 +200,7 @@ async function umbralSilence(){if(state.flags.bellUmbral||state.flags.umbralSile
 function travel(place){if(battle||encounterBusy)return;const from=state.place;if(place==='montana'&&!state.flags.mountainStarted)return;if(place==='antesala'&&!state.flags.mountainEcho)return;if(place==='umbral'&&!state.flags.namesUnbound)return;if(place==='bosque'&&from==='plaza')place='lindero';if(place==='plaza'&&from==='bosque')place='lindero';if(place==='plaza'&&state.flags.custodian&&!state.flags.elara){state.place='plaza';state.position=null;scene.enter();reunion();return;}if(place==='taller'&&!state.flags.branchDone){toast('Primero resuelve la situación de los testigos.');return;}if(place==='criptas'&&!state.flags.workshop){toast('Habla con Ordan y resuelve el eco del taller.');return;}if(['bosque','lindero','embarcadero','molino'].includes(place)&&!forestRouteUnlocked()){if(state.place==='plaza'&&state.flags.elara&&c02Pending())offerC02();else toast(needsValdaraCopy()?'Deja a Maela una copia del registro antes de partir.':'Elara te espera en la plaza.');return;}if(place==='capilla'&&!state.flags.captivesFreed)return;if(place==='enfermeria'&&!state.flags.archiveCompared){toast('El novicio aún no se atreve a abrir este paso.');return;}state.place=place;if(place==='embarcadero')state.flags.dockVisited=true;state.position=from==='umbral'&&place==='antesala'?{x:770,y:390}:from==='antesala'&&place==='montana'?{x:1320,y:220}:from==='montana'&&place==='monasterio'?{x:800,y:900}:from==='capilla'&&place==='monasterio'?{x:1350,y:525}:from==='enfermeria'&&place==='monasterio'?{x:740,y:395}:from==='bosque'&&place==='monasterio'?{...MONASTERY_ENTRY}:['monasterio','explanada'].includes(from)&&place==='bosque'?{...FOREST_LOOKOUT}:from==='archivo'&&place==='monasterio'?{x:1140,y:385}:from==='molino'&&place==='embarcadero'?{x:1240,y:710}:from==='embarcadero'&&place==='bosque'?{x:1390,y:790}:from==='bosque'&&place==='lindero'?{x:1240,y:290}:from==='lindero'&&place==='plaza'?{x:465,y:385}:null;scene.enter();if(place==='umbral')umbralSilence().catch(error=>{console.error('umbralSilence',error);});toast(rooms[place].name);save();}
 function cityPaths(){return window.CenizasPaths({state,say,item,note,hud,skillCheck,opposedCheck,travel});}
 function riverStory(){
- return window.CenizasRiver({state,say,note,item,hud,skillCheck,refresh:()=>{scene.enter();hud();},
+ return window.CenizasRiver({state,reviewBooks,say,note,item,hud,skillCheck,refresh:()=>{scene.enter();hud();},
   fight:()=>startBattle('whisper',{id:'fresno',flag:'forest',enemyName:'Eco del murmullo',x:600,y:550})});
 }
 async function interact(id){if(!ready||battle||encounterBusy||modal())return;
@@ -260,6 +265,7 @@ if(['plaza','taller','bosque','lindero','embarcadero','molino','monasterio'].inc
     state.flags.valdaraCopyDeposited=true;
     note('Libro I: Maela custodia el duplicado cotejado y los originales de la plaza.');
     hud();
+    if(reviewBooks&&c02Pending())return offerC02();
     say('Maela','Ahora hay una segunda copia en Valdara. Elara conoce el paso hacia el Lindero.',[['Partir al bosque',()=>travel('bosque')],['Quedarme en Valdara',()=>{}]]);
    }],
    ['Volver después',()=>{}]
@@ -612,7 +618,7 @@ function bookTwoEnding(){
  if(!booksEdition||state.place!=='explanada'||!state.items.includes('Orden de entrega al monasterio'))return;
  const completed=state.book2?.ending?.version===1;
  const plan=({guide:'Elara marca en la tierra el camino que les enseñó el arriero. ',sealed:'Elara comprueba el cierre del recipiente antes de guardar el fragmento para Ordan. ',rope:'Elara mira hacia el río. Desde aquí ya no se oyen los golpes. ',travellers:'Elara dobla la venda que sobró y la guarda en el bolsillo. ',captives:'Elara deja las medicinas a mano, encima de la orden. '})[state.book2.route]||'';
- say('La marca de la orden',plan+'El dibujo del margen coincide con la marca junto a las huertas: tres rayas bajo un arco. Tras la tapia se oye trabajar. Elara se queda contigo, antes de que nadie salga a recibiros.',[
+ say('La marca de la orden',plan+(reviewBooks?'La horqueta indicaba el camino. ':'')+'El dibujo del margen coincide con la marca junto a las huertas: tres rayas bajo un arco. Tras la tapia se oye trabajar. Elara se queda contigo, antes de que nadie salga a recibiros.',[
   [completed?'Cerrar':'Cerrar el Libro II',()=>{
    if(state.book2?.ending?.version===1)return;
    state.book2={...state.book2,ending:{version:1,marker:'arch-three-lines'}};
@@ -990,7 +996,7 @@ function bookNotes(){
   f.document==='original'?'La oficina busca el original que conservas.':f.document==='copy'?'La oficina no detectó la copia del sello.':null,
   f.valdaraCopyDeposited?'Maela custodia la copia del registro.':null,
   b.brooch?'La bisagra de la réplica estaba incompleta. La voz no supo decir qué rompió Darien.':null,
-  f.supplies?'Orden de entrega · raciones por celda. Destino señalado con un arco y tres rayas.':null,
+  f.supplies?(reviewBooks?'Orden del Monasterio · raciones por celda. Dibujo del camino: horqueta. Sello del margen: arco con tres rayas.':'Orden de entrega · raciones por celda. Destino señalado con un arco y tres rayas.'):null,
   b.route||b.errand?riverStory().summary():null,
   b.water==='high'?'Carril alto de grava. El agua cubre las losas.':b.water==='low'?'Desagüe despejado. Las losas quedan al aire.':null,
   b.ending?'La marca de las huertas coincide con la orden.':null
@@ -1237,7 +1243,7 @@ function missionTargetId(){
  if(riverTarget())return riverTarget()[0];
  if(booksEdition&&state.place==='bosque'&&!state.flags.supplies)return state.book2.brooch||state.flags.forest?'supplies':'echo';
  if(booksEdition&&state.place==='plaza'&&!state.flags.branchDone&&!bookSpot())return state.branch==='depot'?'depot':'maela';
- if(state.place==='plaza'&&needsValdaraCopy())return 'maela';
+ if(state.place==='plaza'&&(needsValdaraCopy()||(reviewBooks&&state.flags.elara&&c02Pending())))return 'maela';
  if(state.place==='plaza'&&!state.flags.maelaMet&&!state.flags.branchDone)return 'maela';
  if(state.place==='plaza'&&state.flags.custodian&&!state.flags.elara)return 'elara';
  if(state.place==='taller'&&state.flags.branchDone&&!state.flags.workshop)return 'ordan';
@@ -1332,6 +1338,10 @@ renderBattle=function(){renderBattleAtb();if(!battle)return;const s=battle.s,wai
 let c02Playing=false;
 function offerC02(){
  if(state.place!=='plaza'||!state.flags.elara||!c02Pending()||c02Playing)return;
+ if(needsValdaraCopy()){
+  say('Elara','Te devuelvo mi broche. Guarda el registro y el folio. Antes de partir, dejemos a Maela una copia cotejada.',[['Buscar a Maela',()=>{}]]);
+  return;
+ }
  const complete=()=>{
   if(!c02Pending())return;
   state.flags.c02Seen=true;state.flags.c02Pending=false;state.flags.forestUnlocked=true;save();hud();
@@ -1340,19 +1350,19 @@ function offerC02(){
    say('Elara','Antes de partir, dejemos a Maela una copia cotejada.',[['Buscar a Maela',()=>{}]]);
    return;
   }
-  say('Elara','Conserva tu copia. Yo llevaré la mía. Si el bosque oculta el siguiente nombre, iremos a buscarlo juntas.',[['Partir al bosque',()=>travel('bosque')],['Quedarme en Valdara',()=>{}]]);
+  say('Elara',reviewBooks?'Yo llevaré la lista de firmantes. Ordan irá por el paso de servicio. Sigamos el rastro de Darien.':'Conserva tu copia. Yo llevaré la mía. Si el bosque oculta el siguiente nombre, iremos a buscarlo juntas.',[['Partir al bosque',()=>travel('bosque')],['Quedarme en Valdara',()=>{}]]);
  };
  const play=async()=>{
   if(c02Playing||!c02Pending())return;
   c02Playing=true;
-  try{await window.CenizasPrologue.playC02({character,onComplete:complete});}
+  try{await window.CenizasPrologue.playC02({character,onComplete:complete,secured:reviewBooks});}
   catch(error){console.error('C02',error);toast('No se pudo reproducir la secuencia. Puedes reintentar u omitirla.');}
   finally{c02Playing=false;if(c02Pending())offerC02();}
  };
  const options=[];
  if(window.CenizasPrologue?.playC02)options.push(['Ver la secuencia de la plaza',play]);
  options.push(['Omitir la secuencia',complete],['Quedarme en Valdara',()=>{}]);
- say('Elara','Antes de partir, dejemos constancia de lo que encontramos.',options);
+ say('Elara',reviewBooks?'Maela tiene el duplicado. Nos han relevado en la puerta.':'Antes de partir, dejemos constancia de lo que encontramos.',options);
 }
 const finishBattleBeforeC02=finishBattle;
 finishBattle=async function(){

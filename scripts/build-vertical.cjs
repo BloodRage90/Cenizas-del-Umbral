@@ -12,7 +12,7 @@ function insert(file, needle, prefix) {
 insert(
   'index.html',
   '<a class="button" id="books-pixel-link"',
-  '<a class="button" id="polish-link" href="game/index.html">18.A.2.5 · Agua y bronce</a>\n        <a class="button" id="living-link" href="game/index.html">18.A.2.4 · Escenarios vivos</a>\n        <a class="button" id="roster-link" href="game/index.html">18.A.2.3 · Reparto ilustrado</a>\n        <a class="button" id="painted-link" href="game/index.html">18.A.2.2 · Valdara y el Nudo</a>\n        <a class="button" id="vertical-link" href="game/index.html">18.A.2.1 · Muestra de Cael y Elara</a>\n        ',
+  '<a class="button" id="polish-link" href="game/index.html">18.A.3 · Libros I y II · Agua y bronce</a>\n        <a class="button" id="living-link" href="game/index.html">18.A.2.4 · Escenarios vivos</a>\n        <a class="button" id="roster-link" href="game/index.html">18.A.2.3 · Reparto ilustrado</a>\n        <a class="button" id="painted-link" href="game/index.html">18.A.2.2 · Valdara y el Nudo</a>\n        <a class="button" id="vertical-link" href="game/index.html">18.A.2.1 · Muestra de Cael y Elara</a>\n        ',
 );
 insert(
   'room.js',

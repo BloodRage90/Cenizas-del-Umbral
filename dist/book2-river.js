@@ -1,6 +1,6 @@
 // La orden y el desenlace de la secundaria son dos puntos de guardado distintos.
 (function (root) {
-  function river({ state, say, note, item, hud, refresh, fight, skillCheck }) {
+  function river({ state, reviewBooks = false, say, note, item, hud, refresh, fight, skillCheck }) {
     const b = state.book2,
       f = state.flags;
     function proof() {
@@ -121,7 +121,9 @@
         f.supplies = true;
         item('Orden de entrega al monasterio');
         note(
-          'La orden de entrega señala un arco con tres rayas. Las raciones se cuentan por celda.',
+          reviewBooks
+            ? 'La orden de entrega al Monasterio lleva una horqueta dibujada y un sello en el margen. Las raciones se cuentan por celda.'
+            : 'La orden de entrega señala un arco con tres rayas. Las raciones se cuentan por celda.',
         );
         hud();
       }
@@ -130,7 +132,8 @@
       if (b.route) return b.water ? say('Orden de entrega', summary()) : chooseBank();
       say(
         'Elara',
-        'Un arco con tres rayas. Guardemos la orden. Oigo tres golpes en el muelle y hay viajeros junto a la rueda rota. Solo nos dará tiempo a una parada.',
+        (reviewBooks ? 'La horqueta marca el camino. ' : 'Un arco con tres rayas. ') +
+          'Guardemos la orden. Oigo tres golpes en el muelle y hay viajeros junto a la rueda rota. Solo nos dará tiempo a una parada.',
         [
           ['Investigar el muelle', () => depart('dock')],
           [
@@ -364,6 +367,9 @@
       say(
         'Elara',
         summary() +
+          (reviewBooks
+            ? ' Esa horqueta de ramas no es la del dibujo. Sigamos las huellas de las ruedas.'
+            : '') +
           ' Los surcos acaban en una pasarela rota. El desagüe está lleno de ramas. Podemos liberar las losas o subir por la grava.',
         [
           ['Despejar el desagüe', () => channel('low')],
