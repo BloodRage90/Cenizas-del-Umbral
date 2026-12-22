@@ -8,10 +8,24 @@ window.CenizasSfx = (() => {
   } catch {
     /* optional storage/API unavailable; safe fallback */
   }
+  let gate;
+  function refreshMix() {
+    if (gate)
+      gate.gain.setTargetAtTime(
+        window.LivingSound?.effectsMuted || !volume ? 0 : 1,
+        ctx.currentTime,
+        0.008,
+      );
+  }
   const ensure = () => {
     if (!ctx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (AudioContext) ctx = new AudioContext();
+      if (ctx && window.LivingMaterials) {
+        gate = ctx.createGain();
+        gate.connect(ctx.destination);
+        refreshMix();
+      }
     }
     if (ctx?.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
@@ -21,7 +35,7 @@ window.CenizasSfx = (() => {
     lastStep = -1,
     strike = 0;
   function play(kind = 'hit') {
-    if (!volume || document.hidden) return;
+    if (!volume || document.hidden || window.LivingSound?.effectsMuted) return;
     const audio = ensure();
     if (!audio) return;
     const now = audio.currentTime;
@@ -61,7 +75,7 @@ window.CenizasSfx = (() => {
       env.gain.setValueAtTime(0.00001, at);
       env.gain.linearRampToValueAtTime(volume * level * (foot ? 0.54 : 1), at + attack);
       env.gain.exponentialRampToValueAtTime(0.00001, at + time);
-      env.connect(audio.destination);
+      env.connect(gate || audio.destination);
       src.stop(at + time + 0.01);
     }
     const air = (hz, gain, length, offset = 0, rise) => layer(hz, gain, length, offset, true, rise);
@@ -136,6 +150,7 @@ window.CenizasSfx = (() => {
   const setVolume = (value) => {
     volume = Math.max(0, Math.min(1, Number(value) || 0));
     try {
+      refreshMix();
       localStorage.setItem('cenizas-effects-volume', String(volume));
     } catch {
       /* optional storage/API unavailable; safe fallback */
@@ -160,6 +175,7 @@ window.CenizasSfx = (() => {
     play,
     step,
     setVolume,
+    refreshMix,
     get volume() {
       return volume;
     },

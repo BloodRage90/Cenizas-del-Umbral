@@ -22,6 +22,7 @@ function sourceFor(next){
  return previewMode==='orchestral'&&previewTracks[next]&&!previewFallback?previewTracks[next]:`music/${next}.mp3`;}
 function update(){
  button.setAttribute('aria-label',enabled?'Música activada: ajustar volumen':'Activar música');
+ if(window.LivingSound?.muted||(window.LivingMaterials && !volume)){suspend();$('music-status').textContent='Música en silencio';return;}
  if(!enabled||document.hidden){suspend();$('music-status').textContent=enabled?'Música en pausa':'Música desactivada';return;}
  if(!unlocked){$('music-status').textContent='Toca la pantalla para iniciar la música.';return;}
  const token=++revision;stopFade();const previous=channels[active],source=sourceFor(context);
@@ -36,7 +37,7 @@ function update(){
 button.onclick=()=>{dialog.showModal();update();};$('music-close').onclick=()=>dialog.close();$('music-enabled').onchange=e=>{enabled=e.target.checked;unlocked=true;persist();update();};$('music-volume').oninput=e=>{volume=Math.max(0,Math.min(1,Number(e.target.value)/100));persist();update();};previewInputs().forEach(input=>{input.onchange=e=>{if(!e.target.checked)return;previewMode=modeOf(e.target.value);previewFallback=false;playing='';loadedSource='';persist();unlocked=true;update();};});
 function unlock(){if(unlocked)return;unlocked=true;update();}document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',update);window.addEventListener('pagehide',suspend);
 channels.forEach(a=>a.addEventListener('error',()=>{if(a!==channels[active])return;if(!previewFallback&&((previewMode==='orchestral'&&previewTracks[context])||((previewMode==='river'||previewMode==='symphony')&&riverNames[cue]))){previewFallback=true;playing='';loadedSource='';update();$('music-status').textContent='Demo no disponible; se mantiene la producción actual.';return;}suspend();playing='';loadedSource='';$('music-status').textContent='No se pudo cargar la música. Desactiva y activa para reintentar.';}));
-window.CenizasMusic={getVolume(){return volume;},volume(value){
+window.CenizasMusic={refreshMix:update,getVolume(){return volume;},volume(value){
  if(!Number.isFinite(value))return;
  volume=Math.max(0,Math.min(1,value));$('music-volume').value=String(Math.round(100*volume));persist();update();
 },enable(){enabled=true;unlocked=true;persist();update();},getPreviewMode(){return previewMode;},getPreviewSource(){return sourceFor(context);},setPreviewMode(mode){previewMode=modeOf(mode);previewFallback=false;playing='';loadedSource='';persist();unlocked=true;update();return previewMode;},togglePreview(){return this.setPreviewMode(previewMode==='orchestral'?'production':'orchestral');},set(place,battle,sceneCue){const next=battle?(place==='training'?'training-battle':battle==='coro'||place==='umbral'?'finale':battle==='custodian'?'custodian':battle==='ash'?'ash':['bosque','lindero','embarcadero','molino','montana'].includes(place)?'forest-battle':['monasterio','archivo','enfermeria','capilla'].includes(place)?'vigilia-battle':'battle'):Object.hasOwn(tracks,place)?place:'exploration';const requested=sceneCue||(battle==='j04'?'j04':next==='forest-battle'?'battle':next);
