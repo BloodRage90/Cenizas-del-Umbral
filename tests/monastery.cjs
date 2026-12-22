@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),R=require('../dist/combat.js'),Nav=require('../dist/navigation.js');
 (async()=>{
 const source=fs.readFileSync('dist/chapter.js','utf8'),rooms=vm.runInNewContext('('+source.split('const rooms=')[1].split('\n};')[0]+'\n})');
-let options,rested=0,notes=0;const state={...R.fresh(),place:'bosque',level:2,flags:{forest:true,elara:true,monasteryTrail:true}};
-const ctx={booksEdition:false,state,character:R.defaults,heroProfile:R.profile(R.defaults,2),battle:null,encounterBusy:false,R,window:{CenizasEquipment:require('../dist/equipment.js')},note(){notes++;},hud(){},say(_title,_text,choices){options=choices;},restCinema:async()=>{rested++;},travel(place){state.place=place;}};
+let options,copy,rested=0,notes=0;const state={...R.fresh(),place:'bosque',level:2,flags:{forest:true,elara:true,monasteryTrail:true}};
+const ctx={reviewBooks:false,booksEdition:false,state,character:R.defaults,heroProfile:R.profile(R.defaults,2),battle:null,encounterBusy:false,R,window:{CenizasEquipment:require('../dist/equipment.js')},note(){notes++;},hud(){},say(_title,_text,choices){copy=_text;options=choices;},restCinema:async()=>{rested++;},travel(place){state.place=place;}};
 vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function mirador(){'),source.indexOf('const REST_KEY=')),ctx);
 ctx.mirador();assert(options.some(x=>x[0]==='Continuar al monasterio'),'old mirador save has continuation immediately');
 await options.find(x=>x[0]==='Descansar con Elara')[1]();assert.equal(rested,1);assert(options.some(x=>x[0]==='Continuar al monasterio'),'rest returns to continuation');
@@ -18,7 +18,8 @@ ctx.riverStory=()=>({summary:()=>''});
 vm.runInContext(source.slice(source.indexOf('function c03Pending(){'),source.indexOf('async function playC03(')),ctx);
 ctx.enterMonastery();assert.equal(offered,1);assert(ctx.c03Pending());assert.equal(state.place,'bosque');
 ctx.finishC03(false);assert.equal(state.book2.c03.status,'skipped');assert.equal(state.place,'explanada');
-ctx.bookTwoEnding();options[0][1]();assert.equal(state.book2.ending.marker,'arch-three-lines');
+ctx.bookTwoEnding();assert.doesNotMatch(copy,/horqueta/);
+ctx.reviewBooks=true;ctx.bookTwoEnding();assert.match(copy,/horqueta.*tres rayas bajo un arco/);options[0][1]();assert.equal(state.book2.ending.marker,'arch-three-lines');
 const endingNotes=notes;ctx.bookTwoEnding();options[0][1]();assert.equal(notes,endingNotes);
 assert.equal(state.level,2);assert.equal(state.flags.monasteryEntered,undefined);
 assert.equal(R.migrate(JSON.parse(JSON.stringify(state))).state.book2.ending.version,1);

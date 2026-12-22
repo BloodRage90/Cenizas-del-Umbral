@@ -566,6 +566,9 @@ for (const [books, damage] of [
       await interact(page, 'Cabo en el saliente');
       await choice(page, 'Pedir ayuda a Elara').click();
       await approach(page, 'Orilla firme', 397, 755);
+      // El objetivo puede cambiar entre el último fotograma de marcha y soltar el joystick.
+      if ((await page.locator('#interact').textContent()) !== 'Orilla firme')
+        await walkRoute(page, [[397, 755]]);
       await interact(page, 'Orilla firme');
       await choice(page, 'Cruzar el Lindero').click();
       expect((await read(page)).book2.b01Crossing).toEqual({ phase: 'complete', method: 'elara' });
