@@ -1,0 +1,32 @@
+name: Juego cifrado 18.A.2.5
+on:
+  push:
+    branches: [feature/bloque-18-a-2-5-audiovisual-polish]
+    paths: ['dist/**', 'scripts/build-vertical.cjs', 'scripts/package25.sh', '.github/entrega25.crt', '.github/workflows/review25.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - name: Verificar y cifrar el juego
+        run: |
+          bash scripts/package25.sh "$RUNNER_TEMP/revision"
+          cd "$RUNNER_TEMP/revision"
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in Juego-18.A.2.5.zip \
+            -out Juego-18.A.2.5.zip.cms "$GITHUB_WORKSPACE/.github/entrega25.crt"
+          sha256sum Juego-18.A.2.5.zip.cms
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cenizas-18.A.2.5-${{ github.sha }}-CMS
+          path: ${{ runner.temp }}/revision/Juego-18.A.2.5.zip.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
