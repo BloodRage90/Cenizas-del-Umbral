@@ -50,7 +50,7 @@ async function approach(page, label, x, y, encounter) {
 
 async function winBattle(page, read = save, armored = false) {
   const victory = action(page, 'Continuar');
-  for (let turn = 0; turn < (armored ? 28 : 12); turn++) {
+  for (let turn = 0; turn < (process.env.ACCEPTANCE_ROUTE ? 100 : armored ? 28 : 12); turn++) {
     const attack = action(page, 'Atacar');
     const end = action(page, 'Terminar turno');
     const potion = action(page, 'Poción');
@@ -63,7 +63,10 @@ async function winBattle(page, read = save, armored = false) {
       await potion.click();
     else if (await action(page, 'Aislar foco').isVisible())
       await action(page, 'Aislar foco').click();
-    else if (armored && (await action(page, 'Llama Arcana').isVisible()))
+    else if (
+      (armored || process.env.ACCEPTANCE_ROUTE === 'direct') &&
+      (await action(page, 'Llama Arcana').isVisible())
+    )
       await action(page, 'Llama Arcana').click();
     else if (armored && (await action(page, 'Juramento gemelo · Elara · 2 PI').isVisible()))
       await action(page, 'Juramento gemelo · Elara · 2 PI').click();
@@ -346,9 +349,29 @@ for (const [books, damage] of [
       await page.waitForURL(/\/game\/(?:index\.html)?$/);
       await page.waitForLoadState('load');
       await choice(page, 'Juego nuevo').click();
-      await choice(page, 'Continuar al creador').click();
+      const reviewed = edition === '#polish-link';
+      const direct = reviewed && process.env.ACCEPTANCE_ROUTE === 'direct';
+      test.skip(direct && (damage || info.project.name !== 'mobile-390'), 'Ruta directa sin J04');
+      const extra = reviewed && process.env.ACCEPTANCE_ROUTE === 'high';
+      test.skip(
+        extra && (damage || info.project.name !== 'mobile-390'),
+        'Desvío del carril alto sin J04',
+      );
+      if (extra) {
+        const intro = page.locator('#cinematic-c01');
+        await intro.locator('[data-pause-c01]').click();
+        await expect(intro.locator('.c01-scene')).toHaveAttribute('data-paused', 'true');
+        await intro.locator('[data-pause-c01]').click();
+        await page.waitForFunction(
+          () => document.querySelector('#cinematic-c01 video')?.ended,
+          null,
+          { timeout: 65000 },
+        );
+        for (let n = 0; n < 6; n++) await intro.locator('[data-next-c01]').click();
+      } else await choice(page, 'Continuar al creador').click();
       const creator = page.locator('#sheet-frame').contentFrame();
-      await creator.locator('[data-simple-archetype="guardia"]').click();
+      const hero = direct ? 'arcanista' : extra ? 'sombra' : 'guardia';
+      await creator.locator('[data-simple-archetype="' + hero + '"]').click();
       await creator.locator('#simple-start').click();
       await page.getByRole('button', { name: 'Conversar con Elara' }).click();
       await choice(page, /Mostrar la carta sellada/).click();
@@ -382,15 +405,52 @@ for (const [books, damage] of [
         expect((await read(page)).flags.escort).toBe('safe');
         await interact(page, 'Maela');
       }
-      await choice(page, /Proteger a los testigos/).click();
-      await choice(page, /Pedir que permanezcan juntos/).click();
-      await choice(page, 'Tirar dados').click();
-      await choice(page, 'Continuar').click();
-      if (books && (await read(page)).flags.statement === 'pending')
-        await choice(page, 'Ofrecer una firma reservada').click();
-      await choice(page, /Buscar a Ordan/).click();
+      if (direct) {
+        await choice(page, 'Dejar los recibos y seguir al taller').click();
+        await walkRoute(page, [
+          [446, 702],
+          [451, 795],
+          [430, 858],
+        ]);
+        await interact(page, 'Taller de Ordan');
+      } else if (extra) {
+        await choice(page, 'Seguir los documentos al depósito').click();
+        await walkRoute(page, [
+          [520, 765],
+          [650, 787],
+          [810, 810],
+          [935, 768],
+          [1058, 650],
+        ]);
+        await interact(page, 'Depósito');
+        await choice(page, /Entrar entre las cajas/).click();
+        await choice(page, 'Tirar dados').click();
+        await choice(page, 'Continuar').click();
+        if ((await read(page)).flags.document === 'pending')
+          await choice(page, 'Copiar el sello en secreto').click();
+        await choice(page, 'Continuar').click();
+        await walkRoute(page, [[980, 562]]);
+        await interact(page, 'Leer el tablón del patio');
+        await choice(page, /Sujetar el tablón/).click();
+        await page.reload();
+        await walkRoute(page, [[975, 734]]);
+        await interact(page, 'Salir por el patio');
+        expect((await read(page)).flags.courtyard).toBe('out');
+      } else {
+        await choice(page, /Proteger a los testigos/).click();
+        await choice(page, /Pedir que permanezcan juntos/).click();
+        await choice(page, 'Tirar dados').click();
+        await choice(page, 'Continuar').click();
+        if (books && (await read(page)).flags.statement === 'pending')
+          await choice(page, 'Ofrecer una firma reservada').click();
+      }
+      if (!direct) await choice(page, /Buscar a Ordan/).click();
       await expect(page.locator('#interact')).toHaveText('Ordan');
       await page.locator('#interact').click({ timeout: 10000 });
+      if (direct) {
+        await choice(page, 'Preguntar por el herraje').click();
+        await choice(page, 'Mirar el croquis').click();
+      }
       if (books) await choice(page, 'Seguir la tubería hasta la válvula').click();
       await choice(page, 'Prepararme para el encuentro').click();
       await choice(page, 'Comenzar').click();
@@ -447,12 +507,7 @@ for (const [books, damage] of [
       await action(page, 'Continuar').click();
       await choice(page, 'Volver con Elara').click();
       await page.locator('.story-stage').getByRole('button', { name: 'Saltar' }).click();
-      await choice(page, 'Ver la secuencia de la plaza').click();
-      const cinema = page.locator('#cinematic-c02');
-      for (let beat = 0; beat < 4; beat++) {
-        await cinema.getByRole('button', { name: 'Continuar' }).click();
-      }
-      if (books) {
+      const deposit = async () => {
         await choice(page, 'Buscar a Maela').click();
         await walkRoute(page, [
           [600, 780],
@@ -462,7 +517,41 @@ for (const [books, damage] of [
         await interact(page, 'Maela');
         await choice(page, 'Entregar la copia cotejada').click();
         expect((await read(page)).flags.valdaraCopyDeposited).toBe(true);
+      };
+
+      if (reviewed) {
+        await expect(choice(page, 'Ver la secuencia de la plaza')).toHaveCount(0);
+        await deposit();
+        expect((await read(page)).flags).toMatchObject({ c02Pending: true, forestUnlocked: false });
       }
+      if (extra) await choice(page, 'Omitir la secuencia').click();
+      else {
+        await choice(page, 'Ver la secuencia de la plaza').click();
+        const cinema = page.locator('#cinematic-c02');
+        for (let beat = 0; beat < 4; beat++) {
+          if (reviewed && beat === 1) {
+            await expect(cinema).toContainText('Maela guarda la copia');
+            await cinema.locator('[data-pause-c01]').click();
+            await expect(cinema.locator('.c01-scene')).toHaveAttribute('data-paused', 'true');
+            if (process.env.ACCEPTANCE_SHOT)
+              await page.screenshot({
+                path: process.env.ACCEPTANCE_SHOT + '/' + info.project.name + '-C02.jpg',
+                quality: 88,
+              });
+            await cinema.locator('[data-pause-c01]').click();
+          }
+          if (reviewed && beat === 2) await expect(cinema).toContainText('Los firmantes');
+          await cinema.locator('[data-next-c01]').click();
+        }
+      }
+      if (books && !reviewed) await deposit();
+      if (reviewed)
+        expect((await read(page)).flags).toMatchObject({
+          c02Seen: true,
+          c02Pending: false,
+          forestUnlocked: true,
+          valdaraCopyDeposited: true,
+        });
       await choice(page, 'Partir al bosque').click();
       await expect(page.locator('#place')).toHaveText('Lindero de Valdara');
       expect((await read(page)).flags).toMatchObject({
@@ -523,16 +612,16 @@ for (const [books, damage] of [
         await interact(page, 'Voz entre raíces');
         if (books) {
           for (const label of [
-            'Ofrecerle la mano',
-            'Levantarlo con la vara',
+            extra ? 'Señalar la crecida' : 'Ofrecerle la mano',
+            extra ? 'Observar desde la senda' : 'Levantarlo con la vara',
             'Dejar que Elara haga una pregunta nueva',
             'Escuchar la respuesta',
             'Retroceder a suelo seco',
-            'Guardar silencio',
+            extra ? 'Tú elegiste la pregunta.' : 'Guardar silencio',
             'Continuar',
           ])
             await choice(page, label).click();
-          expect((await read(page)).book2.brooch.method).toBe('rod');
+          expect((await read(page)).book2.brooch.method).toBe(extra ? 'bank' : 'rod');
         } else await clearPrompt(page, read);
       }
       if (!books) expect((await read(page)).flags.forest).toBe(true);
@@ -575,8 +664,24 @@ for (const [books, damage] of [
           expect((await read(page)).book2).toMatchObject({ wagon: true, route: 'captives' });
         } else {
           await choice(page, 'Envolver el foco con el paño').click();
-          await choice(page, damage ? 'Investigar el muelle' : 'Seguir explorando').click();
-          await choice(page, 'Despejar el desagüe').click();
+          if (extra) {
+            await choice(page, 'Recuperar el carro').click();
+            await choice(page, /Apartarse/).click();
+            await choice(page, 'Recuperar solo las medicinas').click();
+            await choice(page, 'Limpiar el carril alto').click();
+            await interact(page, /Iria/);
+            await choice(page, 'Atender a los viajeros').click();
+            await choice(page, 'Continuar').click();
+            await page.reload();
+            expect((await read(page)).book2).toMatchObject({
+              water: 'high',
+              route: 'travellers',
+              wagon: false,
+            });
+          } else {
+            await choice(page, damage ? 'Investigar el muelle' : 'Seguir explorando').click();
+            await choice(page, 'Despejar el desagüe').click();
+          }
         }
         expect((await read(page)).flags.forest).toBe(true);
       }
@@ -637,7 +742,16 @@ for (const [books, damage] of [
         await action(page, 'Continuar').click();
       }
       if (!books) await choice(page, 'Omitir C03 y continuar al mirador').click();
-      if (!damage)
+      if (extra)
+        await walkRoute(page, [
+          [895, 625],
+          [951, 573],
+          [1008, 573],
+          [1058, 655],
+          [1080, 688],
+          [1160, 726],
+        ]);
+      else if (!damage)
         await walkRoute(page, [
           [1040, 667],
           [1080, 688],
@@ -654,7 +768,11 @@ for (const [books, damage] of [
       await interact(page, 'Mirador del monasterio');
       if (books) {
         await choice(page, 'Bajar a las huertas').click();
-        await choice(page, 'Omitir C03 y bajar a las huertas').click();
+        if (extra) {
+          await choice(page, /Ver C03/).click();
+          const film = page.locator('#cinematic-c03');
+          for (let n = 0; n < 4; n++) await film.locator('[data-next-c01]').click();
+        } else await choice(page, 'Omitir C03 y bajar a las huertas').click();
         expect((await read(page)).book2.j04Closure?.victory).toBe(
           damage ? 'damage' : info.project.name === 'desktop' ? 'foci' : undefined,
         );
@@ -670,7 +788,13 @@ for (const [books, damage] of [
         const end = await read(page);
         expect(end.place).toBe('explanada');
         expect(end.book2.route).toBe(
-          damage ? 'guide' : info.project.name === 'desktop' ? 'captives' : 'base',
+          extra
+            ? 'travellers'
+            : damage
+              ? 'guide'
+              : info.project.name === 'desktop'
+                ? 'captives'
+                : 'base',
         );
         expect(end.level).toBe(2);
         expect(end.flags.monasteryEntered).toBeFalsy();
@@ -678,7 +802,28 @@ for (const [books, damage] of [
         expect(end.items.filter((item) => item === 'Orden de entrega al monasterio')).toHaveLength(
           1,
         );
-        expect(end.book2.c03.status).toBe('skipped');
+        expect(end.book2.c03.status).toBe(extra ? 'completed' : 'skipped');
+        if (reviewed)
+          console.log(
+            'LIBROS',
+            JSON.stringify({
+              hero,
+              branch: end.branch,
+              document: end.flags.document,
+              statement: end.flags.statement,
+              copy: end.flags.valdaraCopyDeposited,
+              level: end.level,
+              ending: end.book2.ending,
+              brooch: end.book2.brooch,
+              ash: end.book2.ash,
+              water: end.book2.water,
+              route: end.book2.route,
+              j04: end.book2.j04Closure?.victory,
+              cinema: end.book2.c03.status,
+              potions: end.potions,
+              gold: end.gold,
+            }),
+          );
         console.log(
           'Juego nuevo → cierre B06 (' + info.project.name + '): ' + (Date.now() - start) + ' ms',
         );
