@@ -613,7 +613,12 @@
                 advanced &&
                   ['elaraCombo', 'caceriaSincronizada', 'convergenciaCeniza'].includes(tech.id)
                   ? tech.name + ' · Elara · ' + tech.cost + ' PI'
-                  : tech.name,
+                  : consolidated &&
+                      a.action === 'canalizar' &&
+                      tech.id === 'llamaArcana' &&
+                      window.CenizasWebDev?.isPolished?.()
+                    ? tech.name + ' · Dúo · ' + tech.cost + ' PI'
+                    : tech.name,
                 () => begin('tech', tech.id),
               ),
             );

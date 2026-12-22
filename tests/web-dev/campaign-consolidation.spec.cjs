@@ -56,6 +56,21 @@ async function winBattle(page, read = save, armored = false) {
     const potion = action(page, 'Poción');
     await expect(attack.or(victory)).toBeVisible();
     if (await victory.isVisible()) return;
+    if (process.env.ACCEPTANCE_ROUTE === 'direct') {
+      const flames = page.locator('#j04-controls').getByRole('button', { name: /^Llama Arcana/ });
+      if ((await flames.count()) > 1) {
+        await expect(action(page, 'Llama Arcana')).toHaveCount(1);
+        await expect(action(page, 'Llama Arcana · Dúo · 3 PI')).toBeInViewport({ ratio: 1 });
+        if (process.env.ACCEPTANCE_SHOT && !page.flamesChecked) {
+          await page.screenshot({
+            path: process.env.ACCEPTANCE_SHOT + '/nimra-duo.jpg',
+            quality: 88,
+          });
+          page.flamesChecked = true;
+          console.log('Nimra · canalización y dúo diferenciados');
+        }
+      }
+    }
     if (
       (await read(page)).combat.units.find((unit) => unit.id === 'hero').hp <= 5 &&
       (await potion.isVisible())
@@ -64,7 +79,10 @@ async function winBattle(page, read = save, armored = false) {
     else if (await action(page, 'Aislar foco').isVisible())
       await action(page, 'Aislar foco').click();
     else if (
-      (armored || process.env.ACCEPTANCE_ROUTE === 'direct') &&
+      (armored ||
+        (process.env.ACCEPTANCE_ROUTE === 'direct' &&
+          (await read(page)).combat.pi >= 1 &&
+          (await read(page)).combat.spells === 0)) &&
       (await action(page, 'Llama Arcana').isVisible())
     )
       await action(page, 'Llama Arcana').click();
@@ -351,6 +369,7 @@ for (const [books, damage] of [
       await choice(page, 'Juego nuevo').click();
       const reviewed = edition === '#polish-link';
       const direct = reviewed && process.env.ACCEPTANCE_ROUTE === 'direct';
+      if (direct) page.setDefaultTimeout(15000);
       test.skip(direct && (damage || info.project.name !== 'mobile-390'), 'Ruta directa sin J04');
       const extra = reviewed && process.env.ACCEPTANCE_ROUTE === 'high';
       test.skip(
@@ -408,8 +427,8 @@ for (const [books, damage] of [
       if (direct) {
         await choice(page, 'Dejar los recibos y seguir al taller').click();
         await walkRoute(page, [
-          [446, 702],
-          [451, 795],
+          [520, 765],
+          [514, 843],
           [430, 858],
         ]);
         await interact(page, 'Taller de Ordan');
