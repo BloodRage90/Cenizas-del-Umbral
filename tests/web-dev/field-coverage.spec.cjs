@@ -688,3 +688,32 @@ if (process.env.AV23 && process.env.AV18_CAST) {
     });
   }
 }
+
+if (process.env.ACCEPTANCE_PANEL && process.env.AV25 === 'B') {
+  for (const id of ['lindero-raices', 'bosque-willow-spirit', 'mill-river']) {
+    test('18.A.3 · Nimra con técnicas aprendidas · ' + id, async ({ page }, info) => {
+      test.skip(info.project.name !== 'mobile-390', 'Panel vertical');
+      const hero = playableCharacters.find((h) => h.id === 'arcanista');
+      const { panel, errors } = await start(
+        page,
+        {
+          ...field.find((e) => e.id === id),
+          setup: { workshop: true, forest: true, valdaraCopyDeposited: true },
+        },
+        false,
+        { ...hero, playableId: hero.id },
+        true,
+      );
+      await expect(panel.getByRole('button', { name: 'Llama Arcana', exact: true })).toBeInViewport(
+        { ratio: 1 },
+      );
+      const duo = panel.getByRole('button', { name: 'Llama Arcana · Dúo · 3 PI', exact: true });
+      await expect(duo).toBeInViewport({ ratio: 1 });
+      await page.waitForTimeout(1400);
+      await reviewFrame(page, 'nimra-' + id);
+      await duo.click();
+      await expect.poll(async () => (await read(page, bookKey)).combat.pi).toBe(2);
+      expect(errors).toEqual([]);
+    });
+  }
+}

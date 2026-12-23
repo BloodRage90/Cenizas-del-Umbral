@@ -641,6 +641,10 @@
             ),
           );
       }
+      node.toggleAttribute(
+        'data-many-actions',
+        consolidated && buttons.length >= 8 && window.CenizasWebDev?.isPolished?.() === true,
+      );
       panel.replaceChildren(...buttons);
     }
 

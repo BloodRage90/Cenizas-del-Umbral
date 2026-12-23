@@ -386,3 +386,14 @@ body.j04-in-scene .location {display:block}
   .illustrated #story #choices button{min-height:44px;padding-block:8px}
 }
   .illustrated #story:modal{background-color:#132523}
+
+/* En vertical, las técnicas aprendidas pueden tapar a los combatientes. */
+@media (orientation:portrait) and (max-width:480px) {
+  #j04-controls[data-many-actions] {width:96vw;padding:6px 8px;font-size:13px}
+  #j04-controls[data-many-actions] [data-actions] {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px
+  }
+  #j04-controls[data-many-actions] [data-actions] button {
+    min-height:44px;min-width:0;padding:2px 3px;font-size:13px;line-height:1.12;overflow-wrap:anywhere
+  }
+}
