@@ -1,5 +1,19 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.3
+
+[Resultados del juego e72b554](BLOQUE-18-A-3.md) · [Aceptación y QA-23](MATRIZ-18-A-3.md) · [Prueba humana](GUIA-18-A-3.md). Correcciones técnicas de V08, C02, señalización de B03–B06, distinción del dúo de Nimra, panel vertical y recuperación incluidas. Se heredan las reservas perceptuales de 18.A.2.5.
+
+| Prioridad | Criterio para decidir | Responsable |
+|---|---|---|
+| P0 | Revisar apoyo, armas, cámara, contacto y lectura del panel en marcha, en particular sauce y molino | Dirección Creativa |
+| P0 | Escuchar ambiente aislado y mezcla, anotar fatiga, cortes y respuesta al silencio | Dirección Creativa |
+| P0 | Verificar Windows, Android físico, giros, guardado, calor y respuesta táctil en ambos perfiles. S23 y mando según disponibilidad | Propietario y QA |
+| P1 | Observar si el jugador entiende la entrega antes de C02, la pregunta del broche, el agua, el mirador y la salida de J04. Comprobar precisión al soltar el joystick en B01 | Diseño y QA |
+| P1 | Anotar rondas y gasto con Nimra ante el eco y Vesper ante el Custodio. Revisar si se descubren las ruedas y los focos antes de cambiar cifras | Diseño de combate |
+| P1 | Conservar el kit y al menos una fuente de recuperación fuera de Actions antes del 05-01-2027 | Propietario |
+| Decisión | Evaluar las reservas y autorizar expresamente cualquier bloque posterior. Producción detenida | Dirección Técnica |
+
 ## Revisión 18.A.2.5
 
 [Agua y bronce · matriz y evidencia de e006e67](BLOQUE-18-A-2-5.md). Validación técnica completada con las reservas del informe. No promocionar ni abrir otro bloque sin autorización.
