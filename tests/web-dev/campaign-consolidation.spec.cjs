@@ -488,7 +488,9 @@ for (const [books, damage] of [
       await expect(page.locator('#place')).toHaveText('Las criptas del río');
       await approach(page, 'Puesto de la Vigilia', 530, 615);
       await interact(page, 'Puesto de la Vigilia');
-      await choice(page, 'Hablar de Darien y los desaparecidos').click();
+      if (!(await read(page)).flags.seal)
+        await choice(page, 'Hablar de Darien y los desaparecidos').click();
+      else await expect(page.locator('#story')).toContainText(/dos fechas|sello correcto/);
       await choice(page, 'Continuar').click();
       const serpent = choice(page, /Enfrentar a Serpiente de vidrio/);
       await approach(page, 'Registro y compuerta', 790, 545, serpent);
