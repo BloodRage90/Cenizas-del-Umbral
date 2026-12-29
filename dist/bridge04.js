@@ -143,7 +143,7 @@
       ctx.restore();
       if (u < 1) {
         if (el.isConnected || t === start) requestAnimationFrame(paint);
-      } else el.dataset.front = face.value;
+      } else el.dataset.front = d.value === '?' ? '?' : face.value;
     }
     paint(start);
     return el;

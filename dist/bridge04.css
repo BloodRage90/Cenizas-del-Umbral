@@ -164,3 +164,15 @@
 .passage .j04-in-scene :is(#place, #toast, #quest) {
   visibility: hidden;
 }
+.passage .j04-in-scene #chapter-label {
+  visibility: hidden;
+}
+@media (max-height: 530px) {
+  .passage .cast04 {
+    top: 25%;
+    left: 16%;
+  }
+  .passage .cast04 .cut-gem {
+    width: clamp(70px, 10vw, 94px);
+  }
+}

@@ -297,10 +297,12 @@
       center.x=(Math.min(...xs)+Math.max(...xs))/2+(battle.s.kind==='j04'?18:0);
       center.y=feet+offset;
     }
-    if(staged){
-      combatZoom=Math.min(camera.width/340,camera.height/258,1.93);
-      center.y=bases.hero.y+(camera.height>camera.width?42:3);
+    // Allow headroom for the Eco's leap, even after the impact zoom or a rotation.
+    function frameWorkshop() {
+      combatZoom = Math.min(camera.width / 340, camera.height / 307, 1.86);
+      center.y = bases.hero.y + (camera.height > camera.width ? 42 : -22);
     }
+    if (staged) frameWorkshop();
     const focus=window.LivingMaterials?.focus(scene,bases,battle.s);
     camera.pan(center.x, center.y, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
     camera.zoomTo(combatZoom, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
@@ -507,7 +509,7 @@
       const message =
         (paused ? 'Pausa · ' : '') +
         status +
-        (advanced && action?.announce ? ' · ' + action.announce : '') +
+        (advanced && action?.announce && (!staged || elapsed < marks.contact) ? ' · ' + action.announce : '') +
         (action?.input ? ' · Entrada registrada' : '');
       if (phase.textContent !== message) phase.textContent = message;
       const stats =
@@ -959,6 +961,7 @@
       if(staged && !reduced){
         const zoom=swing?ease(age/580)*(1-ease((age-710)/330)):0;
         if(entrance>=740){
+          frameWorkshop();
           camera.setZoom(combatZoom*(1+.085*zoom));
           camera.centerOn(center.x+(swing&&target?(target.x-center.x)*.21*zoom:0),center.y);
         }
