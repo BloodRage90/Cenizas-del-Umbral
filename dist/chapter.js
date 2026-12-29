@@ -695,6 +695,7 @@ function mountJ04Pilot(saved,randomState){
   center:placement?{x:(placement.hero.x+placement.enemy.x)/2,y:(placement.hero.y+placement.enemy.y)/2-44}:willow?{x:1441,y:479}:undefined,
   placements:placement||(willow?{hero:{x:1454,y:485},elara:{x:1469,y:500},enemy:{x:1417,y:453}}:undefined),
   enemyTexture:willow?'forest-willow':texture||(['custodian','ash','sentinel'].includes(battle.s.kind)?'forest-sentinel':undefined),
+  review:showBattleHistory,
   store:record=>{battle.s.j04Scene=record;save();},
   finish:async()=>{sceneFight=null;document.body.classList.remove('j04-in-scene');await finishBattle();if(!onTrail&&state.place===place)scene.enter();}
  });
@@ -942,7 +943,14 @@ CampaignScene.prototype.create=function(){originalSceneCreate.call(this);this.en
 CampaignScene.prototype.enter=function(){originalSceneEnter.call(this);applyHeroVisual(this);if(booksPixel&&this.ally)useBooksWalk(this.ally,'elara',93);drawJ04Preview();};
 CampaignScene.prototype.update=function(t,dt){originalSceneUpdate.call(this,t,dt);if(battle?.s.atbMode==='active'){const atb=battle.tick(dt);if(atb.changed){renderBattle();save();}}this.environment?.update?.(state.place,t,dt);const depth=this.hero?.y||0;[this.heroAura,this.heroFeatures,this.heroMark].forEach((node,index)=>node?.setPosition(this.hero.x,this.hero.y).setDepth(depth-.25+index*.5));};
 $('interact').onclick=()=>scene?.nearest&&interact(scene.nearest.id);$('journal').onclick=journal;$('bag').onclick=inventory;$('quest').onclick=map;$('character').onclick=inventory;
-$('battle-log').onclick=()=>paper('Tiradas del encuentro','<div class="logs">'+battle.s.history.slice(-30).map(t=>`<p>${esc(t)}</p>`).join('')+'</div>');
+function showBattleHistory(){
+ const entries=battle.s.history.slice().reverse();
+ const events=entries.map(text=>`<li>${esc(text)}</li>`).join('');
+ paper('Registro de combate',`<p>Últimos sucesos primero · PG: salud · PI: impulso</p>
+  <ol class="battle-history">${events||'<li>El encuentro acaba de empezar.</li>'}</ol>`);
+ $('paper').scrollTop=0;
+}
+$('battle-log').onclick=showBattleHistory;
 $('control-mode').onclick=()=>{state.elaraMode=elaraAutomatic()?'manual':'auto';autoOnce=false;stop();autoAt=performance.now()+2000;renderBattle();save();};$('tactic').onchange=e=>{state.tactic=e.target.value;save();};$('auto').onclick=()=>{if(battle?.actor.id==='elara'&&!elaraBusy){autoOnce=true;renderBattle();autoAt=performance.now()+1800;}};
  $('help').onclick=()=>paper('Cómo jugar',`<p><b>Explorar:</b> joystick o flechas/WASD. Acércate a un nombre y pulsa Interactuar.</p><p><b>Combate por turnos:</b> el grupo y los enemigos se enfrentan en una arena lateral, sin tablero. Selecciona un objetivo y elige una acción; cada turno permite una orden. «Terminar turno» pasa el control al siguiente combatiente.</p><p><b>Dados del cielo:</b> cada ataque muestra sus dados en pantalla. Pulsa «Tirar dados» para revelar el d20 y los dados de daño; el resultado indica claramente si el golpe supera la defensa.</p><p><b>Elara:</b> puedes cambiar entre control manual y automático. «Resolver automático» aplica la táctica elegida durante su turno.</p><p><b>Encuentros:</b> algunos enemigos se muestran en el escenario antes del choque; otros aparecen como sorpresa.</p><p><b>Brasas:</b> recibes Brasas como botín, las gastas con Tovin, Maela u Ordan y pierdes una parte si caes en combate.</p><p><b>Pausa y guardado:</b> abrir un menú o salir de la app pausa la acción. El progreso se guarda en este navegador, incluso durante un encuentro.</p>`);
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('Puedes girar el celular para ver más paisaje.');}};

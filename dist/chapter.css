@@ -363,3 +363,24 @@ body.j04-in-scene .location {display:block}
   #j04-controls[data-consolidated] {font-size:13px}
   #j04-controls[data-consolidated] [data-result] {max-height:1.4em}
 }
+
+#j04-controls [data-review] {
+  float: right;
+  margin: 0 0 3px 8px;
+  color: #ffe5a4;
+  background: #193931;
+  border: 1px solid #b99a61;
+}
+#j04-controls progress { clear: both }
+.battle-history { list-style: none; padding: 0; line-height: 1.5 }
+.battle-history li { padding: .5em; border-bottom: 1px solid #85744855 }
+.battle-history li:first-child { font-weight: bold }
+.impact-time { position: relative; clear: both }
+.impact-time[data-timed]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent var(--open), #ffcb526e var(--open) var(--close), transparent var(--close)),
+    linear-gradient(to right, transparent calc(var(--contact) - 1px), #fff8da calc(var(--contact) - 1px) calc(var(--contact) + 1px), transparent calc(var(--contact) + 1px));
+}

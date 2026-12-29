@@ -55,6 +55,7 @@
     tactic,
     timing,
     store,
+    review,
     finish,
     returning,
     returnPoint,
@@ -71,6 +72,12 @@
     const actorStatus = node.querySelector('[data-party]');
     const tactics = node.querySelector('[data-tactics]');
     const result = node.querySelector('[data-result]');
+    const reviewButton = node.querySelector('[data-review]');
+    reviewButton.onclick = () => {
+      if (exit || document.querySelector('dialog[open]')) return;
+      pause();
+      review();
+    };
     const consolidated = battle.s.sceneProfile === 'campaign';
     const marks = consolidated ? sceneMarks : originalMarks;
     const advanced = battle.s.forestAdvanced === true;
@@ -84,6 +91,10 @@
       consolidated ? 'Combate en el escenario' : 'Combate en el Bosque',
     );
     meters.max = marks.settle;
+    const timingBar = meters.parentElement;
+    timingBar.style.setProperty('--open', (100 * marks.open) / marks.settle + '%');
+    timingBar.style.setProperty('--close', (100 * marks.close) / marks.settle + '%');
+    timingBar.style.setProperty('--contact', (100 * marks.contact) / marks.settle + '%');
     let lastStats = '';
     let padHeld = [];
     const camera = scene.cameras.main;
@@ -267,7 +278,8 @@
           unit.hp - before.units.find((old) => old.id === unit.id).hp,
         ]),
       );
-      return { ok, outcome: battle.s.result, summary, changes };
+      const impulse = battle.s.pi - before.pi;
+      return { ok, outcome: battle.s.result, summary, changes, impulse };
     }
 
     function begin(kind, value) {
@@ -387,11 +399,18 @@
       node.dataset.actor = battle.actor?.id || '';
       node.dataset.reaction = action?.reaction || '';
       node.dataset.interruptible = String(Boolean(action?.interruptible));
+      const preparing = action?.reaction && !action.input && elapsed < marks.open;
+      const hint = preparing
+        ? action.reaction === 'block'
+          ? ' · Bloquea en la franja dorada'
+          : ' · Precisa en la franja dorada'
+        : '';
+      timingBar.toggleAttribute('data-timed', Boolean(action?.reaction && !action.input));
       const message =
         (paused ? 'Pausa · ' : '') +
         status +
         (advanced && action?.announce ? ' · ' + action.announce : '') +
-        (action?.input ? ' · Entrada registrada' : '');
+        (action?.input ? ' · Entrada registrada' : hint);
       if (phase.textContent !== message) phase.textContent = message;
       const stats =
         battle.s.units.map((u) => `${u.name} ${u.hp}/${u.max} PG`).join(' · ') +
@@ -433,7 +452,9 @@
         const changes = Object.entries(outcome?.changes || {})
           .filter(([, hp]) => hp)
           .map(([id, hp]) => actorName(id) + (hp > 0 ? ' +' : ' ') + hp + ' PG');
-        const summary = [changes.join(' · '), outcome?.summary].filter(Boolean).join('. ');
+        if (outcome?.impulse)
+          changes.push((outcome.impulse > 0 ? '+' : '') + outcome.impulse + ' PI');
+        const summary = changes.join(' · ') || outcome?.summary || '';
         if (result.textContent !== summary) result.textContent = summary;
       } else {
         tactics.textContent = '';
@@ -779,6 +800,16 @@
     }
     function keyboard(event) {
       if (
+        event.code === 'KeyR' &&
+        !event.repeat &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        reviewButton.click();
+        return;
+      }
+      if (
         paused ||
         event.repeat ||
         document.querySelector('dialog[open]') ||
@@ -800,6 +831,7 @@
     }
 
     function detach() {
+      reviewButton.onclick = null;
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', pause);
       window.removeEventListener('keydown', keyboard, true);

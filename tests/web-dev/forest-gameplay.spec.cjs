@@ -171,3 +171,25 @@ test('la interfaz 17.C conserva focos y Resonancia en los cuatro tamaños', asyn
   await command(page, 'Resonancia · 2 PI').click();
   await expect(panel(page)).toContainText('Resonancia preparada');
 });
+
+test('Registro conserva el ataque y pausa el reloj hasta reanudar', async ({ page }) => {
+  await setup(page, 'guardia', false, 'campaign');
+  await page.getByRole('button', { name: 'Yo controlo a Elara' }).click();
+  await waitParty(page);
+  await command(page, 'Atacar').click();
+  await expect(panel(page)).toHaveAttribute('data-receipt', /.+/);
+  await page.keyboard.press('r');
+  const log = page.getByRole('dialog', { name: 'Registro de combate' });
+  await expect(log).toBeVisible();
+  const before = (await read(page)).combat;
+  await expect(log.locator('li').first()).toHaveText(before.history.at(-1));
+  await page.keyboard.press('Escape');
+  await expect(command(page, 'Reanudar encuentro')).toBeVisible();
+  await command(page, 'Registro').click();
+  await expect(log).toBeVisible();
+  expect((await read(page)).combat.j04Scene.clock).toEqual(before.j04Scene.clock);
+  await log.getByRole('button', { name: 'Cerrar' }).click();
+  await command(page, 'Reanudar encuentro').click();
+  await waitParty(page);
+  expect((await read(page)).combat.history).toEqual(before.history);
+});
