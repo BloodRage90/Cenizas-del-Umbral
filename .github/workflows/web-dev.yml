@@ -6,6 +6,7 @@ on:
       - feature/intervencion-16-3-web-dev-workers
       - feature/bloque-17-c-gameplay-consolidation
       - feature/bloque-18-books-1-2-production
+      - feature/18-a-orientacion-combate
       - art/intervencion-17-1-estandar-pixel
       - feature/intervencion-17-2-combate-interactivo
   workflow_dispatch:
@@ -24,6 +25,7 @@ jobs:
       github.ref == 'refs/heads/feature/intervencion-16-3-web-dev-workers' ||
       github.ref == 'refs/heads/feature/bloque-17-c-gameplay-consolidation' ||
       github.ref == 'refs/heads/feature/bloque-18-books-1-2-production' ||
+      github.ref == 'refs/heads/feature/18-a-orientacion-combate' ||
       github.ref == 'refs/heads/art/intervencion-17-1-estandar-pixel' ||
       github.ref == 'refs/heads/feature/intervencion-17-2-combate-interactivo'
     runs-on: ubuntu-latest
@@ -48,7 +50,10 @@ jobs:
           cp infra/web-dev/{wrangler.jsonc,worker.mjs} "$RUNNER_TEMP/worker/"
           node scripts/build-web-dev.cjs "$RUNNER_TEMP/worker/assets"
       - name: Conservar el paquete jugable de la rama candidata
-        if: github.ref == 'refs/heads/feature/bloque-17-c-gameplay-consolidation' || github.ref == 'refs/heads/feature/bloque-18-books-1-2-production'
+        if: >-
+          github.ref == 'refs/heads/feature/bloque-17-c-gameplay-consolidation' ||
+          github.ref == 'refs/heads/feature/bloque-18-books-1-2-production' ||
+          github.ref == 'refs/heads/feature/18-a-orientacion-combate'
         uses: actions/upload-artifact@v4
         with:
           name: cenizas-web-dev-candidato-${{ github.sha }}

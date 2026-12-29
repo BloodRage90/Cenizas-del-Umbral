@@ -13,7 +13,7 @@ Base `c17a85bdcb6c5b4a3cde0e38e993c8b640f41092`. La sala DEV ofrece dos enlaces 
 | V06–V07 / J01 | Registro, Custodio y pruebas personales | Implementación heredada; queda pendiente la presentación particular de J01 |
 | V08 / C02 | Reunión con Elara, cinemática y depósito de una copia con Maela antes de partir | Nuevo requisito persistente en la modalidad del bloque |
 | B01 | Marca y cruce jugable del Lindero | Implementación heredada |
-| B02 | Voz entre raíces y eco de Darien | Parcial; falta producir y enlazar la prueba del broche falso |
+| B02 | Voz entre raíces y eco de Darien | Parcial. Tras despejar las raíces, investigar la réplica con la vara o desde la senda antes de abrir el carro. Falta la puesta en escena completa. |
 | B03 | Carro y orden de entrega | Orden requerida para continuar al exterior; falta cotejar variantes |
 | B04 | Puente y ruta hacia el mirador | Parcial; falta geometría alternativa por nivel de agua |
 | B05 / J04 | Nudo de Susurros, opcional | Encuentro provisional heredado |
@@ -35,3 +35,11 @@ Fuentes de cotejo: [Libro I v3.1](https://docs.google.com/document/d/1tyB0tFIK4m
 - [Captura de B06](../../art/books-1-2-evidence/b06.webp) y [clip de los peldaños y la marcha](../../art/books-1-2-evidence/explanada.webm). Capturados en Chromium con la modalidad pixel y un punto de partida controlado. El clip carece de pista de audio.
 - En la sesión grabada se subió a la losa, se caminó con teclado, se cotejó la orden y se comprobó el cierre tras recargar.
 - El diálogo de B06 cierra el Libro II. La cinemática C03 previa permanece asociada a J04 en esta versión. Su adaptación audiovisual a la tapia, incluida la entrada sin J04, queda pendiente.
+
+## 18.A · Cómo probar el recorrido
+
+En Libros I y II, el extremo dorado de la brújula indica el siguiente tramo transitable. Abre el objetivo para leer la dirección. Tras la voz entre raíces, elige «Explorar la orilla con Elara» o vuelve al foco antes de recoger la orden. Examina el destello y contrasta la respuesta. El diario conserva la prueba sin dar botín. La variante pixel usa el fondo aprobado a media resolución con color cuantizado y muestreo de vecino más próximo.
+
+En combate en escena, la franja dorada marca la ventana de reacción y la línea clara marca el contacto. Usa R o Registro para detener el reloj y leer los sucesos recientes. Cierra y elige Reanudar encuentro.
+
+[Captura local del desvío](../../art/books-1-2-evidence/brujula.webp). El paquete local se preparó antes de confirmar los cambios y la marca de versión muestra la base 7438ef0.
