@@ -1,0 +1,166 @@
+.passage .cut-gem {
+  width: clamp(76px, 21vmin, 124px);
+  height: auto;
+  display: block;
+}
+.passage .cast04 {
+  display: flex;
+  pointer-events: none;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 11%;
+  z-index: 1040;
+  filter: drop-shadow(1px 4px 4px #03182099);
+}
+.passage .cast04 .cut-gem {
+  width: clamp(76px, 16vmin, 119px);
+}
+.passage #story,
+.passage #dialogue {
+  position: fixed;
+  inset: auto 0 max(8px, env(safe-area-inset-bottom));
+  margin: 0 auto;
+  width: min(720px, 96vw);
+  max-height: 40dvh;
+  overflow: auto;
+  padding: 12px 18px;
+  background: linear-gradient(112deg, #102329fa, #193537f5);
+  border: 1px solid #b49764;
+  border-left: 4px solid #e5bd79;
+  border-radius: 12px;
+  color: #fff5df;
+}
+.passage :is(#story, #dialogue)::backdrop {
+  background: linear-gradient(transparent 44%, #04101370);
+}
+.passage #dialogue[open] {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  gap: 12px;
+}
+.passage #dialogue .speaker-portrait {
+  width: 66px;
+  height: 94px;
+  overflow: hidden;
+  position: relative;
+}
+.passage #dialogue .speaker-portrait img {
+  position: absolute;
+  width: 448px;
+  height: 448px;
+  max-width: none;
+  left: -23px;
+  top: -8px;
+  object-fit: fill;
+}
+.passage :is(#story, #dialogue) h2 {
+  font: bold 19px Georgia;
+  margin: 0 30px 6px 0;
+  color: #f0c988;
+}
+.passage :is(#speech, #speech-text) {
+  font: 16px/1.33 Georgia;
+  margin: 0.35em 0 0.55em;
+  max-height: none;
+}
+.passage :is(#answers, #choices) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.passage :is(#answers, #choices) button {
+  flex: 1 1 180px;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 15px;
+  min-height: 44px;
+  margin: 0;
+}
+.passage #j04-controls[data-consolidated] {
+  max-height: 36dvh;
+  width: min(96vw, 780px);
+  bottom: max(4px, env(safe-area-inset-bottom));
+  padding: 8px 10px;
+  background: linear-gradient(115deg, #0c2129fa, #15322ff5);
+  border: 1px solid #cdac71;
+  border-radius: 15px;
+  overflow: auto;
+  font-size: 14px;
+}
+.passage #j04-controls [data-actions] {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 5px;
+}
+.passage #j04-controls [data-actions] button {
+  min-height: 44px;
+  flex: 1 0 auto;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.passage #j04-controls [data-actions] button:only-child {
+  background: #f9cf85;
+  color: #152627;
+  font-weight: bold;
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .passage #story,
+  .passage #dialogue {
+    max-height: 44dvh;
+    width: min(94vw, 830px);
+    padding: 8px 14px;
+  }
+  .passage :is(#speech, #speech-text) {
+    font-size: 15px;
+  }
+  .passage #j04-controls[data-consolidated] {
+    max-height: 39dvh;
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+  .passage #j04-controls [data-actions] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .passage .cast04 {
+    top: 22%;
+    left: 15%;
+  }
+}
+@media (max-width: 540px) {
+  .passage #dialogue[open] {
+    display: block;
+  }
+  .passage #dialogue .speaker-portrait,
+  .passage #dialogue .eyebrow {
+    display: none;
+  }
+  .passage #story,
+  .passage #dialogue {
+    padding: 10px 14px;
+  }
+  .passage :is(#answers, #choices) button {
+    flex-basis: 145px;
+  }
+}
+.passage #dice-dialog #dice-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 92px;
+}
+.passage #dice-tray .die-wrap {
+  display: grid;
+  justify-items: center;
+  width: auto;
+  flex: none;
+}
+.passage #dice-tray .cut-gem {
+  width: clamp(100px, 25vmin, 145px);
+}
+.passage .j04-in-scene :is(#place, #toast, #quest) {
+  visibility: hidden;
+}

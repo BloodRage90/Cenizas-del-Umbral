@@ -2,6 +2,8 @@
 (function(root){
 'use strict';
 const polygon=[[32,440],[480,460],[560,464],[625,452],[720,452],[800,470],[1180,460],[1320,402],[1390,412],[1440,480],[1500,518],[1500,590],[1280,570],[1140,554],[860,545],[760,540],[620,533],[520,548],[220,525],[32,490]];
+// Stone stairway from the bridge to the upper road. Keep the retaining wall solid.
+if(root.CenizasWebDev?.isRebuilt?.())polygon.splice(1,0,[127,443],[154,380],[122,330],[53,251],[56,218],[105,218],[185,322],[351,260],[392,263],[398,289],[236,351],[218,442]);
 const STEP=12, W=128,H=86;
 function walkable(x,y){let inside=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const nodes=new Map();for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(walkable(x*STEP,y*STEP))nodes.set(y*W+x,{x:x*STEP,y:y*STEP,id:y*W+x,gx:x,gy:y})}
