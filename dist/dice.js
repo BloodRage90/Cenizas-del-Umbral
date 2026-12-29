@@ -9,7 +9,7 @@ window.CenizasDice=(()=>{
  function d6Svg(shown){const value=Math.max(1,Math.min(6,Number(shown)||1)),unknown=shown==='?';return `<svg class="d6-svg" viewBox="0 0 120 120" aria-hidden="true"><polygon class="d6-face d6-top" points="60,7 108,33 60,59 12,33"/><polygon class="d6-face d6-left" points="12,33 60,59 60,113 12,86"/><polygon class="d6-face d6-right" points="108,33 60,59 60,113 108,86"/><path class="d6-edge" d="M60 7 108 33 108 86 60 113 12 86 12 33Z M60 59V113"/><path class="d6-highlight" d="M60 11 101 33 94 37 60 19 26 37 19 33Z"/>${unknown?'<text class="d6-number" x="84" y="73" text-anchor="middle" dominant-baseline="middle">?</text>':facePips(value,'left')+facePips(value,'right')}</svg>`;}
  function d8Svg(shown){const unknown=shown==='?',value=unknown?'?':String(shown);return `<svg class="d8-svg" viewBox="0 0 120 120" aria-hidden="true"><polygon class="d8-face d8-top-left" points="60,6 8,42 60,66"/><polygon class="d8-face d8-top-right" points="60,6 112,42 60,66"/><polygon class="d8-face d8-bottom-left" points="8,42 60,66 60,114"/><polygon class="d8-face d8-bottom-right" points="112,42 60,66 60,114"/><path class="d8-edge" d="M60 6 112 42 60 114 8 42Z M8 42H112 M60 66V114"/><path class="d8-highlight" d="M60 11 101 40 60 59 19 40Z"/><text class="d8-number" x="60" y="57" text-anchor="middle" dominant-baseline="middle">${value}</text></svg>`;}
  function fallbackSvg(shown,sides=6){return sides===8?d8Svg(shown):d6Svg(shown);}
- function d20(value='?',sides=20,index=0,preview=false){const wrap=document.createElement('div');wrap.className='die-wrap';const die=document.createElement('div');die.className='die-3d'+(preview?' preview':'');die.dataset.sides=sides;die.dataset.value=value;die.style.setProperty('--roll-delay',`${index*110}ms`);die.style.setProperty('--settle-rotation',`${((Number(value)||index+1)*17)%28-14}deg`);const shown=preview?'?':String(value);die.innerHTML=sides===20?icoSvg(shown):fallbackSvg(shown,sides);wrap.append(die);const caption=document.createElement('small');caption.textContent='d'+sides;wrap.append(caption);return wrap;}
+ function d20(value='?',sides=20,index=0,preview=false){const wrap=document.createElement('div');wrap.className='die-wrap';const die=document.createElement('div');die.className='die-3d'+(preview?' preview':'');die.dataset.sides=sides;die.dataset.value=value;die.style.setProperty('--roll-delay',`${index*110}ms`);die.style.setProperty('--settle-rotation',`${((Number(value)||index+1)*17)%28-14}deg`);const shown=preview?'?':String(value);die.innerHTML=sides===20?icoSvg(shown):fallbackSvg(shown,sides);wrap.append(window.Bridge04?window.Bridge04.die({value,sides}):die);const caption=document.createElement('small');caption.textContent='d'+sides;wrap.append(caption);return wrap;}
  function show({title,detail='',optional=false,resolve,auto=false,autoAdvance=false,combat=false,previewDice=[],attack=false}){
   if(active)return Promise.resolve(null);active=true;$('dice-auto-setting').hidden=!combat;
   return new Promise(done=>{let phase='ready',outcome=null,timer=null;
@@ -26,7 +26,11 @@ window.CenizasDice=(()=>{
    }
    function begin(){if(phase!=='ready')return;phase='rolling';exit.hidden=true;go.disabled=true;go.textContent='Tirando…';
     try{outcome=resolve();}catch(e){phase='result';$('dice-result').textContent='No se pudo resolver la tirada. Cierra y vuelve a intentarlo.';go.disabled=false;go.textContent='Cerrar';return;}
-    dialog.classList.add('rolling');timer=setTimeout(reveal,matchMedia('(prefers-reduced-motion: reduce)').matches?80:(autoAdvance?450:1100));
+    if(window.Bridge04){
+ $('dice-tray').replaceChildren(...(outcome.dice||[]).map(d=>window.Bridge04.die(d,655)));
+ timer=setTimeout(reveal,matchMedia('(prefers-reduced-motion: reduce)').matches?80:690);return;
+ }
+ dialog.classList.add('rolling');timer=setTimeout(reveal,matchMedia('(prefers-reduced-motion: reduce)').matches?80:(autoAdvance?450:1100));
    }
    go.onclick=()=>phase==='ready'?begin():phase==='result'?finish(outcome):null;exit.onclick=()=>{if(phase==='ready'&&optional)finish(null);};
    dialog.oncancel=e=>{e.preventDefault();if(phase==='ready'&&optional)finish(null);};

@@ -91,6 +91,7 @@
     meters.max = marks.settle;
     let lastStats = '';
     let padHeld = [];
+    const staged = battle.s.kind==='echo' && window.Bridge04;
     const camera = scene.cameras.main;
     const living = window.LivingWorld;
     const reduced = living ? window.LivingArt.reduced() : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -153,6 +154,12 @@
     );
     // Use only clear, navigable approach segments. Saved formations take precedence.
     if(living && !saved) living.space(bases,actors,nav,room,battle.s);
+    if(staged&&!saved){
+      const left={x:621,y:622},right={x:821,y:599};
+      if(nav.clear(room,actors.hero,left)&&nav.clear(room,actors.enemy,right)&&nav.clear(room,left,right)){
+        bases.hero=left;bases.enemy=right;
+      }
+    }
     const starts = Object.fromEntries(
       Object.entries(actors).map(([id, actor]) => [id, position(actor)]),
     );
@@ -261,6 +268,7 @@
         : '';
     let previousView = '';
     let exit = null;
+    let silentEnd=null,previousStrike=null;
     const spirit = actors.enemy;
 
     battle.rng = (n) => {
@@ -288,6 +296,10 @@
       const xs=Object.values(bases).map(p=>p.x);
       center.x=(Math.min(...xs)+Math.max(...xs))/2+(battle.s.kind==='j04'?18:0);
       center.y=feet+offset;
+    }
+    if(staged){
+      combatZoom=Math.min(camera.width/340,camera.height/258,1.93);
+      center.y=bases.hero.y+(camera.height>camera.width?42:3);
     }
     const focus=window.LivingMaterials?.focus(scene,bases,battle.s);
     camera.pan(center.x, center.y, saved || reduced ? 0 : 690, 'Sine.easeInOut', true);
@@ -340,6 +352,7 @@
         battle.log('La orden se canceló: comprueba recursos o participantes.');
       }
       if (action.kind === 'auto' && !battle.s.result) battle.end();
+      const dice = staged && ok ? battle.rolls.slice() : [];
       battle.rolls.length = 0;
       const summary = battle.events
         .filter((event) => !event.startsWith('Turno de '))
@@ -352,12 +365,16 @@
           unit.hp - before.units.find((old) => old.id === unit.id).hp,
         ]),
       );
-      return { ok, outcome: battle.s.result, summary, changes };
+      return { ok, outcome: battle.s.result, summary, changes, ...(staged ? {dice} : {}) };
     }
 
     function begin(kind, value) {
       if (paused || entrance < 740 || clock.phase !== 'selection') return;
       const a = battle.actor;
+      if(staged){
+        battle.rolls.length=0;
+        if(kind==='end')previousStrike=clock.state.last;
+      }
       if (!a || a.hp <= 0) return;
       if (kind === 'enemy' && consolidated && battle.s.encounterPolicy === 'native') {
         clock.start(plans.nativeIntent(battle, timing()));
@@ -393,10 +410,11 @@
           reaction: timed && timing() ? 'attack' : null,
         });
       }
+      if(staged && kind==='end')silentEnd=clock.state.pending?.id;
       autoAt = -1;
       if (!reduced && !['end', 'move'].includes(kind)) {
         const from = bases[a.id];
-        if (from) camera.pan((center.x + from.x) / 2, center.y, 280, 'Sine.easeInOut', true);
+        if (from&&!staged) camera.pan((center.x + from.x) / 2, center.y, 280, 'Sine.easeInOut', true);
       }
       save();
       render();
@@ -415,6 +433,7 @@
         lastFrame = Math.max(lastFrame, Math.min(event.timeStamp, performance.now()));
       if (accepted || receipt !== clock.state.last?.id) {
         save();
+        if(staged && receipt!==clock.state.last?.id) staged.receipt(clock.state.last);
         render();
       }
     }
@@ -441,7 +460,7 @@
         for(const a of Object.values(actors))a.setDepth(a.y);
       }
       node.hidden = true;
-      for (const actor of Object.values(actors)) actor.clearTint?.();
+      for (const actor of Object.values(actors)){actor.clearTint?.();if(staged)actor.setAngle(0);}
       for (const id of Object.keys(poses)) actors[id].setVisible(true);
       for (const object of [
         spirit,
@@ -463,6 +482,10 @@
       control.textContent = label;
       control.type = 'button';
       control.onclick = handler;
+      if(staged && /^(Bloquear|Precisar|Interrumpir|Debilitar)/.test(label)){
+        control.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();handler(e);}};
+        control.onclick=e=>{if(e.detail===0)handler(e);};
+      }
       return control;
     }
 
@@ -523,7 +546,7 @@
           .filter(Boolean)
           .join(' · ');
         if (tactics.textContent !== info) tactics.textContent = info;
-        const outcome = clock.state.last;
+        const outcome = staged && clock.state.last?.id===silentEnd ? previousStrike : clock.state.last;
         const changes = Object.entries(outcome?.changes || {})
           .filter(([, hp]) => hp)
           .map(([id, hp]) => actorName(id) + (hp > 0 ? ' +' : ' ') + hp + ' PG');
@@ -721,6 +744,12 @@
             reachRatio = Math.max(0, Math.min(0.68, 1 - gap / Math.max(1, distance)));
             if (id === 'enemy' && roots) reachRatio *= scene.painted ? 0 : 0.23;
           }
+          if(staged){
+            const advance=ease((age-110)/400), thrust=ease((age-495)/165);
+            const retreat=ease((age-716)/324);
+            reachRatio=Math.max(0,1-54/Math.max(1,Math.hypot(goal.x-point.x,goal.y-point.y)));
+            fraction=(-.06*ease(age/110)+.82*advance+.24*thrust)*(1-retreat);
+          }
           const reach = {
             x: point.x + (goal.x - point.x) * reachRatio * fraction,
             y:
@@ -731,7 +760,17 @@
           if (nav.clear(room, point, reach)) point = reach;
         }
         const unit = battle.s.units.find((unit) => unit.id === id);
+        const deflect=action?.input?.kind==='block';
+        const recoil=staged&&!reduced&&swing&&target&&age>=660?Math.sin(Math.PI*ease((age-660)/332)):0;
+        if(recoil && (actor===target || actor===active&&deflect)){
+          const force=actor===active?28:deflect?5:damage?23:11;
+          const q={x:point.x+Math.sign(to.x-bases[actor===active?action.target:action.actor].x)*force*recoil,y:point.y+(damage?2:-10)*recoil};
+          if(nav.clear(room,point,q))point=q;
+        }
         const groundY = point.y;
+        if(staged&&!reduced&&actor===active&&swing&&!magic){
+          point.y-=Math.sin(Math.PI*ease((age-388)/272))*(id==='enemy'?24:7);
+        }
         if(living)scene.livingActors.feet[id]=groundY;
         if (scene.pixelCast && !reduced && id === 'enemy' && flying && unit?.hp > 0)
           point.y -= 8 + 5 * Math.sin(clock.state.time / 225);
@@ -752,6 +791,7 @@
           if (unit?.hp > 0) fallen.delete(id);
           else if (!fallen.has(id)) fallen.set(id, clock.state.time);
           const collapse = reduced ? 1 : ease((clock.state.time - fallen.get(id)) / 330);
+          const running=staged&&!reduced&&acting&&swing&&!magic&&((age>115&&age<436)||(age>800&&age<1010));
           const pose =
             unit?.hp <= 0
               ? 4
@@ -759,7 +799,7 @@
                 ? 2
                 : struck
                   ? 3
-                  : acting && combo
+                  : running && !pixelEnemy ? -1 : acting && combo
                     ? 5
                     : acting && swing
                       ? magic
@@ -841,6 +881,13 @@
             .setDepth(point.y);
         }
         if(living){
+          if(staged&&!reduced){
+            const dir=bases.enemy.x>bases.hero.x?1:-1;
+            const lean=actor===active&&swing?(-8*ease(age/268)+21*ease((age-495)/165))*(1-ease((age-710)/274)):0;
+            const tilt=dir*(id==='enemy'?-1:1)*(lean-(actor===target?recoil*(deflect?4:15):0));
+            actor.setAngle(tilt);
+            poses[id]?.setAngle(tilt);
+          }
           const z=1110+point.y*.63;
           actor.setDepth(z);
           poses[id]?.setDepth(z);
@@ -909,6 +956,17 @@
           }
         }
       }
+      if(staged && !reduced){
+        const zoom=swing?ease(age/580)*(1-ease((age-710)/330)):0;
+        if(entrance>=740){
+          camera.setZoom(combatZoom*(1+.085*zoom));
+          camera.centerOn(center.x+(swing&&target?(target.x-center.x)*.21*zoom:0),center.y);
+        }
+        if(active&&target&&swing&&action.input?.kind!=='interrupt'){
+          flare.setDepth(1940);
+          staged.weapon(flare,active,target,age,action,magic,damage);
+        }
+      }
       if (impact) {
         const color =
           action.input?.kind === 'block'
@@ -950,6 +1008,7 @@
         }
         if (cue !== action.id) {
           cue = action.id;
+          if(staged&&!reduced&&(damage||action.input?.kind==='block'))camera.shake(92,.004);
           sfx?.play(
             action.input?.kind === 'block'
               ? 'block'
@@ -1048,8 +1107,9 @@
       if (entrance >= 740) {
         clock.advance(clock.state.time + dt);
         const a = battle.actor;
+        if (staged && clock.phase==='selection' && a?.team==='party' && !battle.s.action) begin('end');
         if (clock.phase === 'selection' && (a?.team === 'enemy' || (a?.id === 'elara' && auto()))) {
-          if (autoAt < 0) autoAt = clock.state.time + (consolidated ? 180 : 420);
+          if (autoAt < 0) autoAt = clock.state.time + (staged ? 90 : consolidated ? 180 : 420);
           if (clock.state.time >= autoAt) {
             if (a.team === 'enemy') begin('enemy');
             else
@@ -1068,6 +1128,7 @@
       ) {
         lastSave = clock.state.time;
         save();
+        if(staged && receipt!==clock.state.last?.id) staged.receipt(clock.state.last);
       }
       draw(dt);
       render();
@@ -1117,7 +1178,7 @@
     if (returning) camera.centerOn(center.x, center.y);
     render();
     draw(0);
-    return { update };
+    return { update, pause };
   }
 
   window.CenizasJ04Scene = { mount, visibleEnemy, anchor, seed };
