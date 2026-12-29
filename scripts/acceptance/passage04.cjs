@@ -1,3 +1,4 @@
+/* global localStorage, document, window, Event */
 // Run against the installed, loopback-only kit. Fresh browser, no injected save or dice.
 const { chromium, expect } = require('@playwright/test');
 const assert = require('node:assert/strict');

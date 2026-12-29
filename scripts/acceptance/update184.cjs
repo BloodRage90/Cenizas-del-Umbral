@@ -1,3 +1,4 @@
+/* global __filename */
 // Node 22. Run from a private Termux directory, with a read-only 18.A.3 source.
 'use strict';
 const fs = require('node:fs'),

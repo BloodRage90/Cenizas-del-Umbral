@@ -552,7 +552,8 @@
         const changes = Object.entries(outcome?.changes || {})
           .filter(([, hp]) => hp)
           .map(([id, hp]) => actorName(id) + (hp > 0 ? ' +' : ' ') + hp + ' PG');
-        const summary = [changes.join(' · '), outcome?.summary].filter(Boolean).join('. ');
+        const detail = staged ? outcome?.summary?.replace(/\b(slash|piercing|arcane|fire)\b/g, key => names[key]) : outcome?.summary;
+        const summary = [changes.join(' · '), detail].filter(Boolean).join('. ');
         if (result.textContent !== summary) result.textContent = summary;
       } else {
         tactics.textContent = '';

@@ -124,10 +124,6 @@
     flex-wrap: nowrap;
     overflow-x: auto;
   }
-  .passage .cast04 {
-    top: 22%;
-    left: 15%;
-  }
 }
 @media (max-width: 540px) {
   .passage #dialogue[open] {
@@ -167,12 +163,28 @@
 .passage .j04-in-scene #chapter-label {
   visibility: hidden;
 }
-@media (max-height: 530px) {
+/* A critical can include confirmation and several damage dice. Keep the
+   whole throw within the viewport and outside the reaction controls. */
+.passage .cast04 {
+  width: 96vw;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.passage .cast04 .cut-gem {
+  max-width: 19vw;
+  flex: none;
+}
+@media (orientation: landscape) {
   .passage .cast04 {
-    top: 25%;
-    left: 16%;
+    top: 19%;
+    left: 15%;
+    width: 28vw;
   }
   .passage .cast04 .cut-gem {
-    width: clamp(70px, 10vw, 94px);
+    width: min(13.8vw, 19vh, 104px);
+    max-width: 50%;
+  }
+  .passage .cast04:has(:nth-child(5)) .cut-gem {
+    width: min(9vw, 18vh, 90px);
   }
 }
