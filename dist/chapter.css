@@ -375,6 +375,29 @@ body.j04-in-scene .location {display:block}
 .battle-history { list-style: none; padding: 0; line-height: 1.5 }
 .battle-history li { padding: .5em; border-bottom: 1px solid #85744855 }
 .battle-history li:first-child { font-weight: bold }
+.quest[data-heading] { padding-left: 54px; min-height: 50px }
+.quest[data-heading]::before, .quest[data-heading]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translateY(-50%);
+}
+.quest[data-heading]::before {
+  background: radial-gradient(circle, #284c43 51%, #142c29 54% 60%, #e3be74 62% 67%, transparent 69%);
+}
+.quest[data-heading]::after {
+  background: linear-gradient(#ffe2a0 48%, #79b8af 52%);
+  clip-path: polygon(50% 9%, 66% 54%, 50% 88%, 34% 54%);
+  transform: translateY(-50%) rotate(var(--bearing));
+}
+.quest[data-heading="aquí"]::after {
+  background: #ffdf8a;
+  clip-path: circle(18%);
+}
+
 .impact-time { position: relative; clear: both }
 .impact-time[data-timed]::after {
   content: "";

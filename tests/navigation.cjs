@@ -30,3 +30,15 @@ assert.equal(
   Nav.surfaceTransition(ledge, lower, { takeoff: lower, landing: { x: 40, y: 41 }, radius: 12 }),
   null,
 );
+
+const start = { x: 770, y: 770 };
+const maela = { x: 520, y: 610 };
+const route = Nav.route(room, start, maela);
+assert(route.length > 1, 'la brújula rodea la fuente');
+assert.deepEqual(route.at(-1), maela);
+route.forEach((point, i) => assert(Nav.clear(room, route[i - 1] || start, point)));
+assert.deepEqual(Nav.route(ledge, lower, upper), [], 'no dirige por una pared');
+
+const companion = Nav.companionStart(room, start);
+assert(Nav.clear(room, start, companion));
+assert(Math.hypot(companion.x - start.x, companion.y - start.y) >= 48);

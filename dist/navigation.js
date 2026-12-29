@@ -19,5 +19,32 @@ function surfaceTransition(room,from,{takeoff,landing,radius}){
     !clear(room,from,takeoff)||!walkable(room,landing.x,landing.y))return null;
  return {...landing};
 }
-const api={walkable,clear,safe,slide,move,surfaceTransition};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CenizasNavigation=api;
+// Build a route only when an obstacle blocks sight. Keep movement under player control.
+function route(room,from,to){
+ if(clear(room,from,to))return [to];
+ const queue=[{x:from.x,y:from.y}],seen=new Set();
+ for(let i=0;i<queue.length;i++){
+  const point=queue[i];
+  if(Math.hypot(point.x-to.x,point.y-to.y)<48&&clear(room,point,to)){
+   const path=[to];
+   for(let step=point;step.parent;step=step.parent)path.push(step);
+   return path.reverse();
+  }
+  for(const [dx,dy] of [[0,20],[20,0],[0,-20],[-20,0]]){
+   const x=point.x+dx,y=point.y+dy,key=x+','+y;
+   if(seen.has(key)||!clear(room,point,{x,y}))continue;
+   seen.add(key);
+   queue.push({x,y,parent:point});
+  }
+ }
+ return [];
+}
+function companionStart(room,hero){
+ for(const [dx,dy] of [[-48,0],[48,0],[34,34],[-34,-34],[0,48],[0,-48],[-34,34],[34,-34]]){
+  const point={x:hero.x+dx,y:hero.y+dy};
+  if(clear(room,hero,point))return point;
+ }
+ return hero;
+}
+const api={companionStart,route,walkable,clear,safe,slide,move,surfaceTransition};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CenizasNavigation=api;
 })(typeof window!=='undefined'?window:globalThis);

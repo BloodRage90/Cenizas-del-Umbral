@@ -397,7 +397,11 @@ for (const books of [false, true])
       }
       if (books) {
         await choice(page, 'Buscar a Maela').click();
-        await walkRoute(page, [[600, 780], [520, 730], [520, 650]]);
+        await walkRoute(page, [
+          [600, 780],
+          [520, 730],
+          [520, 650],
+        ]);
         await interact(page, 'Maela');
         await choice(page, 'Entregar la copia cotejada').click();
         expect((await read(page)).flags.valdaraCopyDeposited).toBe(true);
@@ -645,4 +649,74 @@ test('La explanada tiene dos superficies y conserva el progreso al cambiar de ar
     body: await page.screenshot(),
     contentType: 'image/png',
   });
+});
+
+test('La brújula guía a la réplica y conserva la prueba auténtica', async ({ page }, info) => {
+  test.setTimeout(120000);
+  await page.goto('/');
+  await page.locator('#books-pixel-link').click();
+  await page.evaluate(() => {
+    const prefix = 'cenizas-web-dev:books:';
+    localStorage.setItem(
+      prefix + 'cenizas-character-v1',
+      JSON.stringify({
+        name: 'Cael',
+        playableId: 'guardia',
+        race: 'Humano',
+        class: 'Guerrero',
+        subclass: 'Guardia',
+        gender: 'Hombre',
+        base: [16, 14, 14, 12, 10, 8],
+      }),
+    );
+    localStorage.setItem(
+      prefix + 'cenizas-campaign-v2',
+      JSON.stringify({
+        v: 2,
+        place: 'bosque',
+        position: { x: 460, y: 400 },
+        level: 2,
+        flags: { forest: true, elara: true },
+        items: ['Broche personal de Elara'],
+        potions: 2,
+        gold: 12,
+        log: [],
+      }),
+    );
+  });
+  const read = (page) =>
+    page.evaluate(() =>
+      JSON.parse(localStorage.getItem('cenizas-web-dev:books:cenizas-campaign-v2')),
+    );
+  await page.goto('/game/chapter.html');
+  await interact(page, 'Voz entre raíces');
+  await choice(page, 'Seguir el destello').click();
+  const quest = page.locator('#quest');
+  await expect(quest).toHaveAttribute('title', /Destello en la orilla/);
+  await quest.click();
+  await expect(page.locator('#paper')).toContainText('Brújula');
+  await page.keyboard.press('Escape');
+  await walk(
+    page,
+    [
+      [422, 358],
+      [397, 305],
+      [354, 232],
+    ],
+    read,
+  );
+  await interact(page, 'Destello en la orilla');
+  const stick = info.project.name === 'desktop';
+  await choice(page, stick ? 'Levantarlo con la vara' : 'Observar desde el sendero').click();
+  await choice(page, 'Escuchar la respuesta').click();
+  await choice(page, 'Volver con Elara').click();
+  await choice(page, 'Continuar').click();
+  await page.reload();
+  await expect(quest).toHaveAttribute('title', /Carro abandonado/);
+  const state = await read(page);
+  expect(state.book2.broochCheck).toBe(stick ? 'stick' : 'bank');
+  expect(state.items.filter((item) => item.includes('Broche'))).toEqual([
+    'Broche personal de Elara',
+  ]);
+  expect(state.log.filter((line) => line.includes('imitación del río'))).toHaveLength(1);
 });
