@@ -1,6 +1,6 @@
 # Continuidad · muestra privada 18.A.4
 
-[Historia de la rama](https://github.com/BloodRage90/Cenizas-del-Umbral/commits/feature/bloque-18-a-4-gameplay-reconstruction) desde e842312 · [Alcance, contratos, pruebas y recuperación](production/BLOQUE-18-A-4.md). El SHA de entrega se consulta con `git log -1 --format=%H -- docs/CONTINUIDAD.md`. La aceptación de 18.A.3 queda suspendida tras la prueba del propietario en S23. Solo se entrega el recorrido hasta regresar al taller tras el primer Eco. Sin publicación de Site, Web DEV o APK. Esperar dictamen físico y creativo antes de ampliar.
+[Historia de la rama](https://github.com/BloodRage90/Cenizas-del-Umbral/commits/feature/bloque-18-a-4-gameplay-reconstruction) desde e842312 · [Alcance, contratos, pruebas y recuperación](production/BLOQUE-18-A-4.md). El SHA de entrega se consulta con `git log -1 --format=%H -- docs/CONTINUIDAD.md`. Se corrigió el recorte de dados múltiples observado en la integración. La aceptación de 18.A.3 queda suspendida tras la prueba del propietario en S23. Solo se entrega el recorrido hasta regresar al taller tras el primer Eco. Sin publicación de Site, Web DEV o APK. Esperar dictamen físico y creativo antes de ampliar.
 
 # Continuidad · entrega 18.A.3
 

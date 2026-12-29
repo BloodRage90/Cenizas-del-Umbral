@@ -22,6 +22,12 @@ La prueba física de 18.A.3 en el S23 suspendió la aceptación creativa. El alc
 - Para regenerar el delta en Node 22 desde la revisión de la rama, construir con `node scripts/build-vertical.cjs /ruta/nueva` y ejecutar `node scripts/acceptance/update184.cjs --pack /ruta/anterior/Juego /ruta/nueva /ruta/kit`. Usar el Juego extraído de la entrega original 18.A.3. Guardar el paquete fuera del repositorio. En Termux ejecutar el Actualizar.cjs del kit con la ruta anterior y después `node Cenizas-18.A.4/Iniciar.cjs`. Abrir http://127.0.0.1:4184/ y seleccionar 18.A.4.
 - Las dos verificaciones de GitHub se consultan en [Actions de la rama](https://github.com/BloodRage90/Cenizas-del-Umbral/actions?query=branch%3Afeature%2Fbloque-18-a-4-gameplay-reconstruction). Vídeo, comparador, huellas y acta final se entregan en privado.
 
+## Incidencias de integración
+
+- En 18.A.3 se reprodujo una detención durante la resolución al emitir una pérdida de foco visible justo después del ataque enemigo. El reloj seguía en 4300 ms tras esperar 1,75 s, tocar la pantalla y esperar otros 0,95 s. Recuperó la selección al recibir focus. Es una reproducción dirigida en navegador.
+- En 1a2c7d5 pasaron las 169 comprobaciones de Node. El lint de GitHub señaló identificadores de navegador y de CommonJS sin declarar en los dos scripts nuevos. Se declararon en su ámbito y se repitieron localmente ESLint, auditoría estática y formato sin errores.
+- El crítico observado con cuatro dados en horizontal cortaba parte de la primera cara. Tras distribuir el grupo en filas, la comprobación aislada de presentación validó de uno a seis dados en siete tamaños de 320 × 568 a 1366 × 768. Los 42 casos de geometría son independientes del recorrido de campaña.
+
 ## Decisión reservada
 
 Dirección Técnica y Dirección Creativa deben comprobar en el S23 la continuidad después del ataque enemigo, la escucha, el contacto, la lectura táctil y el recorrido. La muestra no acredita el resto de la campaña, una sesión física, el tiempo de juego humano ni aprobación artística. Sin ampliación automática.
