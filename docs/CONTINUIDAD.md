@@ -1,3 +1,7 @@
+# Continuidad · muestra privada 18.A.4
+
+[Historia de la rama](https://github.com/BloodRage90/Cenizas-del-Umbral/commits/feature/bloque-18-a-4-gameplay-reconstruction) desde e842312 · [Alcance, contratos, pruebas y recuperación](production/BLOQUE-18-A-4.md). El SHA de entrega se consulta con `git log -1 --format=%H -- docs/CONTINUIDAD.md`. La aceptación de 18.A.3 queda suspendida tras la prueba del propietario en S23. Solo se entrega el recorrido hasta regresar al taller tras el primer Eco. Sin publicación de Site, Web DEV o APK. Esperar dictamen físico y creativo antes de ampliar.
+
 # Continuidad · entrega 18.A.3
 
 - **18.A.3 · Aceptación técnica hasta B06** en [la rama de producción](https://github.com/BloodRage90/Cenizas-del-Umbral/tree/feature/bloque-18-a-3-books-1-2-acceptance). Origen 26d88e0, referencia e006e67, [juego e72b554 y cambios](https://github.com/BloodRage90/Cenizas-del-Umbral/compare/26d88e00a2d54d46ff64c514fd16e99ea4e133de...e72b554fab459bb89961ba6332fa7b5306bc2774). [Informe y CI de e72b554](production/BLOQUE-18-A-3.md) · [matriz única](production/MATRIZ-18-A-3.md) · [guía del propietario](production/GUIA-18-A-3.md) · [reservas](production/PRODUCTION-BACKLOG.md). Recuperación privada con el kit y 18.A.2.5 extraído o la raíz de la entrega. El artefacto cifrado caduca el 06-01-2027. El de 18.A.2.5 caduca el 05-01-2027. Prueba humana y decisión de Dirección Técnica pendientes. Sin promoción ni Libro III.

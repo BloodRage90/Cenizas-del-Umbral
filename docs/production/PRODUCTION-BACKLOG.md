@@ -1,5 +1,9 @@
 # Backlog maestro de producción
 
+## Revisión 18.A.4
+
+[Muestra hasta el primer Eco y matriz](BLOQUE-18-A-4.md). P0 de Dirección Técnica pendiente de prueba física en Termux y Chrome del S23, en particular interrupción de foco y paso de turno tras los dados. Dirección Creativa revisará desplazamientos, contacto, profundidad, lectura y mezcla. Aceptación de los libros I y II y producción del III suspendidas. Las tareas de 18.A.3 quedan como historial y no autorizan continuar.
+
 ## Revisión 18.A.3
 
 [Resultados del juego e72b554](BLOQUE-18-A-3.md) · [Aceptación y QA-23](MATRIZ-18-A-3.md) · [Prueba humana](GUIA-18-A-3.md). Correcciones técnicas de V08, C02, señalización de B03–B06, distinción del dúo de Nimra, panel vertical y recuperación incluidas. Se heredan las reservas perceptuales de 18.A.2.5.
